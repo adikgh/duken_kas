@@ -9,6 +9,10 @@
 	if(isset($_GET['sign'])) {
 		$user_id = (int)@$_POST['user_id'];
 		$code = preg_replace('/\D/', '', (string)@$_POST['code']);
+		// Кассаға рұқсаты жоқ лауазым (Маркетолог): коды дұрыс болса да кіргізбейміз, түсінікті жауап береміз (config/roles.php)
+		require_once "config/roles.php";
+		foreach (stk::all("select positions_id from company_staff where user_id = ? and code = ? and archive = 0", [$user_id, $code]) as $nk)
+			if ($nk['positions_id'] !== null && in_array((int)$nk['positions_id'], roles::no_kassa(), true)) exit('nokassa');
 		// POS коды company_staff кестесінде
 		$user = db::query("SELECT u.* FROM user u JOIN company_staff s ON s.user_id = u.id WHERE u.id = '$user_id' and s.code = '$code' and u.`right` = 1 limit 1");
 		if (mysqli_num_rows($user)) {

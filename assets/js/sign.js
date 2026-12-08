@@ -46,7 +46,7 @@ $(function () {
 			data: { user_id: uid, code: code },
 			success: function (data) {
 				if ($.trim(data) == 'yes') { location.href = '/cashbox/'; return }
-				$err.text($err.data('txt'));
+				$err.text($.trim(data) == 'nokassa' ? w('no_kassa', 'Сіздің лауазымыңыз кассаға кіре алмайды. Админ арқылы кіріңіз') : $err.data('txt'));
 				$dots.removeClass('ps_wait').addClass('ps_bad');
 				setTimeout(function () { reset() }, 450);
 			},

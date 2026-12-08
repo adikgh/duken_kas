@@ -1,17 +1,16 @@
 <?
-	// Касса рұқсаттары (2026-12-09): company_staff_perm (компания + лауазым). Жол жоқ болса — рұқсат бар (api/sync/staff.php сияқты).
+	// Касса рұқсаттары (2026-12-09): лауазымның тұрақты рұқсаттары config/roles.php-те (базада баптау жоқ).
 	// Рұқсаты жоқ кассир үшін рұқсаты бар қызметкердің PIN-і (company_staff.code) серверде тексеріледі, қатесі шектеледі.
+	require_once __DIR__.'/roles.php';
 	class perm {
 		const FLAGS = ['discount', 'price', 'delete', 'return', 'cash_out', 'z_report'];
 		const FAIL_MAX = 5, FAIL_MIN = 10; // 10 минутта 5 қате
 
 		private static function tbl($t) { return (bool)@mysqli_num_rows(db::query("SHOW TABLES LIKE '$t'")); }
 
-		// Лауазымның рұқсаты (жол жоқ не кесте жоқ — 1)
+		// Лауазымның рұқсаты (config/roles.php)
 		public static function pos_has($company, $pos_id, $flag) {
-			if (!in_array($flag, self::FLAGS, true) || !self::tbl('company_staff_perm') || $pos_id === null) return true;
-			$r = stk::row("select `$flag` f from company_staff_perm where company_id = ? and position_id = ?", [(int)$company, (int)$pos_id]);
-			return !$r || (int)$r['f'] === 1;
+			return in_array($flag, self::FLAGS, true) && $pos_id !== null && roles::has($pos_id, $flag);
 		}
 
 		// Кірген қызметкердің рұқсаты

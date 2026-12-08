@@ -34,8 +34,10 @@
             $user_pc = preg_replace('/\D/', '', (string)$_COOKIE['upc']);
          }
          if ($user_id && $user_pc) {
-            // POS коды company_staff кестесінде
-            $user = db::query("SELECT u.* FROM user u JOIN company_staff s ON s.user_id = u.id WHERE u.id = '$user_id' and s.code = '$user_pc' limit 1");
+            // POS коды company_staff кестесінде. Кассаға рұқсаты жоқ лауазым (Маркетолог, config/roles.php) кірмейді
+            require_once __DIR__.'/roles.php';
+            $nk = implode(',', array_map('intval', roles::no_kassa()));
+            $user = db::query("SELECT u.* FROM user u JOIN company_staff s ON s.user_id = u.id WHERE u.id = '$user_id' and s.code = '$user_pc' and (s.positions_id is null or s.positions_id not in ($nk)) limit 1");
             if (mysqli_num_rows($user)) {
                $user_data = mysqli_fetch_assoc($user);
                if ($user_data['right']) {
