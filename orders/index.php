@@ -132,7 +132,7 @@
 							<option data-id="" value=""><?=t::w('Status: all', 'Статус: барлығы')?></option>
 							<? // статус түстері — карточкадағы түстермен бірдей ?>
 							<? if (!isset($st_colors_db)) { $st_colors_db = []; $stc_q = db::query("select name_ru, clr from retail_orders_status"); while ($stc = mysqli_fetch_assoc($stc_q)) $st_colors_db[trim($stc["name_ru"])] = $stc["clr"]; } $st_colors_f = $st_colors_db; // түстер базадан: retail_orders_status.clr ?>
-							<? $orders_status = db::query("select * from retail_orders_status order by number asc"); ?>
+							<? $orders_status = db::query("select * from retail_orders_status where id in (4, 5) order by number asc"); // дүкен (013): Сатылды, Бас тарту ?>
 							<? while ($orders_status_d = mysqli_fetch_assoc($orders_status)): ?><? if (trim($orders_status_d['name_ru']) == 'Вопрос' && @$order_sts['id'] != $orders_status_d['id'] && @$_GET['status'] != $orders_status_d['id']) continue; // «Вопрос» тізімде көрсетілмейді, базада қалады ?>
 								<? $f_nm = trim($orders_status_d['name_ru']); $f_clr = isset($st_colors_f[$f_nm]) ? $st_colors_f[$f_nm] : (isset($st_colors_f[trim($orders_status_d['name_kz'])]) ? $st_colors_f[trim($orders_status_d['name_kz'])] : $orders_status_d['clr']); ?>
 								<option data-id="<?=$orders_status_d['id']?>" data-clr="<?=htmlspecialchars((string)$f_clr)?>" <?=(@$_GET['status'] == $orders_status_d['id']?'selected':'')?> value="" ><?=t::w('st:'.$orders_status_d['name_ru'], $orders_status_d['name_ru'])?></option>

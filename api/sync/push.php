@@ -91,6 +91,9 @@
 			$ord['offline_uuid'] = $u; $ord['device_id'] = $did;
 			$ord['company_id'] = $company; $ord['branch_id'] = $branch;
 			unset($ord['synced_at']);
+			// Дүкен (013): статус тек 4 «Сатылды» не 5 «Бас тарту» (5/6/10 → 5, қалғаны → 4)
+			$st_in = (int)@$ord['order_status'];
+			if (in_array($st_in, [5, 6, 10], true)) $ord['order_status'] = 5; elseif (!empty($ord['paid'])) $ord['order_status'] = 4;
 			if (is_array(@$o['client'])) $ord['client_id'] = client_id($o['client'], $company);
 			elseif (array_key_exists('client_id', $ord)) $ord['client_id'] = null;
 

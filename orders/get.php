@@ -169,7 +169,7 @@
       $old = order_row($order_id);
       $sid = (int)$id;
       $st_d = mysqli_fetch_assoc(db::query("select id, types from retail_orders_status where id = '$sid' limit 1"));
-      if (!$st_d || !$old) { echo 'none'; exit(); }
+      if (!$st_d || !$old || !in_array($sid, [4, 5], true)) { echo 'none'; exit(); } // дүкен (013): тек «Сатылды» мен «Бас тарту»
       if ((int)$old['order_status'] == 4) { echo 'locked'; exit(); } // Аяқталды: тек adm.duken.c өзгертеді
       // id: 3 Жолда, 4 Аяқталды, 6 Отказ при получение, 10 Отказ вне
       if (!in_array((string)@$old['order_type'], explode(',', (string)$st_d['types']))) { echo 'bad_type'; exit(); } // бұл түрге жатпайтын статус
@@ -238,7 +238,7 @@
       $set = '';
       foreach ($cols as $c => $v) $set .= "`$c` = '$v', ";
       $st_old = (int)@$old['order_status'];
-      $st_new = ($st_old == 1 || !$st_old) ? 8 : $st_old;
+      $st_new = 4; // дүкен (013): төленсе бірден «Сатылды"
       $upd = db::query("UPDATE `retail_orders` SET $set`payment_method` = '$m', `paid` = 1, `order_status` = '$st_new', `upd_dt` = '$datetime' WHERE id = '$order_id'");
       if (!$upd) { echo 'none'; exit(); }
       order_log($order_id, 'payment_method', 'unpaid', $m);
