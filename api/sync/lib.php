@@ -52,6 +52,21 @@
 	// Уақыт 'Y-m-d H:i:s' болмаса — null
 	function dt_ok($v) { return is_string($v) && preg_match('/^\d{4}-\d\d-\d\d \d\d:\d\d:\d\d$/', $v) && strtotime($v) ? $v : null; }
 
+	// Жиілік шегі: $key бойынша $sec секундта $max сұрау, асса 429 too_many (файл temp-те, login.php-дегідей)
+	function rate_limit($key, $max, $sec) {
+		$f = sys_get_temp_dir().'/berik_rl_'.md5($key);
+		$h = @fopen($f, 'c+');
+		if (!$h) return;
+		flock($h, LOCK_EX);
+		$d = json_decode((string)stream_get_contents($h), true);
+		$t = time();
+		if (!is_array($d) || $t - (int)@$d['t'] >= $sec) $d = ['t' => $t, 'n' => 0];
+		$d['n']++;
+		ftruncate($h, 0); rewind($h); fwrite($h, json_encode($d));
+		flock($h, LOCK_UN); fclose($h);
+		if ($d['n'] > $max) out(['ok' => false, 'error' => 'too_many', 'retry_after' => $sec - ($t - $d['t'])], 429);
+	}
+
 	// Құрылғы тұзы (PIN хэші үшін): жоқ болса жасалады (007-ге дейін тіркелген құрылғылар)
 	function device_salt($d) {
 		if (!array_key_exists('salt', $d)) return null;
