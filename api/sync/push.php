@@ -1,20 +1,24 @@
 <?php
 	// Кассадан серверге: заказдар (тауарларымен, статус тарихымен) және сменалар.
 	// Әр жазбаның offline_uuid-і бар, сондықтан қайта жіберілсе, қосарланбайды, жаңартылады.
+	// 2026-12-09 (api 3, kassa-win): тауар жолы uuid бойынша жаңартылады (id өзгермейді, қайтару сілтемесі үзілмейді),
+	// shift_cash (ақша енгізу/алу), returns (rtn::create), debt_pays (dbt::repay), смена нөмірі мен Z нөмірін сервер береді.
+	// Бәрі uuid бойынша: қайта жіберсе, склад/қарыз/кэшбэк қайта жазылмайды.
 	require __DIR__.'/lib.php';
 
 	$dev = device();
 	$company = (int)$dev['company_id'];
 	$branch = (int)$dev['branch_id'];
 	$did = (int)$dev['id'];
-	// 2026-12-08 (Duken): офлайн кассадан келген заказдар бойынша склад қалдығын түзеу (жауаптан кейін)
 	require_once __DIR__.'/../../config/stock.php';
-	register_shutdown_function(function () use ($company) { stk::reconcile($company, 3); });
+	require_once __DIR__.'/../../config/debt.php';
+	require_once __DIR__.'/../../config/retail_return.php';
 	$b = body();
-	$uuid_ok = function ($u) { return is_string($u) && preg_match('/^[a-f0-9-]{36}$/', $u); };
 
-	$res = ['ok' => true, 'orders' => [], 'shifts' => [], 'errors' => []];
+	$res = ['ok' => true, 'orders' => [], 'shifts' => [], 'shift_cash' => [], 'returns' => [], 'debt_pays' => [], 'nums' => [], 'shift_nums' => [], 'errors' => []];
+	$err = function ($type, $u, $e) use (&$res) { $res['errors'][] = ['uuid' => is_string($u) ? $u : null, 'type' => $type, 'error' => $e]; };
 	$tg_new = []; // серверге алғаш келген төленген заказдар: Telegram хабары (sid => ескерту)
+	$pushed = []; // осы push-тағы заказдар: склад пен кэшбэк әрқайсысы бойынша түзеледі (күніне қарамай)
 
 	// Клиент: телефон бойынша серверде табамыз, жоқ болса қосамыз
 	function client_id($c, $company) {
@@ -29,10 +33,58 @@
 		$c['user_id'] = $u ? (int)$u['id'] : null;
 		return save_row('company_client', $c);
 	}
+	// Кассир осы компанияның қызметкері ме (user_id), болмаса null
+	function staff_uid($uid, $company) {
+		$uid = (int)$uid;
+		return $uid > 0 && stk::row("SELECT id FROM company_staff WHERE company_id = ? AND user_id = ? LIMIT 1", [$company, $uid]) ? $uid : null;
+	}
+	function shift_by_uuid($u, $company) {
+		return uuid_ok($u) ? stk::row("SELECT id, user_id, branch_id FROM retail_shifts WHERE offline_uuid = ? AND company_id = ?", [$u, $company]) : null;
+	}
+
+	// Заказ жолдары. uuid (не offline_uuid) бар жол сол жолды жаңартады (id өзгермейді); uuid-сіз жол (ескі poswin) — бұрынғыдай қайта жазылады.
+	// Қайтару сілтейтін жол (retail_return_item.order_product_id) ешқашан өшпейді: сол тауардың uuid-сіз жолы оның үстіне жазылады.
+	function save_lines($sid, array $lines, $did) {
+		$has = has_col('retail_orders_products', 'offline_uuid');
+		$ref = [];
+		if (table_exists('retail_return_item'))
+			foreach (stk::all("SELECT DISTINCT i.order_product_id id FROM retail_return_item i JOIN retail_orders_products op ON op.id = i.order_product_id WHERE op.order_id = ?", [$sid]) as $r) $ref[(int)$r['id']] = 1;
+		$free = []; // сілтемелі жолдар: product_id => [[id, uuid]]
+		if ($ref) foreach (stk::all("SELECT id, product_id".($has ? ", offline_uuid" : ", NULL offline_uuid")." FROM retail_orders_products WHERE order_id = ? AND id IN (".implode(',', array_keys($ref)).") ORDER BY id", [$sid]) as $r)
+			$free[(int)$r['product_id']][] = ['id' => (int)$r['id'], 'u' => $r['offline_uuid']];
+		$keep = [];
+		// uuid-і жоқ жол кез келген сілтемелі жолды алады, uuid-і бар (серверде жаңа) жол тек uuid-сіз сілтемелі жолды
+		$take = function ($pid, $any) use (&$free, &$keep) {
+			foreach ((array)@$free[$pid] as $i => $f) if (!isset($keep[$f['id']]) && ($any || $f['u'] === null)) { unset($free[$pid][$i]); return $f['id']; }
+			return null;
+		};
+		// алдымен uuid-і бар жолдар (өз жолын алады), сосын uuid-сіздер (ретін сақтап)
+		$a = []; $z = [];
+		foreach ($lines as $p) if (is_array($p)) { if (uuid_ok($p['uuid'] ?? ($p['offline_uuid'] ?? null))) $a[] = $p; else $z[] = $p; }
+		foreach (array_merge($a, $z) as $p) {
+			$u = $p['uuid'] ?? ($p['offline_uuid'] ?? null);
+			unset($p['uuid'], $p['offline_uuid'], $p['id'], $p['device_id']);
+			$p['order_id'] = $sid;
+			foreach (['product_id', 'quantity', 'price'] as $k) if (isset($p[$k])) $p[$k] = (int)$p[$k];
+			if (isset($p['weight'])) $p['weight'] = round((float)$p['weight'], 3);
+			if ($has && uuid_ok($u)) {
+				$ex = stk::row("SELECT id, order_id FROM retail_orders_products WHERE offline_uuid = ?", [$u]);
+				if ($ex && (int)$ex['order_id'] !== $sid) throw new Exception('line_uuid');
+				$id = $ex ? (int)$ex['id'] : $take((int)@$p['product_id'], false);
+				$p['offline_uuid'] = $u; $p['device_id'] = $did;
+			} else $id = $take((int)@$p['product_id'], true);
+			$id = save_row('retail_orders_products', $p, $id);
+			if (!$id) throw new Exception('line_insert');
+			$keep[$id] = 1;
+		}
+		// payload-та жоқ жолдар өшеді, қайтару сілтейтіндері қалады
+		$skip = array_keys($keep + $ref);
+		stk::q("DELETE FROM retail_orders_products WHERE order_id = ?".($skip ? " AND id NOT IN (".implode(',', $skip).")" : ''), [$sid]);
+	}
 
 	foreach ((array)@$b['orders'] as $o) {
 		$u = @$o['uuid'];
-		if (!$uuid_ok($u) || !is_array(@$o['order'])) { $res['errors'][] = ['uuid' => $u, 'error' => 'bad_order']; continue; }
+		if (!uuid_ok($u) || !is_array(@$o['order'])) { $err('order', $u, 'bad_order'); continue; }
 		db::query("START TRANSACTION");
 		try {
 			$ord = $o['order'];
@@ -46,13 +98,7 @@
 			$sid = save_row('retail_orders', $ord, $ex ? (int)$ex['id'] : null);
 			if (!$sid) throw new Exception('order_insert');
 
-			// Тауарлар: толық ауыстырамыз (касса — заказдың жалғыз иесі)
-			db::query("DELETE FROM retail_orders_products WHERE order_id = '$sid'");
-			foreach ((array)@$o['products'] as $p) {
-				if (!is_array($p)) continue;
-				$p['order_id'] = $sid;
-				save_row('retail_orders_products', $p);
-			}
+			save_lines($sid, (array)@$o['products'], $did);
 			// Бір тапсырыс = бір точка (2026-12-05): құрылғының точкасынан басқа точканың тағамы бар заказ қабылданбайды
 			if (has_col('product', 'branch_id') && row("SELECT p.id FROM retail_orders_products op JOIN product p ON p.id = op.product_id
 				WHERE op.order_id = '$sid' AND p.branch_id IS NOT NULL AND p.branch_id != '$branch' LIMIT 1")) throw new Exception('branch_mix');
@@ -60,7 +106,7 @@
 			// Тарих: тек әлі жоқ жазбалар қосылады
 			if (table_exists('retail_orders_log')) foreach ((array)@$o['log'] as $l) {
 				$lu = @$l['uuid'];
-				if (!$uuid_ok($lu) || row("SELECT id FROM retail_orders_log WHERE offline_uuid = '".esc($lu)."' LIMIT 1")) continue;
+				if (!uuid_ok($lu) || row("SELECT id FROM retail_orders_log WHERE offline_uuid = '".esc($lu)."' LIMIT 1")) continue;
 				unset($l['uuid']); $l['offline_uuid'] = $lu; $l['order_id'] = $sid;
 				save_row('retail_orders_log', $l);
 			}
@@ -76,6 +122,7 @@
 			}
 			db::query("COMMIT");
 			$res['orders'][$u] = $sid;
+			$pushed[$sid] = 1;
 
 			// Telegram: программада токен жоқ, хабарды сервер жібереді. Тек заказ серверге алғаш келгенде
 			// (offline_uuid бұрын болмаса), сондықтан қайта жүктелсе не өзгертілсе қайталанбайды.
@@ -89,25 +136,146 @@
 			}
 		} catch (Throwable $e) {
 			db::query("ROLLBACK");
-			$res['errors'][] = ['uuid' => $u, 'error' => $e->getMessage()];
+			$err('order', $u, $e->getMessage());
 		}
+	}
+
+	// Склад: әр келген заказ өз бойынша түзеледі (бұрынғы 3 күндік reconcile орнына). order_sync тек айырмасын жазады,
+	// сондықтан қайта жіберу не өзгерту қозғалысты қосарламайды (stock_move.order_id). Кэшбэк те сол сияқты (sync_order).
+	$loy = is_file(__DIR__.'/../../config/loyalty.php');
+	if ($loy) require_once __DIR__.'/../../config/loyalty.php';
+	foreach (array_keys($pushed) as $sid) {
+		stk::order_sync($sid);
+		if ($loy) try { if (loyalty::on()) loyalty::sync_order((int)$sid); } catch (Throwable $e) { error_log('push cashback '.$sid.': '.$e->getMessage()); }
 	}
 
 	foreach ((array)@$b['shifts'] as $s) {
 		$u = @$s['uuid'];
-		if (!$uuid_ok($u) || !is_array(@$s['shift'])) { $res['errors'][] = ['uuid' => $u, 'error' => 'bad_shift']; continue; }
+		if (!uuid_ok($u) || !is_array(@$s['shift'])) { $err('shift', $u, 'bad_shift'); continue; }
 		$sh = $s['shift'];
 		$sh['offline_uuid'] = $u; $sh['device_id'] = $did;
 		$sh['company_id'] = $company; $sh['branch_id'] = $branch; $sh['point_sale_id'] = $branch;
-		unset($sh['synced_at']);
-		$ex = row("SELECT id FROM retail_shifts WHERE offline_uuid = '".esc($u)."' LIMIT 1");
-		if (!$ex) $sh['number'] = (int)@row("SELECT count(*) c FROM retail_shifts WHERE company_id = '$company' AND branch_id = '$branch'")['c'] + 1;
-		else unset($sh['number']);
-		$sid = save_row('retail_shifts', $sh, $ex ? (int)$ex['id'] : null);
-		if ($sid) $res['shifts'][$u] = $sid; else $res['errors'][] = ['uuid' => $u, 'error' => 'shift_insert'];
+		unset($sh['synced_at'], $sh['z_number']); // нөмір мен Z нөмірін сервер береді
+		$lk = "shift_num_{$company}_{$branch}"; stk::q("SELECT GET_LOCK(?, 5)", [$lk]);
+		try {
+			$ex = row("SELECT id FROM retail_shifts WHERE offline_uuid = '".esc($u)."' LIMIT 1");
+			if (!$ex) $sh['number'] = (int)@row("SELECT count(*) c FROM retail_shifts WHERE company_id = '$company' AND branch_id = '$branch'")['c'] + 1;
+			else unset($sh['number']);
+			$sid = save_row('retail_shifts', $sh, $ex ? (int)$ex['id'] : null);
+			if (!$sid) { $err('shift', $u, 'shift_insert'); continue; }
+			// Z нөмірі: смена жабылғанда, точка бойынша келесі нөмір (веб shift/get.php-дегідей), бір рет
+			if (has_col('retail_shifts', 'z_number') && has_col('retail_shifts', 'status')) {
+				$z = (int)stk::row("SELECT IFNULL(MAX(z_number), 0) m FROM retail_shifts WHERE company_id = ? AND branch_id = ?", [$company, $branch])['m'] + 1;
+				stk::q("UPDATE retail_shifts SET z_number = ? WHERE id = ? AND status = 'closed' AND z_number IS NULL", [$z, $sid]);
+			}
+		} finally { stk::q("SELECT RELEASE_LOCK(?)", [$lk]); }
+		$res['shifts'][$u] = $sid;
+		$n = stk::row("SELECT number".(has_col('retail_shifts', 'z_number') ? ', z_number' : ', NULL z_number')." FROM retail_shifts WHERE id = ?", [$sid]);
+		$res['shift_nums'][$u] = ['number' => $n['number'] === null ? null : (int)$n['number'], 'z_number' => $n['z_number'] === null ? null : (int)$n['z_number']];
+	}
+
+	// Ақша енгізу/алу: смена әлі серверде жоқ болса — wait_shift (касса келесі push-та қайта жібереді)
+	$sc_ok = table_exists('retail_shift_cash') && has_col('retail_shift_cash', 'offline_uuid');
+	foreach ((array)@$b['shift_cash'] as $m) {
+		$u = @$m['uuid']; $type = (string)@$m['type']; $amt = (int)@$m['amount'];
+		if (!uuid_ok($u) || !in_array($type, ['in', 'out'], true) || $amt <= 0) { $err('shift_cash', $u, 'bad_shift_cash'); continue; }
+		if (!$sc_ok) { $err('shift_cash', $u, 'not_supported'); continue; }
+		$sh = shift_by_uuid(@$m['shift_uuid'], $company);
+		if (!$sh) { $err('shift_cash', $u, 'wait_shift'); continue; }
+		$uid = staff_uid(@$m['user_id'], $company) ?: (int)$sh['user_id'];
+		if (!$uid) { $err('shift_cash', $u, 'bad_user'); continue; }
+		$v = [(int)$sh['id'], $company, (int)$sh['branch_id'] ?: $branch, $uid, $type, mb_substr(trim(strip_tags((string)@$m['category'])), 0, 32), $amt,
+			mb_substr(trim(strip_tags((string)@$m['comment'])), 0, 255), dt_ok(@$m['ins_dt']) ?: date('Y-m-d H:i:s')];
+		try {
+			$ex = stk::row("SELECT id FROM retail_shift_cash WHERE offline_uuid = ?", [$u]);
+			if ($ex) {
+				stk::q("UPDATE retail_shift_cash SET shift_id = ?, company_id = ?, branch_id = ?, user_id = ?, type = ?, category = ?, amount = ?, comment = ?, ins_dt = ? WHERE id = ?", array_merge($v, [(int)$ex['id']]));
+				$res['shift_cash'][$u] = (int)$ex['id'];
+			} else {
+				stk::q("INSERT INTO retail_shift_cash (shift_id, company_id, branch_id, user_id, type, category, amount, comment, ins_dt, offline_uuid, device_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)", array_merge($v, [$u, $did]));
+				$res['shift_cash'][$u] = stk::id();
+			}
+		} catch (Throwable $e) {
+			$ex = stk::row("SELECT id FROM retail_shift_cash WHERE offline_uuid = ?", [$u]); // бір мезгілде екі push: UNIQUE ұстайды
+			if ($ex) $res['shift_cash'][$u] = (int)$ex['id']; else $err('shift_cash', $u, 'db_error');
+		}
+	}
+
+	// Смена (не жоқ) және кассир: returns, debt_pays үшін ортақ. false = смена әлі келмеген
+	$ctx = function ($x) use ($company) {
+		$sh = null;
+		if (isset($x['shift_uuid']) && $x['shift_uuid'] !== '' && $x['shift_uuid'] !== null) { $sh = shift_by_uuid($x['shift_uuid'], $company); if (!$sh) return false; }
+		$uid = staff_uid(@$x['user_id'], $company) ?: ($sh ? (int)$sh['user_id'] : null);
+		return [$sh ? (int)$sh['id'] : null, $uid ?: null, dt_ok(@$x['ins_dt']) ?: date('Y-m-d H:i:s')];
+	};
+
+	// Қайтару: rtn::create (склад, қарызды жабу, кэшбэк). Заказ әлі жоқ болса — wait_order. uuid бойынша бір рет
+	$rt_ok = rtn::ok() && has_col('retail_return', 'offline_uuid');
+	foreach ((array)@$b['returns'] as $r) {
+		$u = @$r['uuid'];
+		if (!uuid_ok($u) || !is_array(@$r['items']) || !$r['items']) { $err('return', $u, 'bad_return'); continue; }
+		if (!$rt_ok) { $err('return', $u, 'not_supported'); continue; }
+		$c = $ctx($r);
+		if ($c === false) { $err('return', $u, 'wait_shift'); continue; }
+		[$shift, $uid, $dt] = $c;
+		if ($d = rtn::dup($u, $company, $uid)) { $res['returns'][$u] = $d['id']; continue; }
+		$o = uuid_ok(@$r['order_uuid']) ? stk::row("SELECT * FROM retail_orders WHERE offline_uuid = ? AND company_id = ?", [$r['order_uuid'], $company]) : null;
+		if (!$o) { $err('return', $u, uuid_ok(@$r['order_uuid']) ? 'wait_order' : 'bad_return'); continue; }
+		// debt: ақша қайтарылмайды, rtn қарызды өзі жабады (debt_off); әдіс — заказдың төлем түрі
+		$method = (string)@$r['method'];
+		if ($method === 'debt') $method = rtn::def_method($o);
+		if (!in_array($method, rtn::METHODS, true)) { $err('return', $u, 'bad_method'); continue; }
+		// Жолдар: order_product_uuid бойынша, жоқ болса product_id бойынша (қайтаруға қалғаны бар бірінші жол)
+		$lines = rtn::lines((int)$o['id']);
+		$byu = [];
+		if (has_col('retail_orders_products', 'offline_uuid'))
+			foreach (stk::all("SELECT id, offline_uuid FROM retail_orders_products WHERE order_id = ? AND offline_uuid IS NOT NULL", [(int)$o['id']]) as $x) $byu[$x['offline_uuid']] = (int)$x['id'];
+		$qty = []; $bad = false;
+		foreach ($r['items'] as $it) {
+			$q = (int)@$it['qty'];
+			if (!is_array($it) || $q <= 0) { $bad = true; break; }
+			$lid = 0;
+			if (uuid_ok(@$it['order_product_uuid'])) $lid = $byu[$it['order_product_uuid']] ?? 0;
+			elseif ((int)@$it['product_id'])
+				foreach ($lines as $l) if ((int)$l['product_id'] === (int)$it['product_id'] && $l['left'] - ($qty[$l['id']] ?? 0) >= $q) { $lid = (int)$l['id']; break; }
+			if (!$lid) { $bad = true; break; }
+			$qty[$lid] = ($qty[$lid] ?? 0) + $q;
+		}
+		if ($bad) { $err('return', $u, 'bad_line'); continue; }
+		$x = rtn::create($company, $branch, $uid, $shift, (int)$o['id'], $qty, $method, mb_substr(trim(strip_tags((string)@$r['reason'])), 0, 255), $dt, ['uuid' => $u, 'device_id' => $did]);
+		if ($x['ok']) $res['returns'][$u] = (int)$x['id']; else $err('return', $u, 'return_'.$x['err']);
+	}
+
+	// Қарыз өтеу: dbt::repay. Клиент — заказдан (order_uuid), болмаса телефоннан. uuid бойынша бір рет
+	$dp_ok = dbt::ok() && has_col('client_debt_pay', 'offline_uuid');
+	foreach ((array)@$b['debt_pays'] as $d) {
+		$u = @$d['uuid']; $amt = (int)@$d['amount']; $method = (string)@$d['method'];
+		if (!uuid_ok($u) || $amt <= 0 || !in_array($method, dbt::METHODS, true)) { $err('debt_pay', $u, 'bad_debt_pay'); continue; }
+		if (!$dp_ok) { $err('debt_pay', $u, 'not_supported'); continue; }
+		if ($ex = stk::row("SELECT id FROM client_debt_pay WHERE offline_uuid = ? AND company_id = ?", [$u, $company])) { $res['debt_pays'][$u] = (int)$ex['id']; continue; }
+		$oid = 0; $client = 0;
+		if (isset($d['order_uuid']) && $d['order_uuid'] !== null && $d['order_uuid'] !== '') {
+			$o = uuid_ok($d['order_uuid']) ? stk::row("SELECT id, client_id FROM retail_orders WHERE offline_uuid = ? AND company_id = ?", [$d['order_uuid'], $company]) : null;
+			if (!$o) { $err('debt_pay', $u, uuid_ok($d['order_uuid']) ? 'wait_order' : 'bad_debt_pay'); continue; }
+			$oid = (int)$o['id']; $client = (int)$o['client_id'];
+		}
+		if (!$client) {
+			$ph = substr(preg_replace('/\D/', '', (string)@$d['client_phone']), -10);
+			$cl = strlen($ph) == 10 ? stk::row("SELECT id FROM company_client WHERE company_id = ? AND phone = ? LIMIT 1", [$company, $ph]) : null;
+			$client = $cl ? (int)$cl['id'] : 0;
+		}
+		if (!$client) { $err('debt_pay', $u, 'no_client'); continue; }
+		$c = $ctx($d);
+		if ($c === false) { $err('debt_pay', $u, 'wait_shift'); continue; }
+		[$shift, $uid, $dt] = $c;
+		$e = dbt::repay($company, $branch, $uid, $shift, $client, $amt, $method, $dt, ['uuid' => $u, 'device_id' => $did, 'order_id' => $oid]);
+		$ex = $e === '' ? stk::row("SELECT id FROM client_debt_pay WHERE offline_uuid = ?", [$u]) : null;
+		if ($ex) $res['debt_pays'][$u] = (int)$ex['id']; else $err('debt_pay', $u, 'debt_'.($e ?: 'error'));
 	}
 
 	db::query("UPDATE company_device SET last_push_dt = '".date('Y-m-d H:i:s')."' WHERE id = '$did'");
+	// Бос map-тар JSON-да {} болып кетеді (жаңа касса объект күтеді; poswin екеуін де оқиды)
+	foreach (['orders', 'shifts', 'shift_cash', 'returns', 'debt_pays', 'nums', 'shift_nums'] as $k) $res[$k] = (object)$res[$k];
 	if (!$tg_new) out($res);
 
 	// Жауапты бірден қайтарамыз (программа күтпейді), Telegram артынан жіберіледі

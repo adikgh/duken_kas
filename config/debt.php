@@ -52,12 +52,16 @@
 		}
 
 		// Қарызды өтеу: сома ескі тапсырыстардан бастап бөлінеді (әр тапсырысқа бір жол). '' = сәтті, әйтпесе қате коды
-		public static function repay($company, $branch, $uid, $shift, $client, $amount, $method, $dt) {
+		// $ext (офлайн касса, api/sync/push.php): ['uuid', 'device_id', 'order_id' => тек осы тапсырыстың қарызы]. uuid бірінші жолға жазылады,
+		// бұрын жазылған болса ештеңе қосылмай '' қайтады (қайта жіберу қауіпсіз)
+		public static function repay($company, $branch, $uid, $shift, $client, $amount, $method, $dt, array $ext = []) {
 			$amount = (int)$amount;
+			$uu = isset($ext['uuid']) && preg_match('/^[a-f0-9-]{36}$/', (string)$ext['uuid']) ? (string)$ext['uuid'] : null;
 			if (!self::ok() || $amount <= 0 || !in_array($method, self::METHODS, true)) return 'amount';
 			$lk = "debt_repay_{$company}_{$client}"; stk::q("select get_lock(?, 5)", [$lk]);
 			try {
-				$rows = self::rows($company, $client);
+				if ($uu && stk::row("select id from client_debt_pay where offline_uuid = ?", [$uu])) return '';
+				$rows = self::rows($company, $client, 0, (int)@$ext['order_id']);
 				$sum = 0; foreach ($rows as $x) $sum += (int)$x['rest'];
 				if ($amount > $sum) return 'over';
 				mysqli_begin_transaction(db::$connect);
@@ -67,6 +71,7 @@
 					$a = min($left, (int)$x['rest']); $left -= $a;
 					stk::q("insert into client_debt_pay (company_id, branch_id, client_id, order_id, amount, method, user_id, shift_id, ins_dt) values (?, ?, ?, ?, ?, ?, ?, ?, ?)",
 						[(int)$company, (int)$branch, (int)$client, (int)$x['id'], $a, $method, $uid ? (int)$uid : null, $shift ? (int)$shift : null, $dt]);
+					if ($uu) { stk::q("update client_debt_pay set offline_uuid = ?, device_id = ? where id = ?", [$uu, isset($ext['device_id']) ? (int)$ext['device_id'] : null, stk::id()]); $uu = null; }
 				}
 				mysqli_commit(db::$connect);
 				return '';

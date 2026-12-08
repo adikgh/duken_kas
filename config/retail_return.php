@@ -55,12 +55,16 @@
 		}
 
 		// $qty: [order_product_id => қайтарылатын саны]. Қайтарады ['ok' => bool, 'id' => .., 'err' => код]
-		public static function create($company, $branch, $uid, $shift, $oid, array $qty, $method, $reason, $dt) {
+		// $ext (офлайн касса, api/sync/push.php): ['uuid' => offline_uuid, 'device_id' => ..]. uuid бұрын жазылса — сол құжат қайтады ('dup' => true),
+		// склад/қарыз қайта жазылмайды, кэшбэк тек жазылмай қалса ғана (on_return бір құжатқа бір рет)
+		public static function create($company, $branch, $uid, $shift, $oid, array $qty, $method, $reason, $dt, array $ext = []) {
 			$oid = (int)$oid;
+			$uu = isset($ext['uuid']) && preg_match('/^[a-f0-9-]{36}$/', (string)$ext['uuid']) ? (string)$ext['uuid'] : null;
 			if (!self::ok() || !in_array($method, self::METHODS, true)) return ['ok' => false, 'err' => 'bad'];
 			stk::order_sync($oid, $uid); // сатылым қозғалысы жазылғанына көз жеткіземіз (қайтару сол складқа)
 			$lk = "return_order_$oid"; stk::q("select get_lock(?, 5)", [$lk]);
 			try {
+				if ($uu && ($d = self::dup($uu, $company, $uid))) return $d;
 				$o = stk::row("select * from retail_orders where id = ? and company_id = ?", [$oid, (int)$company]);
 				if (!$o || (int)$o['paid'] !== 1 || in_array((int)$o['order_status'], [5, 6, 10], true)) return ['ok' => false, 'err' => 'order'];
 				$lines = self::lines($oid); $pick = []; $tot = 0; $all_back = true;
@@ -85,6 +89,7 @@
 					stk::q("insert into retail_return (company_id, branch_id, number, order_id, user_id, shift_id, method, total, refund_sum, debt_off, reason, ins_dt) values (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
 						[(int)$company, (int)$o['branch_id'], $no, $oid, $uid ? (int)$uid : null, $shift ? (int)$shift : null, $method, $tot, $refund, $debt_off, mb_substr($reason, 0, 255), $dt]);
 					$rid = stk::id();
+					if ($uu) stk::q("update retail_return set offline_uuid = ?, device_id = ? where id = ?", [$uu, isset($ext['device_id']) ? (int)$ext['device_id'] : null, $rid]);
 					foreach ($pick as [$l, $q, $s])
 						stk::q("insert into retail_return_item (return_id, order_product_id, product_id, qty, price, sum) values (?, ?, ?, ?, ?, ?)", [$rid, (int)$l['id'], (int)$l['product_id'], $q, (int)$l['price'], $s]);
 					if (stk::ok()) self::to_stock($company, $o, $pick, $rid, $uid);
@@ -99,6 +104,21 @@
 				if (function_exists('order_log')) order_log($oid, 'return', '', '#'.$no.' '.$tot.($cb['back'] || $cb['earn'] ? ' cb+'.$cb['back'].' cb-'.$cb['earn'] : ''));
 				return ['ok' => true, 'id' => $rid, 'number' => $no, 'total' => $tot, 'refund' => $refund, 'debt_off' => $debt_off, 'cb_back' => (int)$cb['back'], 'cb_earn' => (int)$cb['earn']];
 			} finally { stk::q("select release_lock(?)", [$lk]); }
+		}
+
+		// uuid бойынша бұрын жазылған құжат: кэшбэк жазылмай қалса (құлау), қайта тексеріледі (тег ret#id бойынша бір рет)
+		public static function dup($uu, $company, $uid) {
+			$r = stk::row("select * from retail_return where offline_uuid = ? and company_id = ?", [$uu, (int)$company]);
+			if (!$r) return null;
+			$o = stk::row("select * from retail_orders where id = ?", [(int)$r['order_id']]);
+			$cb = $o && !empty($o['client_id']) && mysqli_num_rows(db::query("SHOW TABLES LIKE 'company_client_cashback'")) > 0
+				? stk::row("select count(*) n from company_client_cashback where order_id = ? and (note = ? or note like ?)", [(int)$o['id'], 'ret#'.(int)$r['id'], 'ret#'.(int)$r['id'].' %']) : null;
+			if ($cb && !(int)$cb['n']) {
+				$prev = (int)stk::row("select ifnull(sum(total), 0) t from retail_return where order_id = ? and id < ?", [(int)$r['order_id'], (int)$r['id']])['t'];
+				try { require_once __DIR__.'/loyalty.php'; loyalty::on_return($o, (int)$r['id'], $prev, $prev + (int)$r['total'], $uid); }
+				catch (Throwable $e) { error_log('rtn::dup cashback: '.$e->getMessage()); }
+			}
+			return ['ok' => true, 'dup' => true, 'id' => (int)$r['id'], 'number' => (int)$r['number'], 'total' => (int)$r['total'], 'refund' => (int)$r['refund_sum'], 'debt_off' => (int)$r['debt_off']];
 		}
 
 		// Қайтарылған тауар сатылым шыққан складқа: өзіндік құны = қазіргі орташа құн

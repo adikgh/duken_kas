@@ -30,8 +30,10 @@
 		$orders = [];
 		foreach (rows($sql) as $o) {
 			$oid = (int)$o['id'];
+			// 2026-12-09 (api 3): тауар жолының да uuid-і (offline_uuid, жаңа касса үшін uuid): қайтару мен қайта push сол жолға байланады
+			give_uuid('retail_orders_products', "order_id = '$oid'");
 			$prod = rows("SELECT * FROM retail_orders_products WHERE order_id = '$oid' ORDER BY id");
-			foreach ($prod as &$p) unset($p['id'], $p['order_id']); unset($p);
+			foreach ($prod as &$p) { if (array_key_exists('offline_uuid', $p)) $p['uuid'] = $p['offline_uuid']; unset($p['id'], $p['order_id'], $p['device_id']); } unset($p);
 			$log = [];
 			if (table_exists('retail_orders_log')) {
 				give_uuid('retail_orders_log', "order_id = '$oid'");
