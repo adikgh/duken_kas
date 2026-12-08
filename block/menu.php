@@ -52,7 +52,7 @@
 					<div class="ub1_lx">
 						<div class="ub1_lt" href="/user/">
 							<div class="ub1_ltf">
-								<div class=""><?=@$user['name']?> <?=(@$user['surname']?substr(@$user['surname'],0,1).'.':'')?></div>
+								<div class=""><?=@$user['name']?> <?=(@$user['surname']?mb_substr((string)@$user['surname'],0,1,'UTF-8').'.':'')?></div>
 								<span><?//=fun::user_staff_name($user_right['staff_id'])?></span>
 							</div>
 							<div class="ub1_lti<?=(@$user['img'] ? ' lazy_img" data-src="/assets/uploads/users/'.htmlspecialchars((string)$user['img']) : '')?>"><? if (!@$user['img']): ?><i class="fal fa-user"></i><? endif ?></div>
