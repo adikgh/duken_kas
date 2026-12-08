@@ -4,10 +4,17 @@
     // Басу саны retail_orders.print бағанында
     $print = 0;
 
+    // ?last=1 — осы кассирдің соңғы төленген чегі (кассадағы «Соңғы чек» батырмасы)
+    if (@$_GET['last'] && $user_id) {
+        $lo = stk::row("select id from retail_orders where company_id = ? and user_id = ? and paid = 1 and number is not null order by ins_dt desc, id desc limit 1", [(int)$company, (int)$user_id]);
+        $_GET['orderID'] = $lo ? (int)$lo['id'] : 0;
+        if (!$lo) { echo '<p style="font-family:sans-serif;padding:20px">'.t::w('No receipts yet', 'Әлі чек жоқ').'</p>'; exit(); }
+    }
     if (@$_GET['orderID']) {
-        $orderID = $_GET['orderID'];
+        $orderID = (int)$_GET['orderID'];
 
-        $cashbox = db::query("select * from retail_orders where id = '$orderID'");
+        // кірген қызметкерге тек өз компаниясының тапсырысы (2026-12-09)
+        $cashbox = db::query("select * from retail_orders where id = '$orderID'".($user_id ? " and company_id = '".(int)$company."'" : ''));
         if (mysqli_num_rows($cashbox)) {
             $cashbox_d = mysqli_fetch_assoc($cashbox);
             $upd = db::query("UPDATE `retail_orders` SET `print` = `print` + 1 WHERE `id`='$orderID'");
@@ -120,11 +127,17 @@
                 <td class="san" align="center"><?=((float)@$sel_d['weight'] > 0 ? fun::kg($sel_d['weight']) : $sel_d['quantity'])?></td>
                 <td align="right"><?=($sel_d['quantity'] * $sel_d['price'])?></td>
             </tr>
+            <? $p0 = (int)@$sel_d['price0']; if ($p0 > 0 && $p0 != (int)$sel_d['price'] && (float)@$sel_d['weight'] <= 0): // жол бағасы өзгерген / жеңілдік ?>
+            <tr class="tr" valign="top">
+                <td align="left" colspan="2"><small>&nbsp;&nbsp;<?=$p0?> → <?=(int)$sel_d['price']?><?=($p0 > (int)$sel_d['price'] ? ' (скидка '.round(($p0 - (int)$sel_d['price']) * 100 / $p0).'%)' : '')?></small></td>
+                <td align="right"><small><?=($p0 > (int)$sel_d['price'] ? '- '.(($p0 - (int)$sel_d['price']) * (int)$sel_d['quantity']) : '')?></small></td>
+            </tr>
+            <? endif ?>
             <? $number++ ?>
         <? endforeach ?>
         <? $pr_p = $promo_of(@$cashbox_d); if ($pr_p): // Акция жеңілдігі ?>
         <tr class="tr" valign="top">
-            <td align="left" colspan="2">Акция: <?=htmlspecialchars($pr_p['label'])?></td>
+            <td align="left" colspan="2"><?=(@$cashbox_d['promo_id'] ? 'Акция: '.htmlspecialchars($pr_p['label']) : 'Скидка'.((float)$pr_p['pct'] > 0 ? ' −'.$pr_p['pct'].'%' : ''))?></td>
             <td align="right">- <?=$pr_p['sum']?></td>
         </tr>
         <? endif ?>
@@ -152,8 +165,23 @@
 
 
         <? // Предоплата: pay_prepay (аударым, QR, RED, аралас — бәрі), ескі тапсырыстарда — pay_qr
-           $prepay_sum = (int)@$cashbox_d['pay_prepay'] > 0 ? (int)$cashbox_d['pay_prepay'] : (int)$cashbox_d['pay_qr']; ?>
-        <? if ($row('prepay', $prepay_sum)): ?>
+           $prepay_sum = (int)@$cashbox_d['pay_prepay'] > 0 ? (int)$cashbox_d['pay_prepay'] : (int)$cashbox_d['pay_qr'];
+           // Дүкен кассасының жаңа төлемі (2026-12-09): предоплата/«К оплате» орнына төлем бөліктері, алынды, сдача
+           $newpay = in_array((string)@$cashbox_d['payment_method'], ['cash', 'qr', 'transfer', 'mixed', 'debt'], true);
+           $pparts = []; if ($newpay) {
+              foreach (['pay_cash' => 'Наличные', 'pay_qr' => 'Kaspi QR', 'pay_transfer' => 'Карта / перевод'] as $pk => $pl) if ((int)@$cashbox_d[$pk] > 0) $pparts[] = [$pl, (int)$cashbox_d[$pk]];
+              if ((int)@$cashbox_d['pay_received'] > (int)$cashbox_d['pay_cash'] && (int)$cashbox_d['pay_cash'] > 0) { $pparts[] = ['Получено', (int)$cashbox_d['pay_received']]; $pparts[] = ['Сдача', (int)$cashbox_d['pay_change']]; }
+           } ?>
+        <? if ($newpay): ?>
+        <? if ($pparts): ?><tr class="tr_sep2"><td colspan="3"></td></tr><? endif ?>
+        <? foreach ($pparts as $pp): ?>
+        <tr class="tr" valign="top">
+            <td align="left"><?=htmlspecialchars($pp[0])?></td>
+            <td align="center"></td>
+            <td align="right"><?=$pp[1]?></td>
+        </tr>
+        <? endforeach ?>
+        <? elseif ($row('prepay', $prepay_sum)): ?>
         <tr class="tr_sep2"><td colspan="3"></td></tr>
         <tr class="tr_sep2"><td colspan="3"></td></tr>
         <tr class="tr" valign="top">
@@ -162,7 +190,7 @@
             <td align="right">- <?=$prepay_sum?></td>
         </tr>
         <? endif ?>
-        <? if ($on('show_topay')): ?>
+        <? if ($on('show_topay') && !$newpay): ?>
         <tr class="tr_sep2"><td colspan="3"></td></tr>
         <tr class="tr_sep1"><td colspan="3"></td></tr>
         <tr class="tr_sep2"><td colspan="3"></td></tr>

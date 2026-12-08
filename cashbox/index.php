@@ -103,8 +103,15 @@
 	$pr_list = promo::active($company, (int)@$user_right['branch_id']); // 2+ точка: точканың акциялары
 	$pr_cur = promo::on() ? (int)@$cashbox_d['promo_id'] : 0;
 	if ($pr_cur && !in_array($pr_cur, array_map('intval', array_column($pr_list, 'id')))) $pr_list[] = ['id' => $pr_cur, 'name' => $cashbox_d['promo_name'], 'percent' => $cashbox_d['promo_percent']];
-	if ($pr_list) { $css[] = 'promo'; $js[] = 'promo'; }
+	// Чекке қолмен жеңілдік (% не тг): акция бағандарында сақталады, promo_id = NULL (promo_id = -1 кассада)
+	$rd_on = promo::on();
+	$rd_cur = $rd_on && !$pr_cur && (int)@$cashbox_d['promo_discount'] > 0 ? ['pct' => promo::pct($cashbox_d['promo_percent']), 'sum' => (int)$cashbox_d['promo_discount']] : null;
+	if ($rd_cur) $pr_cur = -1;
+	if ($pr_list || $rd_on) { $css[] = 'promo'; $js[] = 'promo'; }
+	// ?part=cart — тек себет бөлігі (cashbox.js cart_refresh: бүкіл бетті жүктемей тез жаңарту)
+	$part = @$_GET['part'] === 'cart';
 ?>
+<? if (!$part): ?>
 <? include "../block/header.php"; ?>
 
 	<div class="bl_c">
@@ -144,6 +151,7 @@
 					</div>
 				</div>
 			</div>
+<? endif ?>
 
 			<div class="cash_bl1">
 
@@ -226,7 +234,8 @@
 										<? $product_d = product::product($sel_d['product_id']); ?>
 	
 										<? $kg_w = (float)@$sel_d['weight']; // Опт: кг тағам (quantity = 1, price = жол сомасы) ?>
-										<div class="uc_ui uc_ui2" data-id="<?=$sel_d['id']?>" data-item-id="<?=$product_d['id']?>" data-pr="<?=$sel_d['price']?>" data-qn="<?=$sel_d['quantity']?>" data-sum="<?=$sum?>">
+										<? $p0 = isset($sel_d['price0']) && $sel_d['price0'] !== null && $kg_w <= 0 ? (int)$sel_d['price0'] : 0; // баға өзгерген не жеңілдік ?>
+										<div class="uc_ui uc_ui2" data-id="<?=$sel_d['id']?>" data-item-id="<?=$product_d['id']?>" data-pr="<?=$sel_d['price']?>" data-pr0="<?=($p0 ?: $sel_d['price'])?>" data-qn="<?=$sel_d['quantity']?>" data-sum="<?=$sum?>" data-nm="<?=htmlspecialchars(strip_tags((string)$product_d['name_ru']))?>">
 											<div class="uc_uiln">
 												<div class="uc_uinu">
 													<div class="uc_ui_name"><?=$number?>. <?=$product_d['name_ru']?></div>
@@ -235,9 +244,10 @@
 											<div class="uc_uil">
 												<div class="uc_uilf1">
 													<div class="uc_uilf1c" data-qn="<?=$sel_d['quantity']?>">
-														<div class="uc_uin_other fr_price cashbox_pr"><?=($kg_w > 0 ? (int)$product_d['price'] : $sel_d['price'])?></div>
+														<? if ($p0 && $p0 != (int)$sel_d['price']): ?><s class="cb_p0"><?=number_format($p0, 0, '', ' ')?></s><? endif ?>
+														<div class="uc_uin_other fr_price cashbox_pr<?=($kg_w > 0 ? '' : ' cb_pr_ed')?><?=($p0 && $p0 != (int)$sel_d['price'] ? ' cb_pr_dis' : '')?>"<?=($kg_w > 0 ? '' : ' title="'.htmlspecialchars(t::w('Change price or discount', 'Баға / жеңілдік')).'"')?>><?=($kg_w > 0 ? (int)$product_d['price'] : $sel_d['price'])?></div>
 														<? if ($kg_w > 0): ?><div class="uc_uin_other cashbox_qn cashbox_kg" data-id="<?=$sel_d['id']?>" data-kg="<?=(int)$product_d['price']?>" data-w="<?=rtrim(rtrim(number_format($kg_w, 3, '.', ''), '0'), '.')?>" data-nm="<?=htmlspecialchars(strip_tags((string)$product_d['name_kz']))?>"><i class="far fa-weight-hanging"></i> <?=rtrim(rtrim(number_format($kg_w, 3, ',', ''), '0'), ',')?> <?=t::w('kg', 'кг')?></div>
-														<? else: ?><div class="uc_uin_other cashbox_qn">х <?=$sel_d['quantity']?> шт</div><? endif ?>
+														<? else: ?><div class="uc_uin_other cashbox_qn cb_qn_ed" title="<?=htmlspecialchars(t::w('Change quantity', 'Санын өзгерту'))?>">х <?=$sel_d['quantity']?> шт</div><? endif ?>
 													</div>
 													<div class="uc_uin_other fr_price cashbox_sum"><?=$sum?></div>
 												</div>
@@ -267,17 +277,25 @@
 					</div>
 				</div>
 
+				<? // Себет құралдары: тазалау, соңғы чекті қайта басу ?>
+				<div class="cb_tools">
+					<? if ($number && empty($cashbox_d['paid'])): ?><button type="button" class="cb_tool cb_clear" data-oid="<?=$cashbox_id?>"><i class="far fa-trash-alt"></i> <?=t::w('Clear cart', 'Себетті тазалау')?></button><? endif ?>
+					<a class="cb_tool cb_last" href="/orders/order_print.php?last=1" target="_blank" rel="noopener"><i class="far fa-print"></i> <?=t::w('Last receipt', 'Соңғы чек')?></a>
+				</div>
 				<div class="cash_bl1_rb <?=($total==0?'dsp_n':'')?>">
 					<div class="cash_bl1_rbl">
 						<div class="cash_bl1_rblin"><?=t::w('Total:', 'Қорытынды:')?></div>
 						<div class="cash_bl1_rblip cashbox_total fr_price" data-total="<?=$total?>"><?=$total?></div>
 					</div>
 					<div class="cash_bl1_rbr">
-						<div class="btn cashbox_pay" data-id="<?=$cashbox_id?>"><i class="far fa-check"></i><span><?=(@$_GET['id'] ? t::w('Edit', 'Өзгерту') : t::w('Save', 'Сақтау'))?></span></div>
+						<div class="btn cashbox_pay" data-id="<?=$cashbox_id?>"><i class="far fa-check"></i><span><?=(@$_GET['id'] ? t::w('Edit', 'Өзгерту') : t::w('Pay', 'Төлеу'))?></span></div>
 					</div>
 				</div>
 
 			</div>
+<? if ($part): // себет қана: id мен сома cart_refresh үшін ?>
+			<i class="cashbox_pay2 dsp_n" data-id="<?=$cashbox_id?>"></i><i class="cashbox_pay_btotol_c dsp_n" data-on-val="<?=$total?>"></i>
+<? exit(); endif ?>
 
 		</div>
 
@@ -370,13 +388,22 @@
 						</div>
 					</div>
 					<? endif ?>
-					<? if ($pr_list): // Акция: тағам сомасынан % жеңілдік ?>
+					<? if ($pr_list || $rd_on): // Акция: тағам сомасынан % жеңілдік; «Жеңілдік» — кассир өзі (% не тг, рұқсат «discount») ?>
 					<div class="form_im form_imss sel_promo" data-val="<?=$pr_cur?>">
-						<div class="form_span"><?=t::w('Promotion:', 'Акция:')?></div>
+						<div class="form_span"><?=($pr_list ? t::w('Promotion / discount:', 'Акция / жеңілдік:') : t::w('Discount:', 'Жеңілдік:'))?></div>
 						<div class="form_im_slo "><div class="form_im_slo_i <?=(!$pr_cur ? 'form_im_slo_act' : '')?>" data-type="0" data-pct="0"><?=t::w('No promotion', 'Жоқ')?></div></div>
 						<? foreach ($pr_list as $pr): ?>
 							<div class="form_im_slo "><div class="form_im_slo_i <?=((int)$pr['id'] == $pr_cur ? 'form_im_slo_act' : '')?>" data-type="<?=(int)$pr['id']?>" data-pct="<?=promo::pct($pr['percent'])?>"><i class="far fa-tags pay_ic"></i><?=htmlspecialchars(promo::label($pr['name'], $pr['percent']))?></div></div>
 						<? endforeach ?>
+						<? if ($rd_on): ?>
+						<div class="form_im_slo "><div class="form_im_slo_i rd_chip <?=($pr_cur == -1 ? 'form_im_slo_act' : '')?>" data-type="-1" data-pct="0"><i class="far fa-percent pay_ic"></i><?=t::w('Discount', 'Жеңілдік')?></div></div>
+						<div class="rd_box <?=($pr_cur == -1 ? '' : 'dsp_n')?>">
+							<input type="text" inputmode="decimal" class="form_txt rd_val" autocomplete="off" placeholder="0" value="<?=($rd_cur ? ((float)$rd_cur['pct'] > 0 ? $rd_cur['pct'] : $rd_cur['sum']) : '')?>">
+							<div class="rd_mode" data-val="<?=($rd_cur && (float)$rd_cur['pct'] <= 0 ? 'amt' : 'pct')?>">
+								<span data-m="pct" class="<?=($rd_cur && (float)$rd_cur['pct'] <= 0 ? '' : 'rd_act')?>">%</span><span data-m="amt" class="<?=($rd_cur && (float)$rd_cur['pct'] <= 0 ? 'rd_act' : '')?>">тг</span>
+							</div>
+						</div>
+						<? endif ?>
 						<div class="promo_info dsp_n"></div>
 					</div>
 					<? endif ?>
@@ -406,8 +433,58 @@
 						// RED / аралас предоплатада pay_prepay-де RED үстемесі де бар: өрісте үстемесіз сома тұрады (үстемені JS қайта қосады)
 						if ((int)@$cashbox_d['pay_prepay'] > 0 && in_array((string)@$cashbox_d['prepay_method'], ['red', 'mix'], true)) $qr_cur = max(0, $qr_cur - (int)@$cashbox_d['pay_red']);
 						$qr_custom = !in_array($qr_cur, $qr_list);
+						// Төлем түрі (2026-12-09): қолма-қол (алынды / сдача), Kaspi QR, карта/аударым, аралас. Қарызға сатуда — төмендегі «предоплата» блогы
+						$pm0 = (string)@$cashbox_d['payment_method'];
+						if (!in_array($pm0, ['cash', 'qr', 'transfer', 'mixed'], true)) $pm0 = 'cash';
+						$pm_parts = ['cash' => (int)@$cashbox_d['pay_cash'], 'qr' => (int)@$cashbox_d['pay_qr'], 'transfer' => (int)@$cashbox_d['pay_transfer']];
+						$pm_recv = $pm0 == 'cash' && (int)@$cashbox_d['pay_received'] > 0 ? (int)$cashbox_d['pay_received'] : '';
 					?>
-					<div class="cashbox_pay_btype">
+						<? // Аралас төлем (предоплата): үстінде «Бөлінді / Қалды» жолағы, әр түр бір жолда,
+						   // «← Қалғаны» батырмасы қалған соманы сол жолға жазады, RED жолында +% үстеме, астында «Клиент төлейді» қорытындысы
+						$mix_rows = (@$red_pct > 0 ? ['red' => ['RED '.$red_pct.'%', 'fa-percent']] : []) + [
+							'cash' => [t::w('Cash', 'Қолма-қол'), 'fa-money-bill-wave'],
+							'qr' => ['Kaspi QR', 'fa-qrcode'],
+							'transfer' => [t::w('Transfer', 'Аударым'), 'fa-exchange-alt'],
+						];
+						$mix_box = function ($cls, $red = true) use ($mix_rows) { ?>
+							<div class="mixp">
+								<div class="mixp_t"><span><?=t::w('Split', 'Бөлінді')?> <b class="mixp_s">0</b> / <span class="mixp_n">0</span> тг</span><span class="mixp_r"></span></div>
+								<div class="mixp_bar"><i></i></div>
+							</div>
+							<? foreach ($mix_rows as $mk => $mr): if (!$red && $mk == 'red') continue; ?>
+								<div class="form_im pay_mix_i mix_row" data-k="<?=$mk?>">
+									<span class="mix_ic"><i class="far <?=$mr[1]?>"></i></span>
+									<span class="mix_nm"><?=$mr[0]?><? if ($mk == 'red'): ?><small class="mix_sur"></small><? endif ?></span>
+									<input type="tel" class="form_txt fr_price <?=$cls?>" data-name="<?=$mk?>" placeholder="0 тг" data-val="0">
+									<div class="mix_fill"><i class="far fa-arrow-left"></i> <?=t::w('Rest', 'Қалғаны')?> <b></b></div>
+								</div>
+							<? endforeach ?>
+							<div class="mix_total dsp_n"><span><?=t::w('Client pays', 'Клиент төлейді')?></span><b></b></div>
+						<? }; ?>
+					<div class="pm_box" data-m="<?=$pm0?>">
+						<div class="form_im form_imss sel_pm">
+							<? foreach (['cash' => [t::w('Cash', 'Қолма-қол'), 'fa-money-bill-wave'], 'qr' => ['Kaspi QR', 'fa-qrcode'], 'transfer' => [t::w('Card / transfer', 'Карта / аударым'), 'fa-credit-card'], 'mixed' => [t::w('Mixed', 'Аралас'), 'fa-random']] as $pk => $pv): ?>
+								<div class="form_im_slo "><div class="form_im_slo_i <?=($pm0 == $pk ? 'form_im_slo_act' : '')?>" data-type="<?=$pk?>"><i class="far <?=$pv[1]?> pay_ic"></i><?=$pv[0]?></div></div>
+							<? endforeach ?>
+						</div>
+						<div class="pm_cash <?=($pm0 == 'cash' ? '' : 'dsp_n')?>">
+							<div class="form_span"><?=t::w('Cash received:', 'Клиент берді:')?></div>
+							<div class="pm_recv_w">
+								<input type="text" inputmode="numeric" class="form_txt pm_recv" autocomplete="off" placeholder="<?=t::w('Exact amount', 'Дәл сома')?>" value="<?=$pm_recv?>">
+								<i class="fal fa-tenge"></i>
+							</div>
+							<div class="pm_qs">
+								<span class="pm_q" data-v="exact"><?=t::w('Exact', 'Дәл')?></span>
+								<? foreach ([1000, 2000, 5000, 10000, 20000] as $qv): ?><span class="pm_q" data-v="<?=$qv?>"><?=number_format($qv, 0, '', ' ')?></span><? endforeach ?>
+							</div>
+							<div class="pm_chg"><span><?=t::w('Change:', 'Қайтару (сдача):')?></span><b>0 тг</b></div>
+						</div>
+						<div class="pm_mix mix_box <?=($pm0 == 'mixed' ? '' : 'dsp_n')?>">
+							<? $mix_box('btype_pmmix', false) ?>
+						</div>
+					</div>
+					<script>window.pm_init = <?=json_encode(['m' => $pm0, 'p' => $pm0 == 'mixed' ? $pm_parts : null])?></script>
+					<div class="cashbox_pay_btype dsp_n">
 						<div class="form_im form_imss sel_qr">
 							<div class="form_span"><?=t::w('Prepayment:', 'Алдын ала төлем (предоплата):')?></div>
 							<? foreach ($qr_list as $qr): ?>
@@ -437,35 +514,13 @@
 							<? endif ?>
 							<div class="form_im_slo "><div class="form_im_slo_i sel_pay_mix2" data-type="mix"><i class="far fa-random pay_ic"></i><?=t::w('Mixed', 'Аралас')?></div></div>
 						</div>
-						<? // Аралас төлем (предоплата): үстінде «Бөлінді / Қалды» жолағы, әр түр бір жолда,
-						   // «← Қалғаны» батырмасы қалған соманы сол жолға жазады, RED жолында +% үстеме, астында «Клиент төлейді» қорытындысы
-						$mix_rows = (@$red_pct > 0 ? ['red' => ['RED '.$red_pct.'%', 'fa-percent']] : []) + [
-							'cash' => [t::w('Cash', 'Қолма-қол'), 'fa-money-bill-wave'],
-							'qr' => ['Kaspi QR', 'fa-qrcode'],
-							'transfer' => [t::w('Transfer', 'Аударым'), 'fa-exchange-alt'],
-						];
-						$mix_box = function ($cls) use ($mix_rows) { ?>
-							<div class="mixp">
-								<div class="mixp_t"><span><?=t::w('Split', 'Бөлінді')?> <b class="mixp_s">0</b> / <span class="mixp_n">0</span> тг</span><span class="mixp_r"></span></div>
-								<div class="mixp_bar"><i></i></div>
-							</div>
-							<? foreach ($mix_rows as $mk => $mr): ?>
-								<div class="form_im pay_mix_i mix_row" data-k="<?=$mk?>">
-									<span class="mix_ic"><i class="far <?=$mr[1]?>"></i></span>
-									<span class="mix_nm"><?=$mr[0]?><? if ($mk == 'red'): ?><small class="mix_sur"></small><? endif ?></span>
-									<input type="tel" class="form_txt fr_price <?=$cls?>" data-name="<?=$mk?>" placeholder="0 тг" data-val="0">
-									<div class="mix_fill"><i class="far fa-arrow-left"></i> <?=t::w('Rest', 'Қалғаны')?> <b></b></div>
-								</div>
-							<? endforeach ?>
-							<div class="mix_total dsp_n"><span><?=t::w('Client pays', 'Клиент төлейді')?></span><b></b></div>
-						<? }; ?>
 						<div class="mix_red_info qrm_red_info dsp_n"></div>
 						<div class="qrm_mix mix_box dsp_n">
 							<? $mix_box('btype_qrmix') ?>
 						</div>
 					</div>
 					
-					<div class="cashbox_pay_bsem">
+					<div class="cashbox_pay_bsem dsp_n">
 						<div class="form_im">
 							<div class="form_span"><?=t::w('Remaining:', 'Қалған сома:')?></div>
 							<div class="cashbox_pay_bsemc btype_cash fr_price" data-val="<?=$total - $qr_cur?>"><?=$total - $qr_cur?></div>
@@ -492,7 +547,7 @@
 								<div class="btn cashbox_pay2" data-id="<?=$cashbox_id?>" data-type="ubd" data-print="1"><i class="far fa-check-double"></i><span><?=t::w('Sell and print', 'Сату және чек шығару')?></span></div>
 							<? endif ?>
 						<? else: ?>
-							<div class="btn cashbox_pay2" data-id="<?=$cashbox_id?>" data-type="check" data-print="<?=$cmp['print']?>"><i class="far fa-check-double"></i><span><?=t::w('Save and print', 'Сақтау және чек шығару')?></span></div>
+							<div class="btn cashbox_pay2" data-id="<?=$cashbox_id?>" data-type="check" data-print="<?=$cmp['print']?>"><i class="far fa-check-double"></i><span><?=($cmp['print'] == 1 ? t::w('Pay and print', 'Төлеу және чек') : t::w('Pay', 'Төлеу'))?></span></div>
 						<? endif ?>
 					</div>
 					</div>

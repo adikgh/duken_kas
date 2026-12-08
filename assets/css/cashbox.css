@@ -2060,3 +2060,51 @@ input.uc_uin_calc_q:focus{border:1px solid var(--bl	)}
 /* Қарызға сату (pay popup) */
 .debt_box { margin: 4px 0 12px } .debt_note { font-size: 13px; color: #6b716d; margin-top: 4px }
 .sel_debt.form_im_slo_act { background: #b42318; border-color: #b42318; color: #fff }
+
+/* Сату ағыны (2026-12-09): төлем түрі, алынды / сдача, нампад, жол бағасы, себет құралдары */
+.sel_pm { display: flex; flex-wrap: wrap; gap: 6px; padding-bottom: 4px !important; }
+.sel_pm .form_im_slo { margin: 0; width: auto; }
+.sel_pm .form_im_slo_i { min-width: 64px; height: 54px; margin: 0; padding: 0 16px; display: flex; align-items: center; justify-content: center; background: var(--bp-pill); border: 1px solid var(--bp-line); border-radius: 10px; font-size: 15px; font-weight: 600; color: var(--bp-text); cursor: pointer; user-select: none; touch-action: manipulation; transition: background-color .2s, border-color .2s, color .2s, transform .2s; }
+.sel_pm .form_im_slo_i:hover { border-color: var(--bp-green); }
+.sel_pm .form_im_slo_i:active { transform: scale(.95); }
+.sel_pm .form_im_slo_act, .sel_pm .form_im_slo_act:hover { background: var(--bp-green); border-color: var(--bp-green); color: #fff; }
+.pm_cash { margin-top: 14px; }
+.pm_recv_w { display: flex; align-items: center; gap: 8px; margin-top: 6px; padding: 0 14px; background: #fff; border: 1.5px solid #d6dbd8; border-radius: 12px; }
+.pm_recv_w:focus-within { border-color: var(--bp-green); }
+.pm_recv_w .pm_recv { flex: 1; min-width: 0; height: 54px; border: 0 !important; outline: 0; padding: 0 !important; background: transparent !important; font-size: 26px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.pm_recv_w i { color: #6b716d; }
+.pm_qs { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.pm_q { height: 44px; padding: 0 14px; display: inline-flex; align-items: center; background: var(--bp-pill); border: 1px solid var(--bp-line); border-radius: 10px; font-size: 15px; font-weight: 600; cursor: pointer; user-select: none; touch-action: manipulation; font-variant-numeric: tabular-nums; }
+.pm_q:hover { border-color: var(--bp-green); }
+.pm_q:active { transform: scale(.95); }
+.pm_chg { display: flex; justify-content: space-between; align-items: center; margin-top: 10px; padding: 12px 14px; background: #f1f3f0; border-radius: 12px; font-size: 16px; }
+.pm_chg b { font-size: 24px; font-variant-numeric: tabular-nums; }
+.pm_chg_on { background: var(--bp-green-bg, #e3f5ec); color: var(--bp-green-ink, #08794b); }
+.pm_chg_bad { background: #fdecea; color: #b42318; }
+.pm_mix { margin-top: 12px; }
+.pm_mix .mix_total { display: none !important; }
+.cashbox_pay2.pm_dis { opacity: .5; }
+.rd_box { display: flex; align-items: center; gap: 8px; width: 100%; margin-top: 6px; }
+.rd_box.dsp_n { display: none; }
+.rd_box .rd_val { flex: 1; min-width: 0; height: 48px; font-size: 20px; font-weight: 700; text-align: right; }
+.rd_mode { display: flex; border: 1px solid var(--bp-line); border-radius: 10px; overflow: hidden; flex-shrink: 0; }
+.rd_mode span { min-width: 52px; height: 46px; display: flex; align-items: center; justify-content: center; font-weight: 700; cursor: pointer; background: var(--bp-pill); user-select: none; }
+.rd_mode span.rd_act { background: var(--bp-green); color: #fff; }
+.cb_pr_ed, .cb_qn_ed { cursor: pointer; text-decoration: underline dotted; text-underline-offset: 3px; }
+.cb_pr_dis { color: #b42318; }
+.cb_p0 { color: #9aa09c; font-size: 12px; margin-right: 4px; }
+.cb_tools { display: flex; justify-content: space-between; gap: 8px; padding: 6px 10px; border-top: 1px solid var(--bp-line); }
+.cb_tool { display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0 12px; border: 1px solid var(--bp-line); border-radius: 10px; background: #fff; color: var(--bp-text2, #545a56); font-size: 13px; font-weight: 600; cursor: pointer; text-decoration: none; }
+.cb_tool:hover { border-color: var(--bp-green); color: var(--bp-text); }
+.cb_clear:hover { border-color: #b42318; color: #b42318; }
+.cb_last { margin-left: auto; }
+.np_tabs { display: flex; gap: 6px; margin-bottom: 10px; }
+.np_tabs:empty { display: none; }
+.np_tab { flex: 1; height: 40px; display: flex; align-items: center; justify-content: center; border: 1px solid var(--bp-line); border-radius: 10px; background: var(--bp-pill); font-size: 14px; font-weight: 600; cursor: pointer; user-select: none; }
+.np_tab_act { background: var(--bp-green); border-color: var(--bp-green); color: #fff; }
+.np_keys { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 8px; }
+.np_k { height: 52px; border: 1px solid var(--bp-line); border-radius: 10px; background: #fff; font-size: 22px; font-weight: 600; cursor: pointer; touch-action: manipulation; }
+.np_k:active { background: var(--bp-pill); transform: scale(.96); }
+.np_k:disabled { visibility: hidden; }
+.np_del { width: 100%; margin-top: 10px; height: 40px; border: 1px dashed #e3a39c; border-radius: 10px; background: #fff; color: #b42318; font-weight: 600; cursor: pointer; }
+.kg_box .kg_s.dsp_n { display: none; }

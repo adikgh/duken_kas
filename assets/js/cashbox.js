@@ -349,36 +349,91 @@ $(document).ready(function() {
 
 
 
-   // cashbox_pr
-	$('html').on('input', '.cashbox_pr', function () {
-		btn = $(this)
-      sum = btn.attr('data-val') * btn.parents('.uc_ui').attr('data-qn')
-      btn.parent().siblings('.cashbox_sum').html(sum + ' тг')
+   // ---------- Нампад терезесі (сан, баға, жеңілдік, PIN) ----------
+   // o: { t, s, val, tabs: [{k, l, u}], tab, pin, sum(v, tab) → мәтін, ok(v, tab), del: {l, fn} }
+   var np_fmt = function (n) { return String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ' ') + ' тг' }
+   function np_ask(o) {
+      $('.kg_pop').remove()
+      var tab = o.tab || (o.tabs ? o.tabs[0].k : ''), u = ''
+      var p = $('<div class="kg_pop np_pop" role="dialog" aria-modal="true"><div class="kg_box"><div class="kg_t"></div><div class="kg_s"></div><div class="np_tabs"></div>'
+         + '<label class="kg_l"><input type="' + (o.pin ? 'password' : 'text') + '" inputmode="' + (o.pin ? 'numeric' : 'decimal') + '" class="kg_in np_in" autocomplete="off"><span class="np_u"></span></label>'
+         + '<div class="kg_sum np_sum"></div><div class="np_keys"></div><div class="kg_btns"><button type="button" class="btn btn_cl kg_no">' + w('Cancel', 'Болдырмау') + '</button>'
+         + '<button type="button" class="btn kg_ok">OK</button></div></div></div>')
+      p.find('.kg_t').text(o.t || ''); p.find('.kg_s').text(o.s || '').toggleClass('dsp_n', !o.s)
+      $.each(o.tabs || [], function (i, tb) { $('<span class="np_tab"></span>').attr('data-k', tb.k).text(tb.l).appendTo(p.find('.np_tabs')) })
+      $.each(['1','2','3','4','5','6','7','8','9', o.pin ? '' : ',', '0', '⌫'], function (i, k) { $('<button type="button" class="np_k"></button>').text(k).attr('data-k', k).prop('disabled', k === '').appendTo(p.find('.np_keys')) })
+      if (o.del) $('<button type="button" class="np_del"></button>').html('<i class="far fa-trash-alt"></i> ' + o.del.l).appendTo(p.find('.kg_box'))
+      var inp = p.find('.np_in').val(o.val != null ? String(o.val).replace('.', ',') : '')
+      var val = function () { var v = parseFloat(String(inp.val()).replace(/\s/g, '').replace(',', '.')); return isFinite(v) && v >= 0 ? v : null }
+      var upd = function () {
+         p.find('.np_tab').each(function () { $(this).toggleClass('np_tab_act', $(this).attr('data-k') == tab) })
+         $.each(o.tabs || [], function (i, tb) { if (tb.k == tab) u = tb.u || '' }); p.find('.np_u').text(u || o.u || '')
+         var v = val(); p.find('.np_sum').text(o.sum && v !== null ? o.sum(v, tab) : '')
+         p.find('.kg_ok').toggleClass('btn_dis', v === null || inp.val() === '')
+      }
+      var done = function () { var v = val(); if (v === null || inp.val() === '') return; p.remove(); o.ok(v, tab) }
+      inp.on('input', function () { this.value = this.value.replace(o.pin ? /\D/g : /[^\d.,]/g, ''); upd() }).on('keydown', function (e) { if (e.key == 'Enter') { e.preventDefault(); done() } if (e.key == 'Escape') p.remove() })
+      p.on('click', '.np_k', function () { var k = $(this).attr('data-k'), s = inp.val(); inp.val(k == '⌫' ? s.slice(0, -1) : s + k).trigger('input'); inp.trigger('focus') })
+      p.on('click', '.np_tab', function () { tab = $(this).attr('data-k'); inp.val('').trigger('focus'); upd() })
+      p.on('click', '.np_del', function () { p.remove(); o.del.fn() })
+      p.on('click', function (e) { if (e.target === this) p.remove() })
+      p.find('.kg_no').on('click', function () { p.remove() }); p.find('.kg_ok').on('click', done)
+      $('body').append(p); upd(); setTimeout(function () { inp.trigger('focus').trigger('select') }, 30)
+   }
+   window.np_ask = np_ask
+   // Рұқсат керек: басқа қызметкердің PIN-і сұралады. r — сервер жауабы (perm | pin_bad | pin_lock)
+   function pin_ask(r, ok) {
+      if (r == 'pin_lock') { mess(w('Too many wrong PINs, wait 10 minutes', 'PIN көп рет қате енгізілді, 10 минут күтіңіз')); return }
+      np_ask({ t: w('Permission required', 'Рұқсат керек'), s: r == 'pin_bad' ? w('Wrong PIN, try again', 'PIN қате, қайта енгізіңіз') : w('Enter PIN of a staff member who has this right (e.g. director)', 'Рұқсаты бар қызметкердің (мыс. директор) PIN кодын енгізіңіз'),
+         pin: true, ok: function (v) { ok(String(Math.round(v))) } }) // code бағаны int: алдыңғы 0 маңызды емес
+   }
+   window.pin_ask = pin_ask
+   // Қате жауаптарының түсінікті мәтіні
+   function cb_err(d) {
+      var m = { kg: w('Weighed item: change the weight', 'Салмақты тауар: салмағын өзгертіңіз'), val: w('Invalid value', 'Мән дұрыс емес'), none: w('Line not found, reload the page', 'Жол табылмады, бетті жаңартыңыз'),
+         perm: w('No permission', 'Рұқсат жоқ'), pin_lock: w('Too many wrong PINs, wait 10 minutes', 'PIN көп рет қате енгізілді, 10 минут күтіңіз') }
+      if (d !== 'paid' && d !== 'locked') mess(m[d] || w('Error, try again', 'Қате, қайта көріңіз'))
+   }
+   // Рұқсат сұрайтын сұраныс: perm / pin_bad болса PIN сұрап, қайта жібереді
+   function perm_post(url, data, done) {
+      $.post(url, data, function (d) {
+         d = $.trim(d)
+         if (d == 'perm' || d == 'pin_bad' || d == 'pin_lock') pin_ask(d, function (pin) { perm_post(url, $.extend({}, data, { pin: pin }), done) })
+         else if (d == 'yes') done()
+         else cb_err(d)
+      }).fail(function () { mess(w('Connection lost', 'Байланыс үзілді')) })
+   }
 
-      $.ajax({
-         url: "/cashbox/get.php?cashbox_pr",
-         type: "POST",
-         dataType: "html",
-         data: ({
-            id: btn.parents('.uc_ui').data('id'),
-            pr: btn.attr('data-val'),
-         }),
-         success: function(data){
-            
-            total = $('.cashbox_total').attr('data-total') - btn.parents('.uc_ui').attr('data-sum') + sum
-            $('.cashbox_total').html(total + ' тг')
+   // Жол бағасы / жеңілдігі: бағаны басқанда нампад (баға — рұқсат «price», жеңілдік — «discount»)
+   $('html').on('click', '.cb_pr_ed', function () {
+      var row = $(this).closest('.uc_ui'), id = row.attr('data-id'), base = Number(row.attr('data-pr0')) || 0, cur = Number(row.attr('data-pr')) || 0, qn = Number(row.attr('data-qn')) || 1
+      var np = function (v, tab) { var p = tab == 'price' ? Math.round(v) : (tab == 'pct' ? base - Math.round(base * Math.min(v, 100) / 100) : base - Math.round(v)); return Math.max(0, p) }
+      np_ask({ t: row.attr('data-nm'), s: w('Base price', 'Бастапқы баға') + ': ' + np_fmt(base) + (cur != base ? ' · ' + w('now', 'қазір') + ' ' + np_fmt(cur) : ''),
+         tabs: [{ k: 'price', l: w('Price', 'Баға'), u: 'тг' }, { k: 'pct', l: w('Discount %', 'Жеңілдік %'), u: '%' }, { k: 'amt', l: w('Discount тг', 'Жеңілдік тг'), u: 'тг' }],
+         tab: 'pct', val: '',
+         sum: function (v, tab) { if ((tab == 'pct' && v > 100) || (tab == 'amt' && v > base)) return w('Too big', 'Тым көп'); var p = np(v, tab); return w('New price', 'Жаңа баға') + ': ' + np_fmt(p) + (qn > 1 ? ' × ' + qn + ' = ' + np_fmt(p * qn) : '') },
+         ok: function (v, tab) { perm_post('/cashbox/get.php?cashbox_pr', { id: id, mode: tab, val: v }, cart_refresh) } })
+   })
 
-            btn.parents('.uc_ui').attr('data-pr', btn.attr('data-val'))
-            btn.parents('.uc_ui').attr('data-sum', sum)
-            $('.cashbox_total').attr('data-total', total)
-            $('.cash_bl1_rb').removeClass('dsp_n')
+   // Жол саны: «х N шт» басқанда нампад, сол жерден жолды өшіруге болады
+   $('html').on('click', '.cb_qn_ed', function () {
+      var row = $(this).closest('.uc_ui'), id = row.attr('data-id'), pr = Number(row.attr('data-pr')) || 0
+      np_ask({ t: row.attr('data-nm'), s: np_fmt(pr) + ' / ' + w('pcs', 'дана'), u: w('pcs', 'шт'), val: row.attr('data-qn'),
+         sum: function (v) { return v >= 1 && v == Math.floor(v) ? np_fmt(pr * v) : w('Whole number ≥ 1', '1-ден бастап бүтін сан') },
+         del: { l: w('Remove line', 'Жолды өшіру'), fn: function () { $.post('/cashbox/get.php?cashbox_remove', { id: id }, function (d) { if ($.trim(d) == 'yes') cart_refresh(); else cb_err($.trim(d)) }) } },
+         ok: function (v) {
+            if (v < 1 || v != Math.floor(v)) { mess(w('Whole number ≥ 1', '1-ден бастап бүтін сан')); return }
+            $.post('/cashbox/get.php?cashbox_qn', { id: id, qn: v }, function (d) { d = $.trim(d); if (d == 'yes') cart_refresh(); else cb_err(d) })
+         } })
+   })
 
-            console.log(data);
-         },
-         beforeSend: function(){ },
-         error: function(data){ }
-      })
-	})
+   // Себетті тазалау (сұрап барып)
+   $('html').on('click', '.cb_clear', function () {
+      var b = $(this)
+      if (!confirm(w('Clear the cart?', 'Себетті толық тазалау керек пе?'))) return
+      b.addClass('cb_busy')
+      $.post('/cashbox/get.php?cashbox_clear', { oid: b.attr('data-oid') }, function (d) { d = $.trim(d); if (d == 'yes') cart_refresh(); else { b.removeClass('cb_busy'); cb_err(d) } })
+   })
 
 
 
@@ -609,7 +664,8 @@ $(document).ready(function() {
    // Сомаларды форматтау
    function fmt_tg(n) { return String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ' ') + ' тг' }
    // Сақтауға жіберілетін төлем мәндері: предоплата (Аударым → pay_transfer, Kaspi QR → pay_qr), қалғаны қолма-қол
-   function pay_vals() {
+   // Қарызға сатуда: «предоплата» блогы (қазір төленгені), қалғаны қарыз
+   function pay_vals_pre() {
       var v = { qr: 0, cash: 0, transfer: 0, prepay: 0, prepay_method: '', red: 0, debt: 0 }
       // RED (Kaspi Red) сомасы pay_qr-ға қосылады
       var col = function(k){ return k == 'red' ? 'qr' : k }
@@ -629,6 +685,70 @@ $(document).ready(function() {
       if (sur > 0) { v.qr += sur; v.red = sur; if (v.prepay_method == 'mix' || v.prepay_method == 'red') v.prepay += sur }
       var kinds = ['transfer', 'qr', 'cash'].filter(function(k){ return v[k] > 0 })
       v.method = kinds.length > 1 ? 'mixed' : (kinds[0] || 'cash')
+      v.received = v.cash
+      return v
+   }
+
+   // ---------- Төлем түрі (2026-12-09): қолма-қол (алынды / сдача), Kaspi QR, карта/аударым, аралас ----------
+   var pm = { m: (window.pm_init || {}).m || 'cash', touched: {}, auto: false }
+   function grand() { return Number($('.cashbox_pay_btotol_c').attr('data-val')) || 0 }
+   function num(s) { return Number(String(s == null ? '' : s).replace(/\D+/g, '')) || 0 }
+   function recv() { return num($('.pm_recv').val()) }
+   function mix_parts() { var v = { cash: 0, qr: 0, transfer: 0 }; $('.btype_pmmix').each(function(){ v[$(this).attr('data-name')] += Number($(this).attr('data-val')) || 0 }); return v }
+   function mix_sum() { var v = mix_parts(); return v.cash + v.qr + v.transfer }
+   function mix_put(k, n) { pm.auto = true; $('.btype_pmmix[data-name="' + k + '"]').val(n ? n : '').trigger('input').attr('data-val', n); pm.auto = false }
+   // Аралас: қалғаны бірінші қозғалмаған жолға (қолма-қол → QR → карта) өзі жазылады
+   function mix_auto() {
+      var T = grand(), p = mix_parts(), got = 0, free = []
+      $.each(['cash', 'qr', 'transfer'], function(i, k){ if (pm.touched[k]) got += p[k]; else free.push(k) })
+      $.each(free, function(i, k){ mix_put(k, i == 0 ? Math.max(0, T - got) : 0) })
+      setTimeout(mix_red_info, 0)
+   }
+   function pm_ok() {
+      if (debt_on()) return ''
+      var T = grand()
+      if (pm.m == 'mixed' && mix_sum() != T) return w('Parts must add up to the total', 'Бөліктер жалпы сомаға тең болуы керек')
+      if (pm.m == 'cash' && recv() > 0 && recv() < T) return w('Received is less than the total', 'Клиент берген ақша сомадан аз')
+      return ''
+   }
+   function pm_upd() {
+      var T = grand(), r = recv(), c = r - T
+      $('.pm_chg').toggleClass('pm_chg_bad', r > 0 && c < 0).toggleClass('pm_chg_on', r > 0 && c > 0)
+         .find('b').text(r > 0 && c < 0 ? w('Not enough', 'Жетпейді') + ' ' + fmt_tg(-c) : fmt_tg(r > 0 ? c : 0))
+      $('.pm_q[data-v="exact"]').text(w('Exact', 'Дәл') + ' ' + fmt_tg(T))
+      $('.cashbox_pay2').toggleClass('pm_dis', !!pm_ok())
+   }
+   function pm_set(m) {
+      pm.m = m
+      $('.sel_pm .form_im_slo_i').each(function(){ $(this).toggleClass('form_im_slo_act', $(this).attr('data-type') == m) })
+      $('.pm_box').attr('data-m', m)
+      $('.pm_cash').toggleClass('dsp_n', m != 'cash')
+      $('.pm_mix').toggleClass('dsp_n', m != 'mixed')
+      if (m == 'mixed') { pm.touched = {}; mix_auto() }
+      if (m == 'cash' && $('.cashbox_pay_block').hasClass('pop_bl_act')) setTimeout(function(){ $('.pm_recv').trigger('focus') }, 30)
+      pm_upd()
+   }
+   $('html').on('click', '.sel_pm .form_im_slo_i', function(){ pm_set($(this).attr('data-type')) })
+   $('html').on('input', '.pm_recv', function(){ var n = num(this.value); this.value = n ? String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ' ') : ''; pm_upd() })
+   $('html').on('keydown', '.pm_recv', function(e){ if (e.key == 'Enter') { e.preventDefault(); $('.cashbox_pay2:visible').first().trigger('click') } })
+   $('html').on('click', '.pm_q', function(){ var v = $(this).attr('data-v'); $('.pm_recv').val(v == 'exact' ? '' : v).trigger('input') })
+   $('html').on('input', '.btype_pmmix', function(){ if (pm.auto) return; pm.touched[$(this).attr('data-name')] = 1; var me = this; setTimeout(function(){ mix_auto(); pm_upd() }, 0) })
+   $('html').on('click', '.pm_mix .mix_fill', function(){ pm.touched[$(this).closest('.mix_row').attr('data-k')] = 1; setTimeout(pm_upd, 10) })
+   // Сома өзгерсе (себет, акция, кэшбэк): аралас бөліктер мен сдача қайта есептеледі
+   $(document).on('cart:total promo:after click', function(){ setTimeout(function(){ if (pm.m == 'mixed' && !debt_on()) mix_auto(); pm_upd() }, 20) })
+   setTimeout(function(){
+      var pi = window.pm_init || {}
+      pm_set(pm.m)
+      if (pi.p) { pm.touched = { cash: 1, qr: 1, transfer: 1 }; $.each(pi.p, function(k, n){ mix_put(k, n) }); setTimeout(mix_red_info, 0); pm_upd() } // өзгертуде бұрынғы бөліктер
+   }, 80)
+   function pay_vals() {
+      if (debt_on()) return pay_vals_pre()
+      var T = grand(), v = { qr: 0, cash: 0, transfer: 0, prepay: 0, prepay_method: '', red: 0, debt: 0, received: 0 }
+      if (pm.m == 'mixed') { var p = mix_parts(); v.cash = p.cash; v.qr = p.qr; v.transfer = p.transfer }
+      else v[pm.m] = T
+      v.received = pm.m == 'cash' ? (recv() || v.cash) : v.cash
+      var kinds = ['transfer', 'qr', 'cash'].filter(function(k){ return v[k] > 0 })
+      v.method = kinds.length > 1 ? 'mixed' : (kinds[0] || 'cash')
       return v
    }
    // Қарызға сату: батырма қосылса клиент аты өрісі шығады, қалған сома қолма-қол емес қарызға жазылады
@@ -637,6 +757,11 @@ $(document).ready(function() {
       var on = !$(this).hasClass('form_im_slo_act')
       $(this).toggleClass('form_im_slo_act', on)
       $('.debt_box').toggleClass('dsp_n', !on)
+      // қарыз: төлем түрі орнына «қазір төленгені» (предоплата) блогы; қарызсыз — предоплата нөлге
+      $('.pm_box').toggleClass('dsp_n', on)
+      $('.cashbox_pay_btype, .cashbox_pay_bsem').toggleClass('dsp_n', !on)
+      if (!on && Number($('.btype_qr').attr('data-val')) > 0) $('.sel_qr .form_im_slo_i[data-type="0"]').first().click()
+      setTimeout(pm_upd, 0)
       if (on && $('.form_im_slo_red').hasClass('form_im_slo_act')) $('.form_im_slo_red').click() // RED қарызға жұмыс істемейді
       $('.mix_row[data-k="red"]').toggleClass('dsp_n', on)
       $('.sel_qrm .form_im_slo_i[data-type="red"]').closest('.form_im_slo').toggleClass('dsp_n', on)
@@ -717,16 +842,22 @@ $(document).ready(function() {
 
    
    // cashbox_pay
-   clc = 1;
+   // Сақтау: жауап келгенше батырма бұғатталады (екі рет басылмайды), қате болса қайта ашылады
+   var pay_busy = false, rd_pin = ''
+   window.pay_rd_pin = function () { return rd_pin }
 	$('.cashbox_pay2').on('click', function () {
-      if (Number($('.btype_qr').attr('data-val')) > 0 && $('.sel_qrm').attr('data-val') == 'mix' && qrm_mix_sum() != Number($('.btype_qr').attr('data-val'))) { mess(w('Prepay mix mismatch', 'Предоплата аралас сомасы предоплатаға тең болуы керек')); return }
+      if (pay_busy) { mess(w('Please wait', 'Күтіңіз, тапсырма орындалуда')); return }
+      if (debt_on() && Number($('.btype_qr').attr('data-val')) > 0 && $('.sel_qrm').attr('data-val') == 'mix' && qrm_mix_sum() != Number($('.btype_qr').attr('data-val'))) { mess(w('Prepay mix mismatch', 'Предоплата аралас сомасы предоплатаға тең болуы керек')); return }
+      var bad = pm_ok(); if (bad) { mess(bad); return }
       var pv = pay_vals(), dbt = debt_on()
       if (dbt) { // Қарыз: нөмір (10 сан) және қарыз сомасы міндетті
          if (String($('.btype_phone').attr('data-val') || '').replace(/\D+/g, '').length < 10) { mess(w('Phone is required for debt', 'Қарызға сату үшін клиент нөмірін жазыңыз')); return }
          if (pv.debt < 1) { mess(w('Nothing left for debt: sell without debt', 'Қарызға қалатын сома жоқ — қарызсыз сатыңыз')); return }
       }
-      if (clc == 1) {
+      {
          btn = $(this)
+         var free = function () { pay_busy = false; $('.cashbox_pay2').removeClass('cb_busy') }
+         pay_busy = true; $('.cashbox_pay2').addClass('cb_busy')
          $.ajax({
             url: "/cashbox/get.php?cashbox_pay",
             type: "POST",
@@ -743,6 +874,7 @@ $(document).ready(function() {
                red: $('.form_im_slo_red').hasClass('form_im_slo_act') ? Math.round((Number($('.cashbox_pay_btotol_c').attr('data-val')) || 0) - (Number($('.form_im_slo_red').attr('data-nall')) || 0)) : (pv.red || 0),
                prepay_method: pv.prepay_method || '',
                cash: pv.cash,
+               received: pv.received || 0,
                order_branch: $('.sel_branch').attr('data-val'),
                type: btn.attr('data-type'),
                debt: dbt ? 1 : 0,
@@ -750,20 +882,32 @@ $(document).ready(function() {
                csrf: $('.cashbox_pay_block').attr('data-csrf'),
             }),
             success: function(data){
+               data = $.trim(data)
                if (data == 'yes') {
                   draft_clear()
+                  rd_pin = ''
                   if (btn.attr('data-print') == '1') {
                      window.open("/orders/order_print.php?orderID=" + btn.attr('data-id'), "mywin", "width=570,height=570,left=250,top=50");
                   }
                   if (btn.attr('data-type') == 'ubd') location.href = '/orders/';
                   else location.reload();
-               } else if (data == 'locked') mess(w('Closed order cannot be edited', 'Жабық тапсырысты өзгертуге болмайды'))
-               else if (data == 'noshift') { clc = 1; $('.cashbox_pay_block').removeClass('pop_bl_act'); $('#html').removeClass('ovr_h'); $('#sh_ov').removeClass('dsp_n'); mess(w('Open shift to sell', 'Сату үшін алдымен сменаны ашыңыз')) }
-               else if (data == 'need_name') { clc = 1; mess(w('Enter the new client name', 'Жаңа клиенттің атын жазыңыз')); $('.btype_dname').focus() }
-               else if (data == 'no_client') { clc = 1; mess(w('Phone is required for debt', 'Қарызға сату үшін клиент нөмірін жазыңыз')) }
-               else if (data == 'debt_red') { clc = 1; mess(w('RED is not available for debt', 'Қарызға сатуда RED болмайды')) }
-               else if (data == 'debt_bad' || data == 'sum' || data == 'csrf') { clc = 1; mess(w('Debt amount is invalid, reload the page', 'Қарыз сомасы дұрыс емес, бетті жаңартыңыз')) }
+                  return
+               }
+               free()
+               if (data == 'perm' || data == 'pin_bad' || data == 'pin_lock') { pin_ask(data, function (pin) { rd_pin = pin; btn.trigger('click') }); return } // чек жеңілдігіне рұқсат
+               if (data == 'locked') mess(w('Closed order cannot be edited', 'Жабық тапсырысты өзгертуге болмайды'))
+               else if (data == 'paid') { /* бет жаңартылады (ajaxSuccess) */ }
+               else if (data == 'noshift') { $('.cashbox_pay_block').removeClass('pop_bl_act'); $('#html').removeClass('ovr_h'); $('#sh_ov').removeClass('dsp_n'); mess(w('Open shift to sell', 'Сату үшін алдымен сменаны ашыңыз')) }
+               else if (data == 'need_name') { mess(w('Enter the new client name', 'Жаңа клиенттің атын жазыңыз')); $('.btype_dname').focus() }
+               else if (data == 'no_client') { mess(w('Phone is required for debt', 'Қарызға сату үшін клиент нөмірін жазыңыз')) }
+               else if (data == 'debt_red') { mess(w('RED is not available for debt', 'Қарызға сатуда RED болмайды')) }
+               else if (data == 'sum' && !debt_on()) mess(w('Payment parts do not match the total, check the amounts', 'Төлем бөліктері жалпы сомаға тең емес, сомаларды тексеріңіз'))
+               else if (data == 'recv') mess(w('Received is less than the cash part', 'Клиент берген ақша қолма-қол бөлігінен аз'))
+               else if (data == 'rd_val') mess(w('Enter a valid discount', 'Жеңілдікті дұрыс жазыңыз (% 100-ден аспайды)'))
+               else if (data == 'branch_mix') { /* ajaxSuccess хабарлайды */ }
+               else if (data == 'debt_bad' || data == 'sum' || data == 'csrf') { mess(w('Debt amount is invalid, reload the page', 'Қарыз сомасы дұрыс емес, бетті жаңартыңыз')) }
                else if (data == 0) mess(w('Fill all fields', 'Барлық өрісті толтырыңыз'))
+               else mess(w('Not saved, try again', 'Сақталмады, қайта көріңіз'))
                console.log(data);
             },
             beforeSend: function(){ },
@@ -771,8 +915,7 @@ $(document).ready(function() {
             // жаңартқанда сақталса жаңа себет, сақталмаса сол себет өз тағамдарымен ашылады
             error: function(data){ mess(w('Connection lost, reloading', 'Байланыс үзілді, бет жаңартылады')); setTimeout(function(){ if (btn.attr('data-type') == 'ubd') location.href = '/orders/'; else location.reload() }, 1500) }
          })
-         clc++;
-      } else mess(w('Please wait', 'Күтіңіз, тапсырма орындалуда'))
+      }
 	})
 
 
@@ -946,7 +1089,9 @@ $(document).ready(function() {
    function cart_refresh() {
       cart_busy++
       var my = ++cart_seq
-      $.ajax({ url: location.href, cache: false, dataType: 'html', complete: function(){ if (--cart_busy <= 0) { cart_busy = 0; cart_done() } }, success: function(html){
+      // ?part=cart: сервер тек себетті қайтарады (каталог, мәзір, төлем терезесі жоқ) — жауап кіші, жылдам
+      var cu = location.pathname + location.search + (location.search ? '&' : '?') + 'part=cart'
+      $.ajax({ url: cu, cache: false, dataType: 'html', complete: function(){ if (--cart_busy <= 0) { cart_busy = 0; cart_done() } }, success: function(html){
          if (my != cart_seq) return // кейін тағы сұраныс жіберілген — тек соңғысын қолданамыз
          var $h = $('<div>').append($.parseHTML(html))
          // Беттегі себет ауысып кетсе (бұл тапсырыс басқа жерде сақталды), батырмалардағы ескі id қалмасын — бетті толық жаңартамыз
@@ -968,6 +1113,7 @@ $(document).ready(function() {
          if (window.promo_set) promo_set(pa)
          if (red_on) red.click()
          if (typeof qr_full_label == 'function') qr_full_label()
+         $(document).trigger('cart:total') // төлем терезесі: сдача, аралас бөліктер қайта есептеледі
       }, error: function(){ cart_busy = 0; location.reload() } })
    }
 

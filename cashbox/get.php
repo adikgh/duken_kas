@@ -129,39 +129,61 @@
 	}
 
 
-   // cashbox_pr
+   // Жол бағасын өзгерту не жол жеңілдігі (2026-12-09). mode: price (жаңа баға, рұқсат «price») | pct | amt (жеңілдік, рұқсат «discount»).
+   // Рұқсаты жоқ кассир басқа қызметкердің PIN-ін жібереді (pin). Бастапқы баға price0-де қалады, өзгеріс тарихқа жазылады.
+   // Жауап: yes | perm | pin_bad | pin_lock | val | kg | paid | locked | none
 	if(isset($_GET['cashbox_pr'])) {
-		// 2026-12-09: бүтін санға келтірілді (бұрын SQL-ға тікелей кететін); рұқсат/PIN тексеруі баға өзгерту функциясымен бірге қосылады
+      require_once "../config/perm.php";
 		$id = (int)@$_POST['id'];
-		$pr = max(0, (int)@$_POST['pr']);
       if ($g = cart_guard_row($id)) exit($g);
-      $upd = db::query("UPDATE `retail_orders_products` SET price = '$pr' WHERE `id`='$id'");
-      if ($upd) echo 'yes'; else echo 'none';
-
-      exit();
+      $r = fun::retailop($id);
+      if (!$r) exit('none');
+      if ((float)@$r['weight'] > 0) exit('kg'); // кг жолдың сомасы салмақтан есептеледі
+      $has_p0 = array_key_exists('price0', $r);
+      $base = $has_p0 && $r['price0'] !== null ? (int)$r['price0'] : (int)$r['price'];
+      $mode = (string)@$_POST['mode']; if (!in_array($mode, ['price', 'pct', 'amt'], true)) $mode = 'price';
+      $v = (float)str_replace([',', ' '], ['.', ''], (string)@$_POST['val']);
+      if ($v < 0 || $v > 100000000) exit('val');
+      if ($mode == 'price') $pr = (int)round($v);
+      elseif ($mode == 'pct') { if ($v > 100) exit('val'); $pr = $base - (int)round($base * $v / 100); }
+      else { if ($v > $base) exit('val'); $pr = $base - (int)round($v); }
+      $pr = max(0, $pr);
+      if ($pr == (int)$r['price']) exit('yes');
+      $who = true;
+      if ($pr != $base) { // бастапқы бағаға қайтару рұқсатсыз
+         $who = perm::check($company, $user_id, $mode == 'price' ? 'price' : 'discount', (string)@$_POST['pin']);
+         if ($who !== true && !is_array($who)) exit($who);
+      }
+      $p0 = $pr == $base ? null : $base;
+      if ($has_p0) $upd = stk::q("UPDATE `retail_orders_products` SET `price` = ?, `price0` = ? WHERE `id` = ?", [$pr, $p0, $id]);
+      else $upd = stk::q("UPDATE `retail_orders_products` SET `price` = ? WHERE `id` = ?", [$pr, $id]);
+      $pd = product::product($r['product_id']);
+      $nm = trim(html_entity_decode(strip_tags((string)@$pd['name_ru'])));
+      $nw = $nm.': '.$pr.($mode == 'pct' && $pr != $base ? ' (−'.rtrim(rtrim(number_format($v, 2, '.', ''), '0'), '.').'%)' : '').(is_array($who) ? ' · PIN: '.$who['name'] : '');
+      order_log((int)$r['order_id'], $mode == 'price' ? 'line_price' : 'line_disc', $nm.': '.(int)$r['price'], $nw);
+      exit($upd ? 'yes' : 'none');
 	}
 
-   // cashbox_qn
+   // Жол санын өзгерту (нампад). Бұрын product_item_quantity жолы жоқ тауарда өзгермейтін
 	if(isset($_GET['cashbox_qn'])) {
-		$id = strip_tags($_POST['id']);
-		$qn = max(1, (int)strip_tags($_POST['qn'])); // 0 не теріс сан болмайды
+		$id = (int)@$_POST['id'];
+		$qn = (int)@$_POST['qn'];
+      if ($qn < 1 || $qn > 100000) exit('val'); // 0 не теріс сан болмайды
       if ($g = cart_guard_row($id)) exit($g);
-      $retailop_d = fun::retailop($id);
-      $pitem_id = $retailop_d['product_id'];
-      $pitem_d = product::product($pitem_id);
+      $r = fun::retailop($id);
+      if (!$r) exit('none');
+      if ((float)@$r['weight'] > 0) exit('kg');
+      $upd = stk::q("UPDATE `retail_orders_products` SET `quantity` = ? WHERE `id` = ?", [$qn, $id]);
+      exit($upd ? 'yes' : 'none');
+	}
 
-      $quantity = db::query("select * from product_item_quantity where product_id = '$pitem_id' limit 1");
-      if (mysqli_num_rows($quantity)) {
-         $quantity = mysqli_fetch_array($quantity);
-         $quantity_id = $quantity['id'];
-
-         // $min_qn = ($quantity['quantity'] + $retailop_d['quantity']) - $qn;
-         // $upd = db::query("UPDATE `product_item_quantity` SET quantity = '$min_qn' WHERE id = '$quantity_id'");
-         $upd2 = db::query("UPDATE `retail_orders_products` SET quantity = '$qn' WHERE `id`='$id'");
-         if ($upd2) echo 'yes'; else echo 'none';
-      } else echo 0;
-
-      exit();
+   // Себетті тазалау: ашық (төленбеген) себеттің барлық жолы өшеді
+	if(isset($_GET['cashbox_clear'])) {
+		$oid = (int)@$_POST['oid'];
+      if ($g = cart_guard($oid)) exit($g);
+      if ((int)@mysqli_fetch_assoc(db::query("select paid from retail_orders where id = '$oid'"))['paid'] == 1) exit('paid');
+      $del = stk::q("DELETE FROM `retail_orders_products` WHERE `order_id` = ?", [$oid]);
+      exit($del ? 'yes' : 'none');
 	}
 
    // Опт: кг жолдың салмағын өзгерту (сомасы қайта есептеледі)
@@ -255,6 +277,37 @@
          $d_paid = (int)$qr + (int)$cash + $transfer;
          if ($d_paid < 0 || $d_paid > (int)$total) exit('sum');
          if ((int)$total - $d_paid < 1) exit('debt_bad');
+      }
+
+      // Төлем бөліктері (2026-12-09): браузерге сенбейміз — бөліктер жалпы сомаға тең болуы керек, payment_method-ты сервер өзі анықтайды
+      // (cash / qr / transfer / mixed / debt; Windows кассадағыдай pay_cash, pay_qr, pay_transfer, debt_sum бағандары)
+      $total = (int)$total; $qr = max(0, (int)$qr); $cash = max(0, (int)$cash); $transfer = max(0, $transfer);
+      $pm_unpaid = $payment_method == 'unpaid';
+      if ($total < 0) exit('sum');
+      if (!$pm_unpaid && !$debt_on && $qr + $cash + $transfer != $total) exit('sum');
+      $pm_kind = function ($c, $q, $t) { $k = array_keys(array_filter(['cash' => $c, 'qr' => $q, 'transfer' => $t])); return count($k) > 1 ? 'mixed' : ($k ? $k[0] : 'cash'); };
+      if ($debt_on) $payment_method = 'debt';
+      elseif (!$pm_unpaid) $payment_method = $pm_kind($cash, $qr, $transfer);
+      // Қолма-қол: клиент берген сома (бос = дәл), сдача = алынды − қолма-қол бөлігі
+      $recv = (int)@$_POST['received'];
+      if ($cash <= 0 || $recv <= 0) $recv = $cash;
+      if ($recv < $cash || $recv > $cash + 1000000) exit('recv');
+      $has_recv = (bool)mysqli_num_rows(db::query("SHOW COLUMNS FROM `retail_orders` LIKE 'pay_received'"));
+
+      // Чекке қолмен жеңілдік (promo_id = -1): рұқсат «discount», жоқ болса басқа қызметкердің PIN-і. Тапсырыс өзгермей тұрып тексеріледі
+      $rd = null;
+      if (isset($_POST['promo']) && (int)@$_POST['promo_id'] == -1) {
+         require_once "../config/promo.php"; require_once "../config/perm.php";
+         if (!promo::on()) exit('sum');
+         $rd_m = @$_POST['rd_mode'] === 'amt' ? 'amt' : 'pct';
+         $rd_v = round((float)str_replace([',', ' '], ['.', ''], (string)@$_POST['rd_val']), 2);
+         if ($rd_v <= 0 || ($rd_m == 'pct' && $rd_v > 100)) exit('rd_val');
+         $rd_old = mysqli_fetch_assoc(db::query("select promo_id, promo_percent, promo_discount from retail_orders where id = '".(int)$id."'"));
+         $rd_same = $type == 'ubd' && $rd_old && $rd_old['promo_id'] === null && (int)$rd_old['promo_discount'] > 0
+            && ($rd_m == 'pct' ? (float)$rd_old['promo_percent'] == $rd_v : (float)$rd_old['promo_percent'] == 0); // өзгертуде бұрынғы жеңілдік
+         $rd_who = $rd_same ? true : perm::check($company, $user_id, 'discount', (string)@$_POST['rd_pin']);
+         if ($rd_who !== true && !is_array($rd_who)) exit($rd_who);
+         $rd = ['m' => $rd_m, 'v' => $rd_v, 'who' => $rd_who];
       }
 
       $ins_dt = $datetime; $n_start = $start_cdate; $n_end = $end_cdate;
@@ -352,6 +405,12 @@
       if (isset($_POST['promo'])) {
          require_once "../config/promo.php";
          if (promo::on()) {
+            if ($rd) { // қолмен жеңілдік: тағам сомасынан % не тг (сомадан аспайды)
+               $rd_food = promo::food_sum($id);
+               $pr_disc = $rd['m'] == 'pct' ? promo::calc($rd_food, $rd['v']) : min($rd_food, (int)round($rd['v']));
+               stk::q("update retail_orders set promo_id = NULL, promo_name = ?, promo_percent = ?, promo_discount = ? where id = ?", ['Жеңілдік', $rd['m'] == 'pct' ? (float)$rd['v'] : 0.0, $pr_disc, (int)$id]);
+               order_log($id, 'receipt_disc', '', '−'.$pr_disc.($rd['m'] == 'pct' ? ' ('.promo::pct($rd['v']).'%)' : '').(is_array($rd['who']) ? ' · PIN: '.$rd['who']['name'] : ''));
+            } else
             $pr_disc = promo::order_save($company, $id, (int)@$_POST['promo_id']);
             $pr_diff = max(0, (int)@$_POST['promo_disc']) - $pr_disc;
             if ($pr_diff) { $total = max(0, (int)$total + $pr_diff); db::query("UPDATE `retail_orders` SET `total` = '".(int)$total."' WHERE `id` = '".(int)$id."'"); }
@@ -376,6 +435,20 @@
          $debt = max(0, (int)$total - (int)$qr - (int)$cash - $transfer);
          stk::q("UPDATE `retail_orders` SET `debt_sum` = ? WHERE `id` = ? AND `client_id` IS NOT NULL", [$debt, (int)$id]);
       }
+
+      // Акция/кэшбэктен кейін сома өзгерсе (баланс жетпеді т.б.) — айырма ең үлкен бөлікке; соңғы бөліктер, сдача және төлем түрі жазылады
+      if (!$debt_on && !$pm_unpaid) {
+         $pm_d = (int)$total - ($cash + $qr + $transfer);
+         if ($pm_d) {
+            $pm_b = $cash >= $qr && $cash >= $transfer ? 'cash' : ($qr >= $transfer ? 'qr' : 'transfer');
+            $$pm_b = max(0, $$pm_b + $pm_d);
+            $payment_method = $pm_kind($cash, $qr, $transfer);
+            if ($recv < $cash) $recv = $cash;
+         }
+         if ($cash <= 0) $recv = 0;
+         stk::q("UPDATE `retail_orders` SET `pay_cash` = ?, `pay_qr` = ?, `pay_transfer` = ?, `payment_method` = ? WHERE `id` = ?", [$cash, $qr, $transfer, $payment_method, (int)$id]);
+      }
+      if ($has_recv) stk::q("UPDATE `retail_orders` SET `pay_received` = ?, `pay_change` = ? WHERE `id` = ?", [$debt_on ? $cash : $recv, $debt_on ? 0 : max(0, $recv - $cash), (int)$id]);
 
       // Тарих: жаңа тапсырыс не өзгертілген өрістер (ескі → жаңа), тағамдар тізімі
       if (order_log_on()) {
@@ -416,7 +489,7 @@
          $chat_id = $cmp['chat_id'];
          $tg = function ($v) { return htmlspecialchars(trim(strip_tags((string)$v)), ENT_QUOTES, 'UTF-8'); };
          $tg_sum = function ($v) { return number_format((int)$v, 0, '', ' ').' тг'; };
-         $pm_names = ['transfer' => 'Аударым', 'qr' => 'Kaspi QR', 'cash' => 'Қолма-қол', 'red' => 'RED', 'mix' => 'Аралас', 'mixed' => 'Аралас'];
+         $pm_names = ['transfer' => 'Аударым', 'qr' => 'Kaspi QR', 'cash' => 'Қолма-қол', 'red' => 'RED', 'mix' => 'Аралас', 'mixed' => 'Аралас', 'debt' => 'Қарыз', 'unpaid' => 'Төленбеген'];
          $branch_d = $order_branch ? fun::branch($order_branch) : null;
          $branch_cnt = mysqli_num_rows(db::query("select id from company_branch where company_id = '".(int)$cmp['id']."'"));
 
@@ -454,6 +527,8 @@
          if ((int)$transfer) $pay .= "<b>Аударым:</b> ".$tg_sum($transfer)."\n";
          if ((int)$qr) $pay .= "<b>Kaspi QR:</b> ".$tg_sum($qr)."\n";
          if ((int)$cash) $pay .= "<b>Қолма-қол:</b> ".$tg_sum($cash)."\n";
+         if (!$debt_on && $recv > (int)$cash) $pay .= "<b>Алынды:</b> ".$tg_sum($recv)." · <b>Сдача:</b> ".$tg_sum($recv - (int)$cash)."\n";
+         if ($debt_on) $pay .= "<b>Қарыз:</b> ".$tg_sum($debt)."\n";
          if ($payment_method) $pay .= "<b>Төлем түрі:</b> ".$pm_names[$payment_method]."\n";
          if ($pay) $txt .= "\n".$pay;
 
