@@ -23,6 +23,9 @@
 
 	// Бұл кестелерде пароль сияқты құпия бағандар кассаға жіберілмейді
 	$hide = ['user' => ['password', 'code'], 'company' => ['code', 'smsc_login', 'smsc_password', 'tg_token', 'kaspi_token']];
+	// Кассир PIN-і (company_staff.code) ашық түрде тек ескі poswin-ге кетеді: оның жергілікті веб-кассасы кодты базадан тікелей салыстырады.
+	// Жаңа касса ({"api": 3}) PIN-ді staff.php-ден хэшпен алады, оған ашық код жіберілмейді
+	if ((int)@body()['api'] >= 3) $hide['company_staff'] = ['code'];
 
 	$all = []; foreach (rows("SHOW TABLES") as $r) $all[] = array_values($r)[0];
 
