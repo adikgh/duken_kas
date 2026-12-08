@@ -35,7 +35,7 @@
 
 	// site setting
 	$menu_name = 'pay';
-	$page_name = pw('Plan payment', 'Оплата');
+	$page_name = pw('Plan payment', 'Тариф төлемі');
 	$css = ['pay'];
 	$js = [];
 ?>

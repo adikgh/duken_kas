@@ -35,7 +35,7 @@
 									<? foreach ($mc_list as $mc_no => $mc_d): ?>
 										<a class="mc_dd_i <?=(($menu_name=='cashbox' && $mc_no == @$_SESSION['cart_no']) ? 'mc_dd_cur' : '')?>" href="/cashbox/?cart=<?=$mc_no?>">
 											<b><?=t::w('Kassa', 'Касса')?>-<?=$mc_no?></b>
-											<span><?=((int)$mc_d['cnt'] ? (int)$mc_d['cnt'].' '.t::w('Kassa items', 'тағам') : t::w('empty', 'бос'))?></span>
+											<span><?=((int)$mc_d['cnt'] ? (int)$mc_d['cnt'].' '.t::w('Kassa items', 'тауар') : t::w('empty', 'бос'))?></span>
 											<em><?=((int)$mc_d['cnt'] ? number_format((int)$mc_d['total'], 0, '', ' ').' ₸' : '')?></em>
 										</a>
 									<? endforeach ?>
@@ -85,11 +85,11 @@
 								</a>
 								<a class="menu_ci" href="/shift/">
 									<div class="menu_cin"><i class="fal fa-cash-register"></i></div>
-									<div class="menu_cih"><?=t::w('Close shift', 'Сменді жабу')?></div>
+									<div class="menu_cih"><?=t::w('Shift', 'Смена')?></div>
 								</a>
 								<a class="menu_ci" href="/pay/">
 									<div class="menu_cin"><i class="fal fa-wallet"></i></div>
-									<div class="menu_cih"><?=t::w('Plan payment', 'Оплата')?></div>
+									<div class="menu_cih"><?=t::w('Plan payment', 'Тариф төлемі')?></div>
 								</a>
 								<a class="menu_ci acc_open" href="javascript:;">
 									<div class="menu_cin"><i class="fal fa-user"></i></div>
@@ -107,7 +107,7 @@
 		</div>
 	</div>
 	<style>
-		/* «Фотоларды көрсету»: тағам батырмаларында фото (әдепкі өшік, әр құрылғыда өзі сақталады) */
+		/* «Фотоларды көрсету»: тауар батырмаларында фото (әдепкі өшік, әр құрылғыда өзі сақталады) */
 		.kph_img{ display: none; }
 		html.kph_on .kph_img{ display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 8px; margin: 0 0 8px; background: #eef2f6; }
 		html.kph_on body.posm .hup_rcbi > div:first-child:has(.kph_img){ display: block; }

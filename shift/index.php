@@ -62,7 +62,7 @@
 				<div class="sh_card" id="sh_cur" data-csrf="<?=$h(shl::csrf())?>" data-exp="<?=(int)$s['expected']?>">
 					<div class="sh_hd">
 						<div>
-							<h4><i class="fal fa-cash-register"></i> <?=t::w('Open shift', 'Ашық смена')?> №<?=(int)$cur['number']?></h4>
+							<h4><i class="fal fa-cash-register"></i> <?=t::w('Shift is open', 'Ашық смена')?> №<?=(int)$cur['number']?></h4>
 							<p><?=t::w('Opened', 'Ашылды')?>: <?=date('d.m.Y H:i', strtotime($cur['ins_dt']))?></p>
 						</div>
 						<div class="sh_user"><i class="fal fa-user"></i> <?=$h(@$user['name'])?> <?=$h(@$user['surname'])?></div>
@@ -91,7 +91,7 @@
 						<div class="sh_row"><span><?=t::w('Cash out', 'Алынды')?></span><span></span><b>−<?=$money($s['out'])?></b></div>
 						<div class="sh_row sh_row_t"><span><?=t::w('Expected cash', 'Болуы тиіс')?></span><span></span><b><?=$money($s['expected'])?></b></div>
 						<? if ($s['off']): ?>
-							<div class="sh_row sh_row_m"><span><?=t::w('Refused orders', 'Отказ тапсырыстар')?></span><span><?=(int)$s['off']?> <?=t::w('pcs', 'дана')?></span><b>—</b></div>
+							<div class="sh_row sh_row_m"><span><?=t::w('Cancelled sales', 'Бас тартылған сатылымдар')?></span><span><?=(int)$s['off']?> <?=t::w('pcs', 'дана')?></span><b>—</b></div>
 						<? endif ?>
 					</div>
 				</div>
@@ -100,8 +100,8 @@
 					<div class="sh_sub" style="margin-top:0"><?=t::w('Cash in/out', 'Ақша енгізу / алу')?></div>
 					<div class="sh_mv_f" id="sh_mv">
 						<div class="sh_mv_t">
-							<label><input type="radio" name="sh_t" value="in"><?=t::w('Cash in', 'Енгізу')?></label>
-							<label class="sh_out"><input type="radio" name="sh_t" value="out" checked><?=t::w('Cash out', 'Алу')?></label>
+							<label><input type="radio" name="sh_t" value="in"><?=t::w('Put cash in', 'Енгізу')?></label>
+							<label class="sh_out"><input type="radio" name="sh_t" value="out" checked><?=t::w('Take cash out', 'Алу')?></label>
 						</div>
 						<div class="form_im">
 							<div class="form_span"><?=t::w('Category', 'Санат')?></div>
@@ -113,7 +113,7 @@
 							<i class="fal fa-coins form_icon"></i>
 						</div>
 						<div class="form_im">
-							<div class="form_span"><?=t::w('Comment', 'Түсініктеме')?></div>
+							<div class="form_span"><?=t::w('Note', 'Түсініктеме')?></div>
 							<input type="text" autocomplete="off" maxlength="255" class="form_txt sh_c_com">
 							<i class="fal fa-comment-alt form_icon"></i>
 						</div>
@@ -134,7 +134,7 @@
 				</div>
 
 				<div class="sh_card sh_close" id="sh_cl" style="margin-top:16px;border-top:0">
-					<div class="sh_sub" style="margin-top:0"><?=t::w('Close shift', 'Сменді жабу')?></div>
+					<div class="sh_sub" style="margin-top:0"><?=t::w('Close shift', 'Сменаны жабу')?></div>
 					<div class="form_im">
 						<div class="form_span"><?=t::w('Counted cash', 'Санап тапсырылған қолма-қол')?></div>
 						<input type="text" inputmode="numeric" autocomplete="off" class="form_txt sh_counted" value="<?=(int)$s['expected']?>">
@@ -151,11 +151,11 @@
 					</details>
 					<div class="sh_diff"><span><?=t::w('Difference', 'Айырма')?></span><b class="sh_diff_v">0 ₸</b></div>
 					<div class="form_im" style="margin-top:14px">
-						<div class="form_span"><?=t::w('Shift comment', 'Пікір (міндетті емес):')?></div>
+						<div class="form_span"><?=t::w('Shift note', 'Түсініктеме (міндетті емес):')?></div>
 						<input type="text" class="form_txt sh_comment" placeholder="<?=t::w('Shift comment example', 'Мысалы: кассада 2 000 ₸ артық')?>">
 						<i class="fal fa-comment-alt form_icon"></i>
 					</div>
-					<div class="btn sh_close_btn"><i class="far fa-check"></i><span><?=t::w('Close shift', 'Сменді жабу')?></span></div>
+					<div class="btn sh_close_btn"><i class="far fa-check"></i><span><?=t::w('Close shift', 'Сменаны жабу')?></span></div>
 				</div>
 
 <? elseif ($has_shift): // ---------- ескі жасырын смена (005 қолданылмаған база) ---------- ?>
@@ -184,7 +184,7 @@
 						</div>
 						<? if ($s['off']): ?>
 							<div class="sh_row sh_row_m">
-								<span><?=t::w('Refused orders', 'Отказ тапсырыстар')?></span>
+								<span><?=t::w('Cancelled sales', 'Бас тартылған сатылымдар')?></span>
 								<span><?=(int)$s['off']?> <?=t::w('pcs', 'дана')?></span>
 								<b>—</b>
 							</div>
@@ -193,15 +193,15 @@
 
 					<div class="sh_close">
 						<div class="form_im">
-							<div class="form_span"><?=t::w('Shift comment', 'Пікір (міндетті емес):')?></div>
+							<div class="form_span"><?=t::w('Shift note', 'Түсініктеме (міндетті емес):')?></div>
 							<input type="text" class="form_txt sh_comment" placeholder="<?=t::w('Shift comment example', 'Мысалы: кассада 2 000 ₸ артық')?>">
 							<i class="fal fa-comment-alt form_icon"></i>
 						</div>
-						<div class="btn sh_close_btn sh_close_old" data-start="<?=$sh_start?>" data-end="<?=$sh_end?>"><i class="far fa-check"></i><span><?=t::w('Close shift', 'Сменді жабу')?></span></div>
+						<div class="btn sh_close_btn sh_close_old" data-start="<?=$sh_start?>" data-end="<?=$sh_end?>"><i class="far fa-check"></i><span><?=t::w('Close shift', 'Сменаны жабу')?></span></div>
 					</div>
 				</div>
 <? else: ?>
-				<div class="sh_card"><div class="pre_note"><?=t::w('Shift SQL needed', 'Сменді жабу үшін базаға retail_shifts бағандарын қосу керек.')?></div></div>
+				<div class="sh_card"><div class="pre_note"><?=t::w('Shift SQL needed', 'Сменаны жабу үшін базаға retail_shifts бағандарын қосу керек.')?></div></div>
 <? endif ?>
 
 				<? if ($history): ?>
@@ -265,30 +265,32 @@
 					amount: box.querySelector('.sh_c_amt').value, comment: box.querySelector('.sh_c_com').value }
 				// кассадағыдан көп алынса сервер ескертеді (warn), растаса confirm=1 қосып қайта жібереміз
 				shPost('/shift/get.php?cash', d, function(){ location.reload() }, b, function(j){
-					if (confirm(j.msg)) { d.confirm = '1'; shPost('/shift/get.php?cash', d, function(){ location.reload() }, b) }
+					ask(j.msg, function(){ d.confirm = '1'; shPost('/shift/get.php?cash', d, function(){ location.reload() }, b) }, { danger: true })
 				})
 			})
 
 			// жабу
 			document.querySelector('.sh_close_btn').addEventListener('click', function(){
 				var b = this; if (b.classList.contains('sh_busy')) return
-				if (!confirm(<?=json_encode(t::w('Close shift confirm', 'Сменді жабасыз ба?'), JSON_UNESCAPED_UNICODE)?>)) return
-				var den = {}; dn.forEach(function(i){ var n = shNum(i.value); if (n) den[i.getAttribute('data-d')] = n })
-				shPost('/shift/get.php?close', { csrf: csrf, counted: counted.value, comment: cnt.querySelector('.sh_comment').value, denoms: JSON.stringify(den) },
-					function(j){ location.href = '/shift/report.php?z=' + j.id }, b)
+				ask(<?=json_encode(t::w('Close shift confirm', 'Сменаны жабасыз ба?'), JSON_UNESCAPED_UNICODE)?>, function(){
+					var den = {}; dn.forEach(function(i){ var n = shNum(i.value); if (n) den[i.getAttribute('data-d')] = n })
+					shPost('/shift/get.php?close', { csrf: csrf, counted: counted.value, comment: cnt.querySelector('.sh_comment').value, denoms: JSON.stringify(den) },
+						function(j){ location.href = '/shift/report.php?z=' + j.id }, b)
+				})
 			})
 		})()
 <? elseif (!$cash_mode && $has_shift): ?>
 		document.querySelector('.sh_close_old').addEventListener('click', function(){
 			var btn = this
 			if (btn.classList.contains('sh_busy')) return
-			if (!confirm(<?=json_encode(t::w('Close shift confirm', 'Сменді жабасыз ба?'), JSON_UNESCAPED_UNICODE)?>)) return
-			btn.classList.add('sh_busy')
-			var f = new FormData(); f.append('start', btn.getAttribute('data-start')); f.append('end', btn.getAttribute('data-end')); f.append('comment', document.querySelector('.sh_comment').value)
-			fetch('/shift/get.php?close', { method: 'POST', body: f, credentials: 'same-origin' }).then(function(r){ return r.text() }).then(function(data){
-				if (data == 'yes') { shMsg(<?=json_encode(t::w('Shift closed', 'Смена жабылды'), JSON_UNESCAPED_UNICODE)?>); setTimeout(function(){ location.reload() }, 600) }
-				else { btn.classList.remove('sh_busy'); shMsg(<?=json_encode(t::w('Error', 'Қате шықты'), JSON_UNESCAPED_UNICODE)?>); console.log(data) }
-			}).catch(function(){ btn.classList.remove('sh_busy'); shMsg(<?=json_encode(t::w('Error', 'Қате шықты'), JSON_UNESCAPED_UNICODE)?>) })
+			ask(<?=json_encode(t::w('Close shift confirm', 'Сменаны жабасыз ба?'), JSON_UNESCAPED_UNICODE)?>, function(){
+				btn.classList.add('sh_busy')
+				var f = new FormData(); f.append('start', btn.getAttribute('data-start')); f.append('end', btn.getAttribute('data-end')); f.append('comment', document.querySelector('.sh_comment').value)
+				fetch('/shift/get.php?close', { method: 'POST', body: f, credentials: 'same-origin' }).then(function(r){ return r.text() }).then(function(data){
+					if (data == 'yes') { shMsg(<?=json_encode(t::w('Shift closed', 'Смена жабылды'), JSON_UNESCAPED_UNICODE)?>); setTimeout(function(){ location.reload() }, 600) }
+					else { btn.classList.remove('sh_busy'); shMsg(<?=json_encode(t::w('Error', 'Қате шықты'), JSON_UNESCAPED_UNICODE)?>) }
+				}).catch(function(){ btn.classList.remove('sh_busy'); shMsg(<?=json_encode(t::w('Error', 'Қате шықты'), JSON_UNESCAPED_UNICODE)?>) })
+			})
 		})
 <? endif ?>
 	</script>

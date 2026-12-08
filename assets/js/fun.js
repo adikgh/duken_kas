@@ -17,14 +17,24 @@ window.mess = function (e, type) {
    requestAnimationFrame(function(){ t.addClass('tst_in') }); go()
 }
 
-
-
-
-
-
-
-
-
+// Растау терезесі (браузердің confirm орнына, админдегідей): ask('Сұрақ', function(){ ... }, {ok: 'Иә', no: 'Жоқ', danger: false})
+window.ask = function (q, yes, o) {
+   o = o || {}
+   $('.ask_bg').remove()
+   var bg = $('<div class="ask_bg"><div class="ask"><div class="ask_i"><i class="far ' + (o.danger ? 'fa-exclamation-triangle' : 'fa-check-circle') + '"></i></div><div class="ask_q"></div><div class="ask_b"><span class="ask_no" tabindex="0"></span><span class="ask_ok" tabindex="0"></span></div></div></div>')
+   if (o.danger) bg.addClass('ask_dg')
+   bg.find('.ask_q').text(q)
+   bg.find('.ask_no').text(o.no || w('No', 'Жоқ'))
+   bg.find('.ask_ok').text(o.ok || w('Yes', 'Иә'))
+   $('body').append(bg)
+   requestAnimationFrame(function(){ bg.addClass('ask_on') })
+   function close(){ bg.removeClass('ask_on'); $(document).off('keydown.ask'); setTimeout(function(){ bg.remove() }, 200) }
+   bg.on('click', function(e){ if (e.target === this) close() })
+   bg.on('click', '.ask_no', close)
+   bg.on('click', '.ask_ok', function(){ close(); if (yes) yes() })
+   $(document).on('keydown.ask', function(e){ if (e.key === 'Escape') close(); if (e.key === 'Enter') { e.preventDefault(); bg.find('.ask_ok').click() } })
+   setTimeout(function(){ bg.find('.ask_ok').focus() }, 30)
+}
 
 // 
 function copytext(e) {

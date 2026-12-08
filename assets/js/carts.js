@@ -11,7 +11,7 @@ $(document).on('click', '.ctab_x', function (e) {
 			if (data == 'yes') location.href = '/cashbox/'
 			else {
 				tab.removeClass('ctab_busy')
-				if (data == 'full' && typeof mess == 'function') mess(typeof w == 'function' ? w('Kassa is not empty', 'Кассада тағам бар, жабылмайды') : 'Кассада тағам бар, жабылмайды')
+				if (data == 'full' && typeof mess == 'function') mess(typeof w == 'function' ? w('Kassa is not empty', 'Кассада тауар бар, жабылмайды') : 'Кассада тауар бар, жабылмайды')
 			}
 		},
 		error: function () { tab.removeClass('ctab_busy') }

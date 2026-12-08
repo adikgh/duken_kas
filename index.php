@@ -97,7 +97,7 @@
 			<ul class="ps_steps">
 				<li><i>1</i><?=t::w('Choose your name', 'Атыңызды таңдаңыз')?></li>
 				<li><i>2</i><?=t::w('Enter your 4-digit code', '4 таңбалы кодыңызды енгізіңіз')?></li>
-				<li><i>3</i><?=t::w('Start taking orders', 'Тапсырыс қабылдай бастаңыз')?></li>
+				<li><i>3</i><?=t::w('Start selling', 'Сатуды бастаңыз')?></li>
 			</ul>
 		</aside>
 

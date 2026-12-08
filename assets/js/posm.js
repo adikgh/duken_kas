@@ -55,7 +55,7 @@ jQuery(function ($) {
 	if ($('.loginq_block').length) {
 		document.body.classList.add('posm_pg_login')
 		var hr = new Date().getHours(), hi = hr < 5 ? T('Good night', 'Қайырлы түн') : hr < 12 ? T('Good morning', 'Қайырлы таң') : hr < 18 ? T('Good afternoon', 'Қайырлы күн') : T('Good evening', 'Қайырлы кеш')
-		$('.sbl2').first().prepend('<div class="posm_hero"><div class="posm_hero_lg"><img src="/assets/img/logo/berik-icon.svg" alt="" width="64" height="64"></div><div class="posm_hero_nm">BERIK <b>POS</b></div><div class="posm_hero_hi">' + hi + ' 👋</div><div class="posm_hero_sub">' + T('Choose your name and enter your code', 'Атыңызды таңдап, жеке кодыңызды енгізіңіз') + '</div></div>')
+		$('.sbl2').first().prepend('<div class="posm_hero"><div class="posm_hero_lg"><img src="/assets/img/logo/berik-icon.svg" alt="" width="64" height="64"></div><div class="posm_hero_nm">Berik <b>Duken</b></div><div class="posm_hero_hi">' + hi + ' 👋</div><div class="posm_hero_sub">' + T('Choose your name and enter your code', 'Атыңызды таңдап, жеке кодыңызды енгізіңіз') + '</div></div>')
 		// Менеджер карточкасы: аты бойынша бас әріп пен түс
 		var pal = ['#0EA768', '#1f75a8', '#e08a00', '#7a5af5', '#d64545', '#0d9488', '#c2410c', '#2563eb']
 		$('.sbl2_lroi').each(function (i) {

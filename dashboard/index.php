@@ -1,22 +1,2 @@
-<? include "../config/core.php";
-
-	// 
-	if (!$user_id) header('location: /');
-
-
-	// site setting
-	$menu_name = 'dashboard';
-	$css = [''];
-	$js = [''];
-?>
-<? include "../block/header.php"; ?>
-
-	<div class="">
-		<div class="bl_c">
-
-			
-
-		</div>
-	</div>
-
-<? include "../block/footer.php"; ?>
+<? // Бұл бет кассада жоқ (статистика админде). Ескі сілтеме бос бет көрсетпеуі үшін кассаға жібереміз.
+	header('location: /cashbox/'); exit();
