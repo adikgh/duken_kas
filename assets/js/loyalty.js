@@ -107,14 +107,6 @@ $(function () {
    $('html').on('click', '.lc_cb', function () { cb_set(!cb_on) })
    $('html').on('click', '.lc_gift', function () { gift_set(!gift_on) })
 
-   // Жеткізу сомасы өзгерсе, cashbox.js жалпы соманы қайта есептейді: жеңілдік пен кэшбэкті қайта шегереміз
-   $('html').on('input', '.btype_delivery', function () {
-      var g = gift_on, c = cb_on
-      if (!g && !c) return
-      gift_on = false; gd_amt = 0; cb_on = false
-      setTimeout(function () { if (g) gift_set(true); if (c) cb_set(true); render() }, 0)
-   })
-
    // Акция өзгерсе (promo.js): сыйлық пен кэшбэкті алып, жаңа сомадан қайта шегереміз
    var pr_g = false, pr_c = false
    $(document).on('promo:before', function () {

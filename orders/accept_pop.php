@@ -40,7 +40,7 @@
 			</div>
 
 			<div class="oacc_rest">
-				<span class="oacc_rest_l" data-t1="<?=htmlspecialchars(t::w('To courier (cash)', 'Курьерге (нал)'))?>" data-t2="<?=htmlspecialchars(t::w('On pickup', 'Алғанда төлейді'))?>" data-t4="<?=htmlspecialchars(t::w('Payment after the meal', 'Төлем кейін, «Төледі» батырмасымен'))?>"></span>
+				<span class="oacc_rest_l" data-t2="<?=htmlspecialchars(t::w('On pickup', 'Алғанда төлейді'))?>" data-t4="<?=htmlspecialchars(t::w('Payment after the meal', 'Төлем кейін, «Төледі» батырмасымен'))?>"></span>
 				<b class="oacc_rest_s"></b>
 			</div>
 		</div>

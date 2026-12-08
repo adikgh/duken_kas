@@ -36,10 +36,6 @@
                     <? endwhile ?>
                 <? endif ?>
                 
-                <div class="uc_uil2_trt">
-                    <div class="uc_uil2_trt1"><?=t::w('Delivery fee', 'Доставка')?></div>
-                    <div class="uc_uil2_trt3 fr_price"><?=$buy_d['pay_delivery']?></div>
-                </div>
                 <? require_once "../config/promo.php"; $pr_p = promo::on() ? promo::of($buy_d) : null; if ($pr_p): // Акция ?>
                 <div class="uc_uil2_trt">
                     <div class="uc_uil2_trt1"><?=t::w('Promotion', 'Акция')?>: <?=htmlspecialchars($pr_p['label'])?></div>

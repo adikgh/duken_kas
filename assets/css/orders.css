@@ -119,11 +119,7 @@
    width: calc(50% - 5px);
    border-radius: 8px;
 }
-.or_type{
-   width: calc(50% - 5px);
-   border-radius: 8px;
-}
-.or_status select, .or_type select{
+.or_status select{
    width: 100%;
    /* color: var(--wh); */
    background: none;
@@ -147,14 +143,6 @@
 }
 .uc_uil2_date div:last-child{
    margin-top: 8px;
-}
-
-.uc_uil2_date1{
-   font-size: 16px;
-   font-weight: 600;
-}
-.uc_uil2_date1 select{
-   width: 100%;
 }
 
 .uc_uil2_chek{

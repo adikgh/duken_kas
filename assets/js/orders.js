@@ -38,7 +38,7 @@ $(document).ready(function() {
 	})
 
 
-   // Карточкадағы тип / статус / курьер: бетті жаңартпай, тек сол карточка жаңарады
+   // Карточкадағы статус: бетті жаңартпай, тек сол карточка жаңарады
    function or_card_refresh(oid) {
       var card = $('.or_card[data-oid="' + oid + '"]')
       if (card.closest('.bl_ors').length) { $('.order_search_in').trigger('input'); return }
@@ -133,10 +133,8 @@ $(document).ready(function() {
       b.find('span').text(card.hasClass('or_items_open') ? b.attr('data-less') : b.attr('data-more'))
    })
 
-   var or_urls = { on_staff: 'change_staff', on_status: 'change_status', on_type: 'change_type' }
-   $('html').on('change', '.on_staff, .on_status, .on_type', function () {
-      var sel = $(this), oid = sel.attr('data-order-id'), act = ''
-      $.each(or_urls, function(c, u){ if (sel.hasClass(c)) act = u })
+   $('html').on('change', '.on_status', function () {
+      var sel = $(this), oid = sel.attr('data-order-id'), act = 'change_status'
       var card = sel.closest('.or_card')
       var opt = sel.children('option:selected')
       var kept = sel.hasClass('on_status') ? opt.attr('data-kept') : undefined // Отказ вне: бізде қалған сома
@@ -160,13 +158,9 @@ $(document).ready(function() {
             success: function(data){
                if (data == 'yes') or_card_refresh(oid)
                else if (data == 'locked') { mess('Жабық тапсырысты өзгертуге болмайды'); or_card_refresh(oid) }
-               else if (data == 'only_courier') { mess('Бұл статусты тек курьер қояды'); or_card_refresh(oid) }
                else if (data == 'unpaid') { mess('Төленбеген тапсырысты аяқтауға болмайды'); or_card_refresh(oid) }
                else if (data == 'need_reason') { mess('Отказ себебін жазыңыз'); or_card_refresh(oid) }
-               else if (data == 'by_courier') { mess('Статусты курьер қойды, өзгертуге болмайды'); or_card_refresh(oid) }
-               else if (data == 'done') { mess('Курьер аяқтаған тапсырысқа отказ қоюға болмайды'); or_card_refresh(oid) }
                else if (data == 'bad_type') { mess('Бұл статус осы тапсырыс түріне жатпайды'); or_card_refresh(oid) }
-               else if (data == 'no_courier') { mess('Алдымен курьерді таңдаңыз'); or_card_refresh(oid) }
                else { card.removeClass('or_busy'); console.log(data) }
             },
             error: function(){ card.removeClass('or_busy'); mess('Байланыс қатесі') }
@@ -202,23 +196,6 @@ $(document).ready(function() {
    })
    
    
-   // 
-	$('.on_sort_type').on('change', function () {
-      var val = $(this).children('option:selected').attr('data-id');
-      const url = new URL(window.location);
-      url.searchParams.set('type', val); 
-      history.pushState(null, null, url);
-      location.reload();
-	})
-
-   // 
-	$('.on_sort_staff').on('change', function () {
-      var val = $(this).children('option:selected').attr('data-id');
-      const url = new URL(window.location);
-      url.searchParams.set('staff', val); 
-      history.pushState(null, null, url);
-      location.reload();
-	})
 
 
    // 
@@ -315,7 +292,6 @@ $(document).ready(function() {
          data: ({ 
             number: $('.order_number_sel').attr('data-val'),
             total: $('.btype_totol').attr('data-val'),
-            delivery: $('.btype_delivery').attr('data-val'),
             qr: $('.btype_qr').attr('data-val'),
          }),
          success: function(data){
@@ -458,33 +434,6 @@ $(document).ready(function () {
       cal.on('click', '.bcal_pm, .bcal_nm', function () { vm.setMonth(vm.getMonth() + ($(this).hasClass('bcal_nm') ? 1 : -1)); draw() })
       cal.on('click', '.bcal_d', function () { close_all(); go($(this).attr('data-v')) })
       cal.on('click', '.bcal_today', function () { close_all(); go(today) })
-   })
-
-   // Тип: ашылмалы тізім емес, батырмалар (иконка + сөз). Нағыз <select> жасырын қалады, басқанда соған 'change' жіберіледі
-   var TP_ICO = {1: 'fa-car', 2: 'fa-walking', 3: 'fa-backpack', 4: 'fa-utensils'}
-   $('.uc_ui69 select.on_sort_type').each(function () {
-      var s = $(this)
-      if (s.data('bsel')) return
-      s.data('bsel', 1)
-      var seg = $('<div class="bseg"></div>')
-      s.after(seg); seg.append(s)
-      s.find('option').each(function (i) {
-         var id = $(this).attr('data-id'), txt = id ? $(this).text() : (ru ? 'Все' : 'Барлығы')
-         var b = $('<div class="bseg_i"></div>').attr('data-i', i).attr('title', $(this).text()).toggleClass('bseg_act', this.selected)
-         b.append(id ? '<i class="fal ' + (TP_ICO[id] || 'fa-tag') + '"></i>' : '<i class="fal fa-th-large"></i>').append($('<span></span>').text(txt))
-         seg.append(b)
-      })
-      // Сырғитын жасыл фон (карточкадағы тип батырмалары сияқты)
-      seg.prepend('<div class="bseg_sl"></div>')
-      seg.css('--i', s.prop('selectedIndex'))
-      seg.on('click', '.bseg_i', function () {
-         var i = +$(this).attr('data-i')
-         if (i == s.prop('selectedIndex')) return
-         seg.find('.bseg_i').removeClass('bseg_act'); $(this).addClass('bseg_act')
-         seg.css('--i', i)
-         s.prop('selectedIndex', i)
-         setTimeout(function () { s.trigger('change') }, 260) // алдымен сырғығаны көрінсін
-      })
    })
 
    // Ашылмалы тізімдер: нағыз <select> жасырын қалады, таңдағанда соған 'change' жіберіледі (бұрынғы логика өзгермейді)

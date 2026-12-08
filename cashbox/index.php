@@ -297,34 +297,6 @@
 <? include "../block/footer.php"; ?>
 
 	<!--  -->
-	<!-- Жеткізу картасы: экран ортасында ашылады -->
-	<div class="dlv_map_pop">
-		<div class="dlv_map_bg"></div>
-		<div class="dlv_map_box">
-			<div class="dlv_map_head">
-				<h4><?=t::w('Delivery map', 'Жеткізу картасы')?></h4>
-				<div class="btn btn_dd dlv_map_close"><i class="fal fa-times"></i></div>
-			</div>
-			<? // Көшелер / аудандар: company_delivery_zone кестесінен (кесте жоқ болса бос)
-				$dz_list = [];
-				if (mysqli_num_rows(db::query("SHOW TABLES LIKE 'company_delivery_zone'"))) {
-					$dz_br = mysqli_num_rows(db::query("SHOW COLUMNS FROM company_delivery_zone LIKE 'branch_id'")) > 0; // точкаға байланған ба
-					$dz = db::query("select id, name, price".($dz_br ? ", branch_id" : "")." from company_delivery_zone where company_id = '".(int)$company."' order by sort asc, name asc");
-					while ($dz_d = mysqli_fetch_assoc($dz)) $dz_list[] = $dz_d;
-				}
-			?>
-			<div class="dlv_map_body">
-				<div class="dz_search"><i class="fal fa-search"></i><input type="text" class="dz_q" placeholder="<?=t::w('Search street', 'Көшені іздеу')?>"></div>
-				<div class="dz_grid">
-					<? foreach ($dz_list as $dz_d): ?>
-						<div class="dz_i" data-price="<?=(int)$dz_d['price']?>" data-branch="<?=(int)@$dz_d['branch_id']?>" data-name="<?=htmlspecialchars($dz_d['name'])?>"><span><?=htmlspecialchars($dz_d['name'])?></span><b><?=number_format((int)$dz_d['price'], 0, '', ' ')?> тг</b></div>
-					<? endforeach ?>
-					<div class="dz_empty <?=($dz_list ? 'dsp_n' : '')?>"><i class="fal fa-map-marked-alt"></i><span class="dz_empty_0"><?=t::w('No streets yet', 'Бұл точкаға көше әлі қосылмаған')?></span><span class="dz_empty_q dsp_n" data-tpl="<?=htmlspecialchars(t::w('Street not found', '«%s» бойынша көше табылмады'))?>"></span></div>
-				</div>
-			</div>
-		</div>
-	</div>
-
 	<div class="pop_bl pop_bl2 cashbox_pay_block">
 		<div class="pop_bl_a cashbox_pay_back"></div>
 
@@ -364,66 +336,12 @@
 							if ($branch_hide && $sel_branch) { if ($ot_br) $cmp = bt::ot($company, $sel_branch, $cmp); bt::load($company, $sel_branch); }
 							else bt::load($company, 0);
 						}
-						$ot_of = function ($bd) use ($ot_br, $company, $cmp) {
-							if (!$ot_br) return '';
-							$x = bt::ot($company, $bd['id'], $cmp); $l = [];
-							foreach ([1 => 'delivery', 2 => 'yourself', 4 => 'coffee', 3 => 'service'] as $tid => $k) if ((int)@$x[$k]) $l[] = $tid;
-							return ' data-ot="'.implode(',', $l).'" data-otd="'.(int)@$x['type_def'].'"';
-						};
 					?>
 					<div class="form_im form_imss sel_branch <?=($branch_hide ? 'dsp_n' : '')?>" data-val="<?=$sel_branch?>">
 						<div class="form_span"><?=t::w('Branch:', 'Точка:')?></div>
 						<? foreach ($branch_list as $branch_d): ?>
 							<div class="form_im_slo " >
-								<div class="form_im_slo_i <?=($sel_branch == $branch_d['id']?'form_im_slo_act':'')?>"  data-type="<?=$branch_d['id']?>" data-pay="<?=htmlspecialchars((string)@$branch_d['pay_types'])?>" data-pay-def="<?=htmlspecialchars((string)@$branch_d['pay_default'])?>"<?=$ot_of($branch_d)?>><?=$branch_d['name']?></div>
-							</div>
-						<? endforeach ?>
-					</div>
-
-					<? // Заказ түрі: компанияда қосулы түрлер, стандарты company.type_def (1 Жеткізу, 2 Собой, 4 Кафе, 3 Сервис)
-						$type_on = [];
-						foreach ([1 => 'delivery', 2 => 'yourself', 4 => 'coffee', 3 => 'service'] as $t_id => $t_col) if (@$cmp[$t_col]) $type_on[] = $t_id;
-						$type_def = (int)@$cmp['type_def'];
-						if (!in_array($type_def, $type_on)) $type_def = $type_on ? $type_on[0] : 1;
-						$type_first = $type_def; // компанияның стандарты бірінші тұрады
-						if (!empty($cashbox_d['paid']) && in_array((int)@$cashbox_d['order_type'], $type_on)) $type_def = (int)$cashbox_d['order_type'];
-					?>
-					<div class="form_im form_imss sel_type" data-val="<?=$type_def?>">
-						<div class="form_span"><?=t::w('Order type:', 'Заказ түрі:')?></div>
-						<? // Бір блок ішінде ауысатын батырмалар: --n саны, --i таңдалғанның орны
-							$tp_on = []; foreach ([1 => 'delivery', 2 => 'yourself', 4 => 'coffee', 3 => 'service'] as $tk => $tn) if ($cmp[$tn]) $tp_on[] = $tk;
-							$tp_i = array_search((int)$type_def, $tp_on); if ($tp_i === false) $tp_i = 0;
-						?>
-						<div class="tp_seg" style="--n:<?=max(1, count($tp_on))?>; --i:<?=$tp_i?>;"><span class="tp_seg_sl"></span>
-						<? if ($cmp['delivery']): ?>
-							<div class="form_im_slo<?=($type_first == 1 ? ' sel_type_def' : '')?>">
-								<div class="form_im_slo_i <?=($type_def == 1 ? 'form_im_slo_act' : '')?>"  data-type="1"><i class="far fa-car tp_ico"></i><span><?=t::w('Delivery', 'Жеткізу')?></span></div>
-							</div>
-						<? endif ?>
-						<? if ($cmp['yourself']): ?>
-							<div class="form_im_slo<?=($type_first == 2 ? ' sel_type_def' : '')?>">
-								<div class="form_im_slo_i <?=($type_def == 2 ? 'form_im_slo_act' : '')?>"  data-type="2"><i class="far fa-walking tp_ico"></i><span><?=t::w('Takeaway', 'Өзімен')?></span></div>
-							</div>
-						<? endif ?>
-						<? if ($cmp['coffee']): ?>
-							<div class="form_im_slo<?=($type_first == 4 ? ' sel_type_def' : '')?>">
-								<div class="form_im_slo_i <?=($type_def == 4 ? 'form_im_slo_act' : '')?>"  data-type="4"><i class="far fa-utensils tp_ico"></i><span><?=t::w('Dine-in', 'Залда')?></span></div>
-							</div>
-						<? endif ?>
-						<? if ($cmp['service']): ?>
-							<div class="form_im_slo<?=($type_first == 3 ? ' sel_type_def' : '')?>">
-								<div class="form_im_slo_i <?=($type_def == 3 ? 'form_im_slo_act' : '')?>" data-type="3" btype_ynd><i class="far fa-backpack tp_ico"></i><span><?=t::w('Service', 'Сервис')?></span></div>
-							</div>
-						<? endif ?>
-						</div>
-					</div>
-
-					<? $srv_list = ['Яндекс', 'Глово', 'Волт', 'Басқа']; $srv_cur = trim((string)@$cashbox_d['service']); if ($srv_cur !== '' && !in_array($srv_cur, $srv_list)) $srv_cur = 'Басқа'; ?>
-					<div class="form_im form_imss sel_srv dsp_n" data-val="<?=htmlspecialchars($srv_cur)?>">
-						<div class="form_span"><?=t::w('Service type:', 'Сервис түрі:')?></div>
-						<? foreach ($srv_list as $srv): ?>
-							<div class="form_im_slo ">
-								<div class="form_im_slo_i <?=($srv_cur == $srv ? 'form_im_slo_act' : '')?>" data-type="<?=$srv?>"><?=($srv == 'Басқа' ? t::w('Other', 'Басқа') : $srv)?></div>
+								<div class="form_im_slo_i <?=($sel_branch == $branch_d['id']?'form_im_slo_act':'')?>"  data-type="<?=$branch_d['id']?>"><?=$branch_d['name']?></div>
 							</div>
 						<? endforeach ?>
 					</div>
@@ -439,39 +357,6 @@
 
 					<br>
 					
-					<div class="tf_address">
-						<div class="form_im ">
-							<div class="form_span"><?=t::w('Address:', 'Мекен-жай (адрес):')?></div>
-							<? // Сақталған адрес: «..., подъезд 10» бөлек өріске бөлінеді (қайта сақтағанда қайталанбайды)
-								$ad_full = trim((string)@$cashbox_d['address']); $ad_entr = '';
-								if (!empty($cmp['kv']) && preg_match('/^(.*?)[\s,]*(?:подъезд\s*)+(.+)$/u', $ad_full, $am)) { $ad_full = $am[1]; $ad_entr = trim($am[2]); }
-								$ad_full = rtrim($ad_full, " ,");
-							?>
-							<input type="text" class="form_txt btype_address" placeholder="" data-val="<?=htmlspecialchars($ad_full)?>" value="<?=htmlspecialchars($ad_full)?>">
-							<i class="fal fa-text form_icon"></i>
-						</div>
-						<? if (!empty($cmp['kv'])): // company.kv = 1 болса ғана ?>
-						<div class="form_im ">
-							<div class="form_span"><?=t::w('Block / entrance:', 'Блок / подъезд:')?></div>
-							<input type="text" class="form_txt btype_entr" placeholder="" data-val="" value="<?=htmlspecialchars(@$ad_entr)?>">
-							<i class="fal fa-building form_icon"></i>
-						</div>
-						<div class="form_2col">
-							<div class="form_im ">
-								<div class="form_span"><?=t::w('Floor:', 'Этаж:')?></div>
-								<input type="text" class="form_txt btype_floor" placeholder="" value="<?=(preg_match('/(\S+) этаж/u', (string)@$cashbox_d['floor_apt'], $m) ? htmlspecialchars($m[1]) : '')?>">
-								<i class="fal fa-layer-group form_icon"></i>
-							</div>
-							<div class="form_im ">
-								<div class="form_span"><?=t::w('Apartment:', 'Квартира:')?></div>
-								<input type="text" class="form_txt btype_apt" placeholder="" value="<?=(preg_match('/(\S+) кв/u', (string)@$cashbox_d['floor_apt'], $m) ? htmlspecialchars($m[1]) : '')?>">
-								<i class="fal fa-door-closed form_icon"></i>
-							</div>
-						</div>
-						<? endif ?>
-					</div>
-
-					<br>
 
 					<div class="opt_btns">
 						<div class="opt_btn" data-target=".tf_add"><i class="fal fa-plus"></i> <?=t::w('Additional info', 'Қосымша ақпарат')?></div>
@@ -538,40 +423,13 @@
 
 					<br>
 
-					<? // Жеткізу: дайын сомалар батырмамен, басқа сома керек болса «+» арқылы өріс ашылады
-						$dlv_list = [0, 500, 700, 800, 1000, 1200, 1500, 2000];
-						$dlv_cur = (int)$cashbox_d['pay_delivery'];
-						$dlv_custom = !in_array($dlv_cur, $dlv_list);
-					?>
-					<div class="tf_dlv">
-					<div class="form_im form_imss sel_dlv" data-val="<?=$dlv_cur?>">
-						<div class="form_span"><?=t::w('Delivery (courier)', 'Жеткізу (курьер)')?></div>
-						<? foreach ($dlv_list as $dlv): ?>
-							<div class="form_im_slo ">
-								<div class="form_im_slo_i <?=(!$dlv_custom && $dlv_cur == $dlv ? 'form_im_slo_act' : '')?>" data-type="<?=$dlv?>"><?=number_format($dlv, 0, '', ' ')?> тг</div>
-							</div>
-						<? endforeach ?>
-						<div class="form_im_slo ">
-							<div class="form_im_slo_i sel_dlv_add <?=($dlv_custom ? 'form_im_slo_act' : '')?>" data-type="add"><i class="fal fa-plus"></i>&nbsp; <?=t::w('Other', 'Басқа')?></div>
-						</div>
-						<div class="form_im_slo ">
-							<div class="form_im_slo_i dlv_map" title="<?=t::w('Map', 'Карта')?>"><i class="far fa-map-marked-alt"></i></div>
-						</div>
-					</div>
-					<div class="form_im dlv_inp <?=($dlv_custom ? '' : 'dsp_n')?>">
-						<input type="tel" class="form_txt fr_price btype_delivery" placeholder="<?=t::w('Other amount', 'Басқа сома')?>" data-val="<?=$cashbox_d['pay_delivery']?>" value="<?=$cashbox_d['pay_delivery']?>">
-						<i class="fal fa-tenge form_icon"></i>
-					</div>
-					</div>
-
-					<br>
 
 					<? $red_pct = isset($cmp['red']) ? (int)$cmp['red'] : 10; // company.red: 0 = жасыру, 5 / 10 = пайыз ?>
 					<? if ($red_pct > 0): ?>
-					<div class="form_im form_imss tf_red">
+					<div class="form_im form_imss tf_red dsp_n">
 						<!-- <div class="form_span">Тип оплаты:</div> -->
 						<div class="form_im_slo " data-type-name="RED" data-nall="">
-							<div class="form_im_slo_i form_im_slo_red btype_red " data-type="<?=$red_pct?>" data-init="<?=(!empty($cashbox_d['paid']) && (int)@$cashbox_d['pay_red'] > 0 && !in_array((int)@$cashbox_d['order_type'], [1, 2]) && (string)@$cashbox_d['payment_method'] != 'mixed') ? 1 : 0?>"><i class="far fa-percent pay_ic"></i>RED <?=$red_pct?>%</div>
+							<div class="form_im_slo_i form_im_slo_red btype_red " data-type="<?=$red_pct?>"><i class="far fa-percent pay_ic"></i>RED <?=$red_pct?>%</div>
 						</div>
 					</div>
 					<? endif ?>
@@ -607,18 +465,14 @@
 									<div class="form_im_slo_i <?=(!$qr_custom && $qr_cur == $qr ? 'form_im_slo_act' : '')?>" data-type="<?=$qr?>"><?=number_format($qr, 0, '', ' ')?> тг</div>
 								</div>
 							<? endforeach ?>
-							<? // Тағам сомасы (жеткізусіз): мыс. тағам RED-пен, жеткізу басқа түрмен. Жеткізу 0 болса жасырылады ?>
-							<div class="form_im_slo <?=((int)$cashbox_d['pay_delivery'] > 0 ? '' : 'dsp_n')?>">
-								<div class="form_im_slo_i sel_qr_food <?=(!$qr_custom && (int)$cashbox_d['pay_delivery'] > 0 && $qr_cur == $total ? 'form_im_slo_act' : '')?>" data-type="food"><?=number_format($total, 0, '', ' ')?> тг</div>
-							</div>
 							<? // Кейтеринг (іс-шара күні + қонақ саны): жалпы соманың 50% предоплатасы (2026-12-08) ?>
 							<? if (class_exists('bt', false) && bt::$type && bt_has('guests') && bt_has('prepay')): ?>
 								<div class="form_im_slo ">
-									<div class="form_im_slo_i sel_qr_half" data-type="half">50%&nbsp;·&nbsp;<span><?=number_format(round(($total + $cashbox_d['pay_delivery']) / 2), 0, '', ' ')?></span>&nbsp;тг</div>
+									<div class="form_im_slo_i sel_qr_half" data-type="half">50%&nbsp;·&nbsp;<span><?=number_format(round($total / 2), 0, '', ' ')?></span>&nbsp;тг</div>
 								</div>
 							<? endif ?>
 							<div class="form_im_slo ">
-								<div class="form_im_slo_i sel_qr_full" data-type="full"><?=number_format($total + $cashbox_d['pay_delivery'], 0, '', ' ')?> тг</div>
+								<div class="form_im_slo_i sel_qr_full" data-type="full"><?=number_format($total, 0, '', ' ')?> тг</div>
 							</div>
 							<div class="form_im_slo ">
 								<div class="form_im_slo_i sel_qr_add <?=($qr_custom ? 'form_im_slo_act' : '')?>" data-type="add"><i class="fal fa-plus"></i>&nbsp; <?=t::w('Other', 'Басқа')?></div>
@@ -644,7 +498,7 @@
 							<div class="form_im_slo "><div class="form_im_slo_i sel_pay_mix2" data-type="mix"><i class="far fa-random pay_ic"></i><?=t::w('Mixed', 'Аралас')?></div></div>
 							<? endif ?>
 						</div>
-						<? // Аралас төлем (предоплата да, Кафе де бірдей): үстінде «Бөлінді / Қалды» жолағы, әр түр бір жолда,
+						<? // Аралас төлем (предоплата): үстінде «Бөлінді / Қалды» жолағы, әр түр бір жолда,
 						   // «← Қалғаны» батырмасы қалған соманы сол жолға жазады, RED жолында +% үстеме, астында «Клиент төлейді» қорытындысы
 						$mix_rows = (@$red_pct > 0 ? ['red' => ['RED '.$red_pct.'%', 'fa-percent']] : []) + [
 							'cash' => [t::w('Cash', 'Қолма-қол'), 'fa-money-bill-wave'],
@@ -675,7 +529,7 @@
 					<div class="cashbox_pay_bsem">
 						<div class="form_im">
 							<div class="form_span"><?=t::w('Remaining:', 'Қалған сома:')?></div>
-							<div class="cashbox_pay_bsemc btype_cash fr_price" data-val="<?=$total + $cashbox_d['pay_delivery'] - $qr_cur?>"><?=$total + $cashbox_d['pay_delivery'] - $qr_cur?></div>
+							<div class="cashbox_pay_bsemc btype_cash fr_price" data-val="<?=$total - $qr_cur?>"><?=$total - $qr_cur?></div>
 						</div>
 						<!-- <div class="form_im">
 							<div class="form_span"><?=t::w('Total:', 'Қорытынды:')?></div>
@@ -683,65 +537,13 @@
 						</div> -->
 					</div>
 
-					<? // Кафе: төлем түрі (бір түр немесе аралас)
-						// кілт = retail_orders.payment_method мәні, сома сол бағанға жазылады (transfer → pay_transfer, qr → pay_qr, cash → pay_cash)
-						$pay_list = ['transfer' => t::w('Transfer', 'Аударым'), 'qr' => 'Kaspi QR', /* 'halyk' => 'Halyk QR', 'card' => 'Картамен', */ 'cash' => t::w('Cash', 'Қолма-қол')]; // Halyk QR, Картамен уақытша жасырылды
-					?>
-					<? $pay_ic = ['transfer' => 'fa-exchange-alt', 'qr' => 'fa-qrcode', 'cash' => 'fa-money-bill-wave']; // төлем түрлерінің иконкалары ?>
-					<div class="tf_paytype dsp_n">
-						<? $pay_edit = !empty($cashbox_d['paid']) ? (string)@$cashbox_d['payment_method'] : ''; if ($pay_edit == 'mixed') $pay_edit = 'mix'; ?>
-						<div class="form_im form_imss sel_pay" data-val="" data-edit="<?=htmlspecialchars($pay_edit)?>">
-							<div class="form_span"><?=t::w('Payment type:', 'Төлем түрі:')?></div>
-							<? foreach ($pay_list as $pay_key => $pay): ?>
-								<div class="form_im_slo ">
-									<div class="form_im_slo_i" data-type="<?=$pay_key?>"><? if (!empty($pay_ic[$pay_key])): ?><i class="far <?=$pay_ic[$pay_key]?> pay_ic"></i><? endif ?><?=$pay?></div>
-								</div>
-							<? endforeach ?>
-							<div class="form_im_slo ">
-								<div class="form_im_slo_i sel_pay_mix" data-type="mix"><i class="far fa-random pay_ic"></i><?=t::w('Mixed', 'Аралас')?></div>
-							</div>
-							<div class="form_im_slo ">
-								<div class="form_im_slo_i" data-type="unpaid"><i class="far fa-clock pay_ic"></i><?=t::w('Unpaid', 'Төленбеген')?></div>
-							</div>
-						</div>
-						<div class="pay_cash dsp_n">
-							<div class="form_im form_imss sel_given">
-								<div class="form_span"><?=t::w('Customer gave:', 'Клиент берді:')?></div>
-								<? foreach ([1000, 2000, 5000, 10000, 20000] as $bill): ?>
-									<div class="form_im_slo ">
-										<div class="form_im_slo_i" data-type="<?=$bill?>"><?=number_format($bill, 0, '', ' ')?> тг</div>
-									</div>
-								<? endforeach ?>
-							</div>
-							<div class="form_im">
-								<input type="tel" class="form_txt fr_price btype_given" placeholder="<?=t::w('Other amount', 'Басқа сома')?>" data-val="0">
-								<i class="fal fa-tenge form_icon"></i>
-							</div>
-							<div class="pay_change"><span><?=t::w('Change:', 'Сдача (қайтарым):')?></span> <b class="pay_change_c">0 тг</b></div>
-						</div>
-						<div class="pay_mix mix_box dsp_n">
-							<? // Аралас төлемде RED те болады: RED бөлігіне RED % үстеме қосылады (pay_red), RED ақшасы pay_qr-ға жазылады
-							$mix_box('btype_mix') ?>
-						</div>
-					</div>
 
 					</div>
 				</div>
-					<? // Ресторан сервис % (2026-12-08): тек «Залда» (4) тапсырысына, company.service_pct. JS тағам сомасына қосып, жалпыға қосады
-						$svc_pct = (int)@$cmp['service_pct']; ?>
-					<? if ($svc_pct > 0): ?>
-						<? $svc_on = !(!empty($cashbox_d['paid']) && (int)@$cashbox_d['order_type'] == 4 && isset($cashbox_d['pay_service']) && !(int)$cashbox_d['pay_service']); // өзгертуде: бұрын өшірілген болса өшік ?>
-						<label class="tf_svc dsp_n<?=($svc_on ? '' : ' tf_svc_off')?>" data-pct="<?=$svc_pct?>" data-base="<?=$total?>" data-val="0" title="<?=t::w('Service charge', 'Сервис ақысы')?>">
-							<i class="far fa-concierge-bell tf_svc_ico"></i>
-							<span class="tf_svc_t"><b><?=t::w('Service', 'Сервис')?> <?=$svc_pct?>%</b><small><?=t::w('Dine-in orders only', 'Тек залдағы тапсырыс')?></small></span>
-							<b class="tf_svc_v">0 тг</b>
-							<input type="checkbox" class="tf_svc_on"<?=($svc_on ? ' checked' : '')?>><i class="tf_svc_sw"></i>
-						</label>
-					<? endif ?>
 					<div class="pay_foot">
 					<div class="cashbox_pay_btotol">
 						<div class="form_span"><?=t::w('Grand total:', 'Жалпы ақшасы:')?></div>
-						<div class="cashbox_pay_btotol_c fr_price" data-val="<?=$total + $cashbox_d['pay_delivery']?>" data-on-val="<?=$total?>"><?=$total + $cashbox_d['pay_delivery']?></div>
+						<div class="cashbox_pay_btotol_c fr_price" data-val="<?=$total?>" data-on-val="<?=$total?>"><?=$total?></div>
 					</div>
 
 					<div class="form_im">

@@ -336,114 +336,14 @@ $(document).ready(function() {
 
 
 
-   $('.sel_type .form_im_slo_i').click(function(){
-      $('.sel_type .form_im_slo_i').removeClass('form_im_slo_act')
-		$(this).toggleClass('form_im_slo_act')
-      $('.sel_type').attr('data-val', $(this).attr('data-type'))
-      $('.tp_seg').css('--i', $('.tp_seg .form_im_slo').index($(this).parent())) // таңдалған фон жылжиды
-	})
-
-   // Заказ түріне қарай өрістер: 1 Жеткізу — бәрі, 2 Собой — адрес/жеткізу жоқ, 4 Кафе — нөмір/адрес/жеткізу жоқ, 3 Сервис — жеткізу жоқ
-   function sel_type_fields() {
-      var t = Number($('.sel_type').attr('data-val')) || 1
-      $('.tf_phone').toggleClass('dsp_n', t == 4 || t == 3)
-      $('.tf_address').toggleClass('dsp_n', t == 2 || t == 4 || t == 3)
-      $('.tf_dlv').toggleClass('dsp_n', t != 1)
-      $('.sel_srv').toggleClass('dsp_n', t != 3)
-      $('.tf_preorder').toggleClass('dsp_n', t == 4 || t == 3)
-      $('.tf_add').toggleClass('dsp_n', t == 4) // Кафеде «Қосымша ақпарат» керек емес
-      if (t == 3 && $('.form_im_slo_red').hasClass('form_im_slo_act')) $('.form_im_slo_red').click()
-      // Кафеде RED батырмасы «Төлем түрі» қатарының ішінде тұрады
-      var red_slo = $('.form_im_slo_red').parent()
-      // Жеткізуде «Төлем түрі» жоқ (қалғанын курьер алады), сондықтан RED өз орнында
-      if (t == 1 || t == 2) { $('.tf_red').append(red_slo).addClass('dsp_n') } // Жеткізуде RED предоплата түрлерінің ішінде
-      else { $('.sel_pay_mix').parent().before(red_slo); $('.tf_red').addClass('dsp_n') }
-      // Сервис: төлем сервис арқылы, предоплата мен қолма-қол керек емес
-      if (t == 3 && Number($('.btype_qr').attr('data-val')) > 0) { $('.btype_qr').val('0 тг').attr('data-val', 0).trigger('input'); qr_chip_reset() }
-      $('.cashbox_pay_btype, .cashbox_pay_bsem').toggleClass('dsp_n', t == 3 || t == 4)
-      $('.tf_paytype').toggleClass('dsp_n', t == 3 || t == 1 || t == 2)
-      $('.pay_box').toggleClass('dsp_n', t == 3)
-      $('.srv_inp').toggleClass('dsp_n', t != 3 || !$('.sel_srv_other').hasClass('form_im_slo_act'))
-      if (t != 1 && Number($('.btype_delivery').attr('data-val')) > 0) $('.sel_dlv .form_im_slo_i[data-type="0"]').click()
-   }
-   $('.sel_type .form_im_slo_i').click(sel_type_fields)
-   // Ресторан сервис % (2026-12-08): «Залда» түрінде тағам сомасына пайыз қосылады (.tf_svc, company.service_pct)
-   function svc_upd() {
-      var b = $('.tf_svc'); if (!b.length) return
-      var on = $('.sel_type').attr('data-val') == 4, use = on && b.find('.tf_svc_on').prop('checked') !== false // кассир өшіре алады (әдепкі қосулы)
-      var base = Number(b.attr('data-base')) || 0, amt = Math.round(base * (Number(b.attr('data-pct')) || 0) / 100), v = use ? amt : 0 // өшік: сома сызылып көрінеді, қосылмайды
-      b.toggleClass('dsp_n', !on).toggleClass('tf_svc_off', !use).find('.tf_svc_v').text(amt + ' тг')
-      if (Number(b.attr('data-val')) === v) return
-      b.attr('data-val', v)
-      $('.cashbox_pay_btotol_c').attr('data-on-val', base + v)
-      $('.btype_delivery').trigger('input') // жалпы сома қайта есептеледі (жеткізу + тағам + сервис − акция)
-   }
-   window.svc_upd = svc_upd
-   $('.sel_type .form_im_slo_i').click(function(){ setTimeout(svc_upd, 0) })
-   setTimeout(svc_upd, 0)
-   $(document).on('change', '.tf_svc_on', svc_upd)
-   setTimeout(sel_type_fields, 0)
-
-   // Сервис түрі: Яндекс / Глово / Волт / Басқа (Басқа — өріс ашылады)
-   $('.sel_srv .form_im_slo_i').click(function(){
-      $('.sel_srv .form_im_slo_i').removeClass('form_im_slo_act')
-      $(this).addClass('form_im_slo_act')
-      if ($(this).attr('data-type') == 'other') {
-         $('.srv_inp').removeClass('dsp_n')
-         $('.sel_srv').attr('data-val', $.trim($('.btype_srv').val()))
-         $('.btype_srv').focus()
-      } else {
-         $('.srv_inp').addClass('dsp_n')
-         $('.sel_srv').attr('data-val', $(this).attr('data-type'))
-      }
-   })
-   $('.btype_srv').on('input', function(){ $('.sel_srv').attr('data-val', $.trim($(this).val())) })
 
 
-   // 
+   // Точка таңдау
    $('.sel_branch .form_im_slo_i').click(function(){
       $('.sel_branch .form_im_slo_i').removeClass('form_im_slo_act')
 		$(this).toggleClass('form_im_slo_act')
       $('.sel_branch').attr('data-val', $(this).attr('data-type'))
-      pay_types_sync()
-      ot_sync(true)
 	})
-   // Тапсырыс түрлері точкадан (2026-12-07): чиптегі data-ot = «1,2» (company_branch, NULL = компанияныкі). Жоқ болса — бәрі көрінеді
-   function ot_sync(pick) {
-      var b = $('.sel_branch .form_im_slo_act'), l = b.attr('data-ot')
-      if (!b.length || l === undefined || $('.sel_branch').hasClass('dsp_n')) return
-      var keys = l ? l.split(',') : []
-      if (!keys.length) return
-      $('.sel_type .form_im_slo_i').each(function(){ $(this).parent().toggleClass('dsp_n', keys.indexOf($(this).attr('data-type')) < 0) })
-      var act = $('.sel_type .form_im_slo_act')
-      if (!act.length || act.parent().hasClass('dsp_n')) {
-         var d = $('.sel_type .form_im_slo_i[data-type="' + b.attr('data-otd') + '"]')
-         if (!d.length || d.parent().hasClass('dsp_n')) d = $('.sel_type .form_im_slo').not('.dsp_n').first().find('.form_im_slo_i')
-         if (pick && d.length) d.click()
-      }
-   }
-   ot_sync(true)
-   // Төлем түрлері точкадан: company_branch.pay_types = «transfer,qr,cash,mix,unpaid». Бос болса — барлығы
-   function pay_types_sync() {
-      var b = $('.sel_branch .form_im_slo_act'), list = $.trim(b.attr('data-pay') || '')
-      if (!b.length) b = $('.sel_branch .form_im_slo_i').first(), list = $.trim(b.attr('data-pay') || '')
-      var keys = list ? list.split(',').map(function(k){ return $.trim(k) }) : null
-      $('.sel_pay .form_im_slo_i').not('.form_im_slo_red').each(function(){
-         var hide = keys && keys.indexOf($(this).attr('data-type')) < 0
-         $(this).parent().toggleClass('dsp_n', !!hide)
-         if (hide && $(this).hasClass('form_im_slo_act')) { $(this).removeClass('form_im_slo_act'); $('.sel_pay').attr('data-val', ''); $('.pay_mix, .pay_cash').addClass('dsp_n') }
-      })
-      // Негізгі төлем түрі (company_branch.pay_default): ештеңе таңдалмаса, автомат таңдалады
-      // «Өзгерту»: тапсырыстың бұрынғы төлем түрі бірінші рет таңдалады
-      var edit = $.trim($('.sel_pay').attr('data-edit') || ''); $('.sel_pay').removeAttr('data-edit')
-      if (edit && !$('.sel_pay').attr('data-val')) { var ec = $('.sel_pay .form_im_slo_i[data-type="' + edit + '"]').not('.form_im_slo_red'); if (ec.length) { ec.parent().removeClass('dsp_n'); ec.click(); return } }
-      var def = $.trim(b.attr('data-pay-def') || '')
-      if (def && !$('.sel_pay').attr('data-val') && !$('.form_im_slo_red').hasClass('form_im_slo_act')) {
-         var chip = $('.sel_pay .form_im_slo_i[data-type="' + def + '"]').not('.form_im_slo_red')
-         if (chip.length && !chip.parent().hasClass('dsp_n')) chip.click()
-      }
-   }
-   setTimeout(pay_types_sync, 0) // төлем батырмаларының click-і байланған соң
 
 
 
@@ -547,9 +447,6 @@ $(document).ready(function() {
    //       // $('.cashbox_pay_bsem').removeClass('dsp_n')
    //    }
 
-   //    // $('.btype_delivery').removeClass('dsp_n')
-   //    // $('.btype_delivery input').removeAttr('disabled')
-
 	// })
 
    $('html').on('input', '.btype_qr', function () {
@@ -561,11 +458,6 @@ $(document).ready(function() {
 
 
    // Предоплата: дайын сомалар, «Толық» — жалпы сома, «+» басқанда астынан өріс шығады
-   function qr_chip_reset() {
-      $('.sel_qr .form_im_slo_i').removeClass('form_im_slo_act')
-      $('.sel_qr .form_im_slo_i[data-type="0"]').addClass('form_im_slo_act')
-      $('.qr_inp').addClass('dsp_n')
-   }
    $('.sel_qr .form_im_slo_i').click(function(){
       $('.sel_qr .form_im_slo_i').removeClass('form_im_slo_act')
       $(this).addClass('form_im_slo_act')
@@ -576,74 +468,45 @@ $(document).ready(function() {
          $('.btype_qr').attr('data-val', 0)
       } else {
          var all = Number($('.cashbox_pay_btotol_c').attr('data-val')) || 0
-         var sum = tp == 'full' ? all : tp == 'half' ? Math.round(all / 2) : (tp == 'food' ? all - (Number($('.btype_delivery').attr('data-val')) || 0) : Number(tp) || 0) // food — тағам сомасы, жеткізусіз
+         var sum = tp == 'full' ? all : tp == 'half' ? Math.round(all / 2) : Number(tp) || 0
          $('.qr_inp').addClass('dsp_n')
          $('.btype_qr').val(sum).attr('data-val', sum).trigger('input')
          $('.btype_qr').attr('data-val', sum)
       }
    })
-   $('html').on('input', '.btype_delivery', function () { qr_chip_reset() })
    // Предоплата немен төленді: тек предоплата > 0 болса шығады
    $('.sel_qrm .form_im_slo_i').click(function(){
       $('.sel_qrm .form_im_slo_i').removeClass('form_im_slo_act')
       $(this).addClass('form_im_slo_act')
       $('.sel_qrm').attr('data-val', $(this).attr('data-type'))
       $('.qrm_mix').toggleClass('dsp_n', $(this).attr('data-type') != 'mix')
-      // RED предоплата: RED % тек жазылған предоплата сомасына қосылады (жеткізу, қалғаны басқа түрмен) — mix_red_sur().
-      // Бүкіл сомаға қосылатын RED батырмасы Жеткізу / Өзімен-де қолданылмайды (қосулы қалса — өшіреміз)
+      // RED предоплата: RED % тек жазылған предоплата сомасына қосылады — mix_red_sur().
+      // Бүкіл сомаға қосылатын RED батырмасы қолданылмайды (қосулы қалса — өшіреміз)
       var red_btn = $('.form_im_slo_red')
-      if (($('.sel_type').attr('data-val') == 1 || $('.sel_type').attr('data-val') == 2) && red_btn.hasClass('form_im_slo_act')) red_btn.click()
+      if (red_btn.hasClass('form_im_slo_act')) red_btn.click()
    })
    function qrm_mix_sum() { var n = 0; $('.btype_qrmix').each(function(){ n += Number($(this).attr('data-val')) || 0 }); return n }
-   $('html').on('input', '.btype_qr', function(){ setTimeout(function(){ pay_mix_rest(); pay_change() }, 0) })
    function qrm_show() { var on = Number($('.btype_qr').attr('data-val')) > 0; $('.sel_qrm').toggleClass('dsp_n', !on); $('.qrm_mix').toggleClass('dsp_n', !on || $('.sel_qrm').attr('data-val') != 'mix') }
    $('html').on('input', '.btype_qr', function(){ setTimeout(qrm_show, 0) })
-   $(document).on('click', '.sel_qr .form_im_slo_i, .sel_dlv .form_im_slo_i, .sel_type .form_im_slo_i', function(){ setTimeout(qrm_show, 0) })
+   $(document).on('click', '.sel_qr .form_im_slo_i', function(){ setTimeout(qrm_show, 0) })
 
-   // Кафе: төлем түрі. «Аралас» басылса, әр түрге сома жазылады
-   $('.sel_pay .form_im_slo_i').click(function(){
-      // Кафеде RED те төлем түрі: басқасы таңдалса RED өшеді (пайызы алынады)
-      var red_b = $('.form_im_slo_red')
-      if (red_b.hasClass('form_im_slo_act') && !$(this).is(red_b)) red_b.click()
-      $('.sel_pay .form_im_slo_i').not(red_b).removeClass('form_im_slo_act')
-      $(this).addClass('form_im_slo_act')
-      $('.sel_pay').attr('data-val', $(this).attr('data-type'))
-      $('.pay_mix').toggleClass('dsp_n', $(this).attr('data-type') != 'mix')
-      $('.pay_cash').toggleClass('dsp_n', $(this).attr('data-type') != 'cash')
-      pay_change()
-      pay_mix_rest()
-   })
-   function pay_mix_sum() {
-      var sum = 0
-      $('.btype_mix').each(function(){ sum += Number($(this).attr('data-val')) || 0 })
-      return sum
-   }
-   // Төлем түрі арқылы төленетін сома: Кафеде — жалпы сома, Жеткізу/Өзімен-де — предоплатадан қалғаны
+   // Төленетін қалған сома: жалпы сомадан предоплата шегеріледі
    function pay_rest() {
-      var t = Number($('.sel_type').attr('data-val')) || 1
-      var total = Number($('.cashbox_pay_btotol_c').attr('data-val')) || 0
-      if (t == 4) return total
-      return total - (Number($('.btype_qr').attr('data-val')) || 0)
+      return (Number($('.cashbox_pay_btotol_c').attr('data-val')) || 0) - (Number($('.btype_qr').attr('data-val')) || 0)
    }
-   function pay_mix_rest() {
-      var rest = pay_rest() - pay_mix_sum()
-      $('.pay_mix_rest').html(rest == 0 ? '' : (rest > 0 ? w('Left:', 'Қалды:') + ' ' : w('Over:', 'Артық:') + ' ') + Math.abs(rest) + ' тг').toggleClass('pay_mix_over', rest < 0)
-   }
-   $('html').on('input', '.btype_mix', function(){ setTimeout(pay_mix_rest, 0) })
-   // Аралас төлемдегі RED бөлігі (бір бөлігі RED, қалғаны басқа түрмен):
+   // Аралас предоплатадағы RED бөлігі (бір бөлігі RED, қалғаны басқа түрмен):
    // RED-ке жазылған сомаға RED % үстеме қосылады → pay_red = үстеме, RED сомасы + үстеме → pay_qr, жалпы сома үстемеге өседі
    function mix_red_base() {
-      var t = Number($('.sel_type').attr('data-val')) || 1, n = 0
-      if (t == 4 && $('.sel_pay').attr('data-val') == 'mix') n += Number($('.btype_mix[data-name="red"]').attr('data-val')) || 0
-      if ((t == 1 || t == 2) && Number($('.btype_qr').attr('data-val')) > 0 && $('.sel_qrm').attr('data-val') == 'mix') n += Number($('.btype_qrmix[data-name="red"]').attr('data-val')) || 0
-      if ((t == 1 || t == 2) && $('.sel_qrm').attr('data-val') == 'red') n += Number($('.btype_qr').attr('data-val')) || 0 // RED предоплата: тек жазылған сомаға
+      var n = 0
+      if (Number($('.btype_qr').attr('data-val')) > 0 && $('.sel_qrm').attr('data-val') == 'mix') n += Number($('.btype_qrmix[data-name="red"]').attr('data-val')) || 0
+      if ($('.sel_qrm').attr('data-val') == 'red') n += Number($('.btype_qr').attr('data-val')) || 0 // RED предоплата: тек жазылған сомаға
       return n
    }
    function mix_red_sur() {
       var b = mix_red_base(), pct = Number($('.form_im_slo_red').attr('data-type')) || 10
       return b > 0 ? Math.round(b * pct / 100) : 0
    }
-   // Аралас блок (Кафе .pay_mix және предоплата .qrm_mix): «Бөлінді / Қалды» жолағы, «← Қалғаны» батырмалары,
+   // Аралас блок (предоплата .qrm_mix): «Бөлінді / Қалды» жолағы, «← Қалғаны» батырмалары,
    // RED жолында +% үстеме, астында «Клиент төлейді» қорытындысы. «Жалпы ақшасы» үстемемен бірге көрсетіледі (data-val өзгермейді)
    function mix_red_info() {
       var nb = function(x){ return fmt_tg(x).replace(/ /g, '\u00a0') }
@@ -674,8 +537,8 @@ $(document).ready(function() {
          box.find('.mix_total').toggleClass('dsp_n', !(left == 0 && need > 0 && parts.length)).find('b').html(parts.join(' + ') + (parts.length > 1 || rsur ? ' = ' + nb(got + rsur) : ''))
       })
       // RED предоплата: «RED үстемесі +N · RED-пен төлейді M» (предоплата астында)
-      var qt = Number($('.sel_type').attr('data-val')) || 1, qpre = Number($('.btype_qr').attr('data-val')) || 0
-      var qon = (qt == 1 || qt == 2) && $('.sel_qrm').attr('data-val') == 'red' && qpre > 0, qsur = qon ? Math.round(qpre * pct / 100) : 0
+      var qpre = Number($('.btype_qr').attr('data-val')) || 0
+      var qon = $('.sel_qrm').attr('data-val') == 'red' && qpre > 0, qsur = qon ? Math.round(qpre * pct / 100) : 0
       $('.qrm_red_info').html(qon ? w('RED fee:', 'RED үстемесі:') + ' +' + nb(qsur) + '<br>' + w('Client pays by RED:', 'RED-пен төлейді:') + ' ' + nb(qpre + qsur) : '').toggleClass('dsp_n', !qon)
       var tot = (Number($('.cashbox_pay_btotol_c').attr('data-val')) || 0) + mix_red_sur()
       $('.cashbox_pay_btotol_c').html(tot + ' тг')
@@ -689,59 +552,32 @@ $(document).ready(function() {
       if (v <= 0) return
       inp.val(v).attr('data-val', v).trigger('input')
       inp.attr('data-val', v)
-      setTimeout(function(){ if (typeof pay_mix_rest == 'function') pay_mix_rest(); mix_red_info() }, 0)
+      setTimeout(mix_red_info, 0)
    })
-   $('html').on('input', '.btype_mix, .btype_qrmix, .btype_qr, .btype_delivery', function(){ setTimeout(mix_red_info, 0) })
+   $('html').on('input', '.btype_qrmix, .btype_qr', function(){ setTimeout(mix_red_info, 0) })
    setTimeout(mix_red_info, 50)
-   $(document).on('click', '.sel_pay .form_im_slo_i, .sel_qrm .form_im_slo_i, .sel_type .form_im_slo_i, .sel_qr .form_im_slo_i', function(){ setTimeout(mix_red_info, 0) })
-   // Қолма-қол: клиент берген сома және сдача
+   $(document).on('click', '.sel_qrm .form_im_slo_i, .sel_qr .form_im_slo_i', function(){ setTimeout(mix_red_info, 0) })
+   // Сомаларды форматтау
    function fmt_tg(n) { return String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ' ') + ' тг' }
-   function pay_change() {
-      var given = Number($('.btype_given').attr('data-val')) || 0
-      var ch = given - pay_rest()
-      $('.pay_change_c').html(given ? (ch >= 0 ? fmt_tg(ch) : w('short', 'жетпейді') + ' ' + fmt_tg(-ch)) : '0 тг')
-      $('.pay_change').toggleClass('pay_change_bad', given > 0 && ch < 0)
-   }
-   $('.sel_given .form_im_slo_i').click(function(){
-      $('.sel_given .form_im_slo_i').removeClass('form_im_slo_act')
-      $(this).addClass('form_im_slo_act')
-      var v = Number($(this).attr('data-type')) || 0
-      $('.btype_given').val(v).attr('data-val', v).trigger('input')
-      $('.btype_given').attr('data-val', v)
-      pay_change()
-   })
-   $('html').on('input', '.btype_given', function(e){
-      if (e.originalEvent) $('.sel_given .form_im_slo_i').removeClass('form_im_slo_act')
-      setTimeout(pay_change, 0)
-   })
-   // Сақтауға жіберілетін төлем мәндері: Сервис — 0, Кафе — төлем түріне қарай (payment_method: transfer / qr / cash / mixed), қалғаны бұрынғыдай
+   // Сақтауға жіберілетін төлем мәндері: предоплата (Аударым → pay_transfer, Kaspi QR → pay_qr), қалғаны қолма-қол
    function pay_vals() {
-      var t = Number($('.sel_type').attr('data-val')) || 1
-      if (t == 3) return { qr: 0, cash: 0, transfer: 0, method: '' }
       var v = { qr: 0, cash: 0, transfer: 0, prepay: 0, prepay_method: '', red: 0 }
       // RED (Kaspi Red) сомасы pay_qr-ға қосылады
       var col = function(k){ return k == 'red' ? 'qr' : k }
-      // Предоплата (Жеткізу / Өзімен): Аударым → pay_transfer, Kaspi QR → pay_qr
-      if (t != 4) {
-         var pre = Number($('.btype_qr').attr('data-val')) || 0
-         // RED предоплата: prepay_method-та «red» болып тұрады
-         var m = $('.sel_qrm').attr('data-val') || 'qr'
-         if (pre > 0) {
-            v.prepay = pre; v.prepay_method = m
-            if (m == 'mix') $('.btype_qrmix').each(function(){ v[col($(this).attr('data-name'))] += Number($(this).attr('data-val')) || 0 })
-            else v[col(m)] += pre
-         }
+      var pre = Number($('.btype_qr').attr('data-val')) || 0
+      // RED предоплата: prepay_method-та «red» болып тұрады
+      var m = $('.sel_qrm').attr('data-val') || 'qr'
+      if (pre > 0) {
+         v.prepay = pre; v.prepay_method = m
+         if (m == 'mix') $('.btype_qrmix').each(function(){ v[col($(this).attr('data-name'))] += Number($(this).attr('data-val')) || 0 })
+         else v[col(m)] += pre
       }
-      // Қалған сома — «Төлем түрі» бойынша (таңдалмаса — қолма-қол)
-      // Жеткізуде қалғанын курьер алады — қолма-қол деп жазылады
-      var rest = pay_rest(), pt = (t == 1 || t == 2 ? '' : $('.sel_pay').attr('data-val')) || 'cash'
-      // Кафе: «Төленбеген» — ақша әлі түскен жоқ, кейін тапсырысты өзгертіп төлем қабылданады
-      if (t == 4 && pt == 'unpaid') { v.method = 'unpaid'; return v }
-      if (pt == 'mix') $('.btype_mix').each(function(){ v[col($(this).attr('data-name'))] += Number($(this).attr('data-val')) || 0 })
-      else if (rest > 0) v[pt] += rest
-      // Аралас төлемдегі RED бөлігінің үстемесі: Kaspi арқылы түседі (pay_qr), бөлек pay_red-ке; аралас предоплатада — предоплатаға да
+      // Қалған сома қолма-қол
+      var rest = pay_rest()
+      if (rest > 0) v.cash += rest
+      // Аралас предоплатадағы RED бөлігінің үстемесі: Kaspi арқылы түседі (pay_qr), бөлек pay_red-ке, предоплатаға да қосылады
       var sur = mix_red_sur()
-      if (sur > 0) { v.qr += sur; v.red = sur; if (t != 4 && (v.prepay_method == 'mix' || v.prepay_method == 'red')) v.prepay += sur }
+      if (sur > 0) { v.qr += sur; v.red = sur; if (v.prepay_method == 'mix' || v.prepay_method == 'red') v.prepay += sur }
       var kinds = ['transfer', 'qr', 'cash'].filter(function(k){ return v[k] > 0 })
       v.method = kinds.length > 1 ? 'mixed' : (kinds[0] || 'cash')
       return v
@@ -751,76 +587,10 @@ $(document).ready(function() {
       var t = Number($('.cashbox_pay_btotol_c').attr('data-val')) || 0
       $('.sel_qr_full').html(String(Math.round(t)).replace(/\B(?=(\d{3})+(?!\d))/g, ' ') + ' тг')
       $('.sel_qr_half span').text(String(Math.round(t / 2)).replace(/\B(?=(\d{3})+(?!\d))/g, ' ')) // кейтеринг 50%
-      // «Тағам сомасы» (жеткізусіз): жеткізу бар болса ғана көрінеді
-      var d = Number($('.btype_delivery').attr('data-val')) || 0
-      $('.sel_qr_food').html(String(Math.round(t - d)).replace(/\B(?=(\d{3})+(?!\d))/g, ' ') + ' тг').parent().toggleClass('dsp_n', d <= 0)
-      if (d <= 0 && $('.sel_qr_food').hasClass('form_im_slo_act')) qr_chip_reset()
    }
    $(document).on('click input', '.cashbox_pay_block, .cashbox_pay', function(){ setTimeout(qr_full_label, 0) })
 
 
-   // Жеткізу сомасы: батырмамен таңдау, «+» басқанда астынан өріс шығады
-   // Карта батырмасы: таңдау емес, ортадан поп-ап ашады
-   $('html').on('click', '.dlv_map', function(){ $('.dlv_map_pop').appendTo('body').addClass('dlv_map_act'); setTimeout(function(){ $('.dz_q').val('').trigger('input').focus() }, 50) }) // body-ге шығарамыз: «Сақтау» панелінің үстінде тұрсын
-   // Адрес + подъезд: артық үтір мен «подъезд» сөзі қайталанбайды
-   // Сақталған адресті бөледі: «..., подъезд 10» → адрес + подъезд
-   function addr_split(full) {
-      var m = String(full || '').match(/^(.*?)[\s,]*(?:подъезд\s*)+(.+)$/i)
-      return m ? { ad: $.trim(m[1]).replace(/[\s,]+$/, ''), en: $.trim(m[2]) } : { ad: $.trim(String(full || '')).replace(/[\s,]+$/, ''), en: '' }
-   }
-   function addr_full() {
-      var ad = $.trim($('.btype_address').attr('data-val') || '').replace(/[\s,]+$/, '')
-      var en = $.trim($('.btype_entr').val() || '').replace(/^((подъезд|под\.?|п\.)\s*)+/i, '')
-      return en ? (ad ? ad + ', ' : '') + 'подъезд ' + en : ad
-   }
-   // Жеткізу картасы: іздеу және көшені таңдау (бағасы бірден қойылады)
-   $('html').on('input', '.dz_q', function(){
-      var q = $.trim($(this).val()).toLowerCase(), n = 0
-      var br = String($('.sel_branch').attr('data-val') || '') // таңдалған точканың көшелері ғана (0 = барлық точкаға ортақ)
-      $('.dz_i').each(function(){ var b = $(this).attr('data-branch') || '0', ok = (b == '0' || !br || b == br) && (!q || String($(this).attr('data-name')).toLowerCase().indexOf(q) > -1); $(this).toggleClass('dsp_n', !ok); if (ok) n++ })
-      $('.dz_empty').toggleClass('dsp_n', n > 0)
-      // Бос болса: іздеу жазылмаса «көше әлі қосылмаған», жазылса ««...» бойынша көше табылмады»
-      var eq = $('.dz_empty_q'), raw = $.trim($(this).val())
-      $('.dz_empty_0').toggleClass('dsp_n', !!raw)
-      eq.toggleClass('dsp_n', !raw).text(String(eq.attr('data-tpl') || '').replace('%s', raw))
-   })
-   $('html').on('click', '.dz_i', function(){
-      var p = Number($(this).attr('data-price')) || 0, chip = $('.sel_dlv .form_im_slo_i[data-type="' + p + '"]')
-      if (chip.length) chip.click()
-      else { $('.sel_dlv .form_im_slo_i[data-type="add"]').click(); $('.btype_delivery').val(p).attr('data-val', p).trigger('input'); $('.sel_dlv').attr('data-val', p) }
-      $('.dz_i').removeClass('dz_act'); $(this).addClass('dz_act')
-      $('.dlv_map_pop').removeClass('dlv_map_act')
-   })
-   $('html').on('click', '.dlv_map_bg, .dlv_map_close', function(){ $('.dlv_map_pop').removeClass('dlv_map_act') })
-   $(document).on('keydown', function(e){ if (e.key == 'Escape') $('.dlv_map_pop').removeClass('dlv_map_act') })
-   $('.sel_dlv .form_im_slo_i').not('.dlv_map').click(function(){
-      $('.sel_dlv .form_im_slo_i').removeClass('form_im_slo_act')
-      $(this).addClass('form_im_slo_act')
-      if ($(this).attr('data-type') == 'add') {
-         $('.dlv_inp').removeClass('dsp_n')
-         $('.btype_delivery').val('').attr('data-val', 0).trigger('input').focus()
-      } else {
-         var sum = Number($(this).attr('data-type')) || 0
-         $('.dlv_inp').addClass('dsp_n')
-         $('.btype_delivery').val(sum).attr('data-val', sum).trigger('input')
-         $('.btype_delivery').attr('data-val', sum)
-      }
-      $('.sel_dlv').attr('data-val', $('.btype_delivery').attr('data-val'))
-   })
-
-
-   $('html').on('input', '.btype_delivery', function () {
-      delivery = Number($('.btype_delivery').attr('data-val'))
-      sum = Number($('.cashbox_pay_btotol_c').attr('data-on-val'))
-      if (window.promo_amt) sum -= promo_amt() // акция жеңілдігі (promo.js)
-      $('.cashbox_pay_btotol_c').attr('data-val', delivery + sum)
-      $('.cashbox_pay_btotol_c').html((delivery + sum) + ' тг')
-      $('.btype_qr').val(0 + ' тг')
-      $('.btype_qr').attr('data-val', 0)
-      $('.cashbox_pay_bsemt').html((delivery + sum) + ' тг')
-      $('.btype_cash').html(delivery + sum + ' тг')
-      $('.btype_cash').attr('data-val', delivery + sum)
-   })
 
 
    $('.form_im_slo_red').click(function(){
@@ -850,45 +620,14 @@ $(document).ready(function() {
       }
 
 		$(this).toggleClass('form_im_slo_act')
-      // Жеткізу / Өзімен: RED предоплата тек толық сомаға — предоплата RED пайызымен бірге жаңарады,
-      // әйтпесе үстеме (10%) «курьерге қолма-қол» болып қалып қояды. Толық предоплата RED алынғанда да жалпы сомаға түседі.
-      var rt = Number($('.sel_type').attr('data-val')) || 1
-      if (rt == 1 || rt == 2) {
-         var r_new = Number($('.cashbox_pay_btotol_c').attr('data-val')) || 0, r_pre = Number($('.btype_qr').attr('data-val')) || 0
-         if (r_pre > 0 && ($('.sel_qrm').attr('data-val') == 'red' || r_pre == r_old)) {
-            $('.btype_qr').val(r_new).attr('data-val', r_new)
-            $('.sel_qr .form_im_slo_i').removeClass('form_im_slo_act'); $('.sel_qr_full').addClass('form_im_slo_act'); $('.qr_inp').addClass('dsp_n')
-            $('.btype_cash').html('0 тг').attr('data-val', 0)
-         } else $('.btype_cash').html((r_new - r_pre) + ' тг').attr('data-val', r_new - r_pre)
-      }
-	})
-   // «Өзгерту»: тапсырыс RED-пен сақталған болса (pay_red > 0), RED батырмасы қосулы ашылады — әйтпесе сақтағанда RED үстемесі өшіп кетеді
-   setTimeout(function(){
-      var rb = $('.form_im_slo_red')
-      if (rb.attr('data-init') != '1' || rb.hasClass('form_im_slo_act')) return
-      try { if (localStorage.getItem(draft_key)) return } catch (e) {} // жоба (draft) бар — оны draft_restore қалпына келтіреді
-      rb.click()
-   }, 30)
-   // Кафе: RED таңдалса, басқа төлем түрлері өшеді (RED ақшасы Kaspi арқылы — qr болып жазылады)
-   $('.form_im_slo_red').click(function(){
-      if ($('.sel_type').attr('data-val') != 4) return
-      var on = $(this).hasClass('form_im_slo_act')
-      if (on) {
-         $('.sel_pay .form_im_slo_i').not(this).removeClass('form_im_slo_act')
-         $('.sel_pay').attr('data-val', 'qr')
-         $('.pay_mix, .pay_cash').addClass('dsp_n')
-      } else if (!$('.sel_pay .form_im_slo_i.form_im_slo_act').not(this).length) $('.sel_pay').attr('data-val', '')
-      if (typeof pay_change == 'function') { pay_change(); pay_mix_rest() }
-   })
-
-   $('.btype_ynd').click(function(){
-      if (!$(this).hasClass('form_im_slo_act')) {
-         $(this).attr('data-val', 'ynd')
-      } else {
-         $(this).attr('data-val', '')
-      }
-
-		$(this).toggleClass('form_im_slo_act')
+      // RED предоплата тек толық сомаға — предоплата RED пайызымен бірге жаңарады,
+      // әйтпесе үстеме (10%) қолма-қол болып қалып қояды. Толық предоплата RED алынғанда да жалпы сомаға түседі.
+      var r_new = Number($('.cashbox_pay_btotol_c').attr('data-val')) || 0, r_pre = Number($('.btype_qr').attr('data-val')) || 0
+      if (r_pre > 0 && ($('.sel_qrm').attr('data-val') == 'red' || r_pre == r_old)) {
+         $('.btype_qr').val(r_new).attr('data-val', r_new)
+         $('.sel_qr .form_im_slo_i').removeClass('form_im_slo_act'); $('.sel_qr_full').addClass('form_im_slo_act'); $('.qr_inp').addClass('dsp_n')
+         $('.btype_cash').html('0 тг').attr('data-val', 0)
+      } else $('.btype_cash').html((r_new - r_pre) + ' тг').attr('data-val', r_new - r_pre)
 	})
 
 
@@ -920,11 +659,7 @@ $(document).ready(function() {
    // cashbox_pay
    clc = 1;
 	$('.cashbox_pay2').on('click', function () {
-      if ($('.sel_type').attr('data-val') == 4) {
-         if (!$('.sel_pay').attr('data-val')) { mess(w('Choose payment type', 'Төлем түрін таңдаңыз')); return }
-      }
-      if ($('.sel_type').attr('data-val') != 3 && $('.sel_type').attr('data-val') != 4 && Number($('.btype_qr').attr('data-val')) > 0 && $('.sel_qrm').attr('data-val') == 'mix' && qrm_mix_sum() != Number($('.btype_qr').attr('data-val'))) { mess(w('Prepay mix mismatch', 'Предоплата аралас сомасы предоплатаға тең болуы керек')); return }
-      if ($('.sel_type').attr('data-val') == 4 && $('.sel_pay').attr('data-val') == 'mix' && pay_mix_sum() != pay_rest()) { mess(w('Pay mix mismatch', 'Аралас төлем сомасы төленетін сомаға тең болуы керек')); return }
+      if (Number($('.btype_qr').attr('data-val')) > 0 && $('.sel_qrm').attr('data-val') == 'mix' && qrm_mix_sum() != Number($('.btype_qr').attr('data-val'))) { mess(w('Prepay mix mismatch', 'Предоплата аралас сомасы предоплатаға тең болуы керек')); return }
       var pv = pay_vals()
       if (clc == 1) {
          btn = $(this)
@@ -935,9 +670,6 @@ $(document).ready(function() {
             data: ({ 
                id: btn.data('id'),
                phone: $('.btype_phone').attr('data-val'),
-               address: $('.sel_type').attr('data-val') == 1 ? addr_full() : '', // адрес тек курьер жеткізуге
-               floor: $('.sel_type').attr('data-val') == 1 ? $.trim($('.btype_floor').val() || '') : '',
-               apt: $('.sel_type').attr('data-val') == 1 ? $.trim($('.btype_apt').val() || '') : '',
                add: (function(a){ // бизнес түрі «Кейтеринг»: қонақ саны түсініктеменің басында («Қонақ саны: 40, ...»)
                   var g = $.trim($('.btype_guests').val() || ''); a = (a && a !== '0') ? a : ''
                   return g ? ($('.btype_guests').data('lbl') + ': ' + g + (a ? ', ' + a : '')) : (a || '0')
@@ -951,11 +683,7 @@ $(document).ready(function() {
                red: $('.form_im_slo_red').hasClass('form_im_slo_act') ? Math.round((Number($('.cashbox_pay_btotol_c').attr('data-val')) || 0) - (Number($('.form_im_slo_red').attr('data-nall')) || 0)) : (pv.red || 0),
                prepay_method: pv.prepay_method || '',
                cash: pv.cash,
-               delivery: $('.btype_delivery').attr('data-val'),
-               svc: Number($('.tf_svc').attr('data-val')) || 0, // ресторан сервис %
-               order_type: $('.sel_type').attr('data-val'),
                order_branch: $('.sel_branch').attr('data-val'),
-               service: $('.sel_srv').attr('data-val') || '',
                type: btn.attr('data-type'),
             }),
             success: function(data){
@@ -1012,36 +740,6 @@ $(document).ready(function() {
 
 
 
-   // 
-   // Нөмір толық жазылса, базадағы адресті автомат қою (адрес бос болса ғана, тек курьер жеткізуде)
-   var addr_auto = ''
-   // Кейін «Жеткізу» таңдалса, адрес сонда қойылады
-   $('.sel_type .form_im_slo_i').click(function(){ if ($(this).attr('data-type') == 1) $('.btype_phone').trigger('input') })
-   $('html').on('input', '.btype_phone', function () {
-      var ph = $(this).attr('data-val') || ''
-      if ($(this).attr('data-sel') != 1 || ph.length < 11) return
-      if ((Number($('.sel_type').attr('data-val')) || 1) != 1) return
-      var a = $('.btype_address')
-      if (!a.length) return
-      if (a.val() != '' && a.val() != addr_auto) return
-      $.ajax({
-         url: "/cashbox/get.php?phone_addr",
-         type: "POST",
-         dataType: "json",
-         data: ({ phone: ph }),
-         success: function(r){
-            if (!r || !r.address) return
-            if (a.val() != '' && a.val() != addr_auto) return
-            var sp = addr_split(r.address)
-            addr_auto = sp.ad
-            a.val(sp.ad).attr('data-val', sp.ad).trigger('input')
-            if (sp.en && $('.btype_entr').length && $('.btype_entr').val() == '') $('.btype_entr').val(sp.en)
-            if (r.floor && $('.btype_floor').length && $('.btype_floor').val() == '') $('.btype_floor').val(r.floor)
-            if (r.apt && $('.btype_apt').length && $('.btype_apt').val() == '') $('.btype_apt').val(r.apt)
-            mess(w('Address filled', 'Бұрынғы адрес қойылды'), 'ok')
-         }
-      })
-   })
 
    // Тұтынушы жайлы: кэшбэк, бүгінгі заказ, соңғы 3 заказ, сыйлық. Ештеңе болмаса блок ашылмайды
    function usr_info_load(manual) {
@@ -1138,20 +836,17 @@ $(document).ready(function() {
    // ---------- Төлем терезесінің деректері өшпеуі үшін: әр өзгерісте браузерге сақталады ----------
    var draft_key = 'cashbox_draft_' + ($('.cashbox_pay2').first().attr('data-id') || '0')
    var draft_busy = false
-   var draft_inputs = ['.btype_phone', '.btype_address', '.btype_add', '.btype_preorder', '.btype_delivery', '.btype_qr', '.btype_given']
+   var draft_inputs = ['.btype_phone', '.btype_add', '.btype_preorder', '.btype_qr']
    function draft_clear() { try { localStorage.removeItem(draft_key) } catch (e) {} }
    function draft_save() {
       if (draft_busy || !$('.cashbox_pay_block').length) return
       var d = {
-         type: $('.sel_type').attr('data-val'), branch: $('.sel_branch').attr('data-val'),
-         dlv: $('.sel_dlv .form_im_slo_act').attr('data-type'), qr: $('.sel_qr .form_im_slo_act').attr('data-type'),
-         qrm: $('.sel_qrm').attr('data-val'), pay: $('.sel_pay').attr('data-val'), srv: $('.sel_srv').attr('data-val'),
-         given: $('.sel_given .form_im_slo_act').attr('data-type'),
-         red: $('.form_im_slo_red').hasClass('form_im_slo_act'), f: {}, mix: {},
+         branch: $('.sel_branch').attr('data-val'), qr: $('.sel_qr .form_im_slo_act').attr('data-type'),
+         qrm: $('.sel_qrm').attr('data-val'),
+         red: $('.form_im_slo_red').hasClass('form_im_slo_act'), f: {},
          promo: $('.sel_promo').attr('data-val')
       }
       $.each(draft_inputs, function(i, sel){ d.f[sel] = [$(sel).val(), $(sel).attr('data-val')] })
-      $('.btype_mix').each(function(){ d.mix[$(this).attr('data-name')] = [$(this).val(), $(this).attr('data-val')] })
       d.qrmix = {}; $('.btype_qrmix').each(function(){ d.qrmix[$(this).attr('data-name')] = [$(this).val(), $(this).attr('data-val')] })
       try { localStorage.setItem(draft_key, JSON.stringify(d)) } catch (e) {}
    }
@@ -1163,12 +858,8 @@ $(document).ready(function() {
       if (!d) return
       draft_busy = true
       draft_click('.sel_branch', d.branch)
-      draft_click('.sel_type', d.type)
-      $.each(['.btype_phone', '.btype_address', '.btype_add', '.btype_preorder'], function(i, sel){ draft_set(sel, d.f[sel]) })
-      draft_click('.sel_promo', d.promo) // акция (жеткізуден бұрын)
-      // Жеткізу (өзгерсе предоплата 0-ге түседі, сондықтан алдымен)
-      draft_click('.sel_dlv', d.dlv)
-      if (d.dlv == 'add') { draft_set('.btype_delivery', d.f['.btype_delivery']); $('.btype_delivery').trigger('input'); $('.btype_delivery').attr('data-val', (d.f['.btype_delivery'] || [])[1]) ; $('.btype_delivery').trigger('input') }
+      $.each(['.btype_phone', '.btype_add', '.btype_preorder'], function(i, sel){ draft_set(sel, d.f[sel]) })
+      draft_click('.sel_promo', d.promo) // акция
       if (d.red && !$('.form_im_slo_red').hasClass('form_im_slo_act')) $('.form_im_slo_red').click()
       // Предоплата
       draft_click('.sel_qr', d.qr)
@@ -1176,14 +867,7 @@ $(document).ready(function() {
       draft_click('.sel_qrm', d.qrm)
       $.each(d.qrmix || {}, function(k, v){ draft_set('.btype_qrmix[data-name="' + k + '"]', v) })
       qrm_show()
-      draft_click('.sel_pay', d.pay)
-      draft_click('.sel_srv', d.srv)
-      $.each(d.mix || {}, function(k, v){ draft_set('.btype_mix[data-name="' + k + '"]', v) })
-      draft_click('.sel_given', d.given)
-      if (!d.given) draft_set('.btype_given', d.f['.btype_given'])
       draft_busy = false
-      if (typeof pay_mix_rest == 'function') pay_mix_rest()
-      if (typeof pay_change == 'function') pay_change()
       if (typeof qr_full_label == 'function') qr_full_label()
    }
    $(document).on('input change', '.cashbox_pay_block input', function(){ setTimeout(draft_save, 0) })
@@ -1211,21 +895,18 @@ $(document).ready(function() {
          $('.cash_bl1').html($h.find('.cash_bl1').html())
          $('.cash_bl1_rc').scrollTop(sc)
          if ($.fn.mask) { $('.cash_bl1 .fr_price').mask('# ##0 тг', {reverse: true}); $('.cash_bl1 .fr_number3').mask('# ##0 шт', {reverse: true}) }
-         // Төлем терезесіндегі сомалар (жеткізу, предоплата, RED сақталады)
+         // Төлем терезесіндегі сомалар (предоплата, RED сақталады)
          var T = Number($h.find('.cashbox_pay_btotol_c').attr('data-on-val')) || 0
          var red = $('.form_im_slo_red'), red_on = red.hasClass('form_im_slo_act')
          if (red_on) red.click()
-         var dl = Number($('.btype_delivery').attr('data-val')) || 0, pre = Number($('.btype_qr').attr('data-val')) || 0
+         var pre = Number($('.btype_qr').attr('data-val')) || 0
          $('.cashbox_pay_btotol_c').attr('data-on-val', T)
          var pa = window.promo_amt ? promo_amt(T) : 0 // акция жеңілдігі жаңа тағам сомасынан
-         $('.cashbox_pay_btotol_c').attr('data-val', T + dl - pa).html((T + dl - pa) + ' тг')
-         $('.btype_cash').attr('data-val', T + dl - pa - pre).html((T + dl - pa - pre) + ' тг')
+         $('.cashbox_pay_btotol_c').attr('data-val', T - pa).html((T - pa) + ' тг')
+         $('.btype_cash').attr('data-val', T - pa - pre).html((T - pa - pre) + ' тг')
          if (window.promo_set) promo_set(pa)
          if (red_on) red.click()
-         if ($('.tf_svc').length) { $('.tf_svc').attr({'data-base': T, 'data-val': -1}); window.svc_upd && svc_upd() } // себет өзгерді — сервис % қайта
          if (typeof qr_full_label == 'function') qr_full_label()
-         if (typeof pay_mix_rest == 'function') pay_mix_rest()
-         if (typeof pay_change == 'function') pay_change()
       }, error: function(){ cart_busy = 0; location.reload() } })
    }
 
@@ -1247,7 +928,6 @@ $(document).ready(function() {
       if (box.is('.tf_preorder') && !box.hasClass('opt_off') && typeof pre_sync == 'function') { if (!$('.pre_time').val()) $('.pre_parts').attr('data-p', ''); pre_sync() }
       opt_sync()
    })
-   $(document).on('click', '.sel_type .form_im_slo_i', function(){ setTimeout(opt_sync, 0) })
    $('html').on('click', '.pre_close', function(){ $('.opt_btn[data-target=".tf_preorder"]').click() })
    $('html').on('click', '.add_close', function(){ $('.opt_btn[data-target=".tf_add"]').click() })
    setTimeout(function(){

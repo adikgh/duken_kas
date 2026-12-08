@@ -207,14 +207,7 @@ body.posm .pay_foot .btn{ height: 54px !important; border-radius: 14px !importan
 body.posm .form_im_slo_i{ min-height: 44px; }
 body.posm .form_imss{ gap: 6px !important; }
 body.posm .form_txt{ height: 50px !important; }
-body.posm .form_2col{ gap: 8px !important; }
 body.posm .opt_btns{ gap: 8px !important; }
-/* Заказ түрі: 4 батырма бір қатарға сыйсын (иконка үстінде, жазу астында) */
-body.posm .tp_seg .form_im_slo_i{ flex-direction: column !important; gap: 2px !important; min-height: 56px !important; padding: 6px 2px !important; font-size: 12.5px !important; }
-body.posm .tp_seg .form_im_slo_i .tp_ico{ margin: 0 !important; font-size: 17px !important; }
-body.posm .sel_type .tp_seg{ height: 66px !important; padding: 4px !important; }
-body.posm .sel_type .tp_seg .form_im_slo_i{ height: 56px !important; }
-body.posm .sel_type .tp_seg_sl{ top: 5px !important; height: 56px !important; }
 body.posm .pre_days{ overflow-x: auto; flex-wrap: nowrap !important; }
 body.posm .pre_slots{ grid-template-columns: repeat(4, minmax(0, 1fr)) !important; }
 
@@ -234,9 +227,6 @@ body.posm .pop_usr_info.posm_ui_open{ visibility: visible !important; transform:
 body.posm .pop_usr_info .head_c{ height: auto !important; padding: 16px 16px 12px 20px !important; }
 body.posm .pop_usr_info_c{ padding: 16px 16px calc(20px + var(--pm-sb)) !important; }
 
-/* Жеткізу картасы: толық экран */
-body.posm .dlv_map_box{ width: 100% !important; max-width: none !important; height: 100% !important; max-height: none !important; border-radius: 0 !important; }
-body.posm .dz_grid{ grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
 
 /* Ескерту хабарламасы мәзірдің үстінде шықсын */
 body.posm .mess, body.posm .message{ bottom: calc(var(--pm-sb) + 150px) !important; }
@@ -276,12 +266,10 @@ body.posm .bl_orm .uc_ui, body.posm .bl_ors .uc_ui{ width: auto !important; min-
 body.posm .or_card .uc_uil2, body.posm .or_card .uc_uil2_raz, body.posm .or_card .or_items{ width: 100% !important; min-width: 0 !important; max-width: 100% !important; }
 body.posm .or_card .uc_uil2_nmb{ min-width: 56px !important; height: 56px !important; font-size: 22px !important; }
 body.posm .or_card .uc_uil2_topc{ height: 56px !important; }
-body.posm .or_card .or_courier{ flex-wrap: wrap; }
 body.posm .or_card .uc_uil2_mib{ flex-wrap: wrap; gap: 6px; }
 body.posm .or_card .uc_uil2_mib .btn{ flex: 1 1 auto; min-height: 44px; }
 body.posm .or_card .or_status{ min-width: 0 !important; }
 body.posm .or_card .or_status .cr_dd, body.posm .or_card .or_status .cr_btn{ width: 100% !important; min-width: 0 !important; }
-body.posm .or_card .or_type{ flex: 0 0 auto !important; }
 body.posm .or_card .or_items .uc_uil2_trt, body.posm .or_card .or_items .uc_uil2_trc, body.posm .or_card .or_paybox{ width: 100% !important; }
 body.posm .or_card .or_items .uc_uil2_trt1{ flex: 1 1 auto !important; width: auto !important; min-width: 0; }
 body.posm .or_card .or_items .uc_uil2_trt2{ flex: 0 0 52px !important; width: 52px !important; }
@@ -289,15 +277,11 @@ body.posm .or_card .or_items .uc_uil2_trt3{ flex: 0 0 auto !important; width: au
 /* Тапсырыстар сүзгісі: 2 бағанға бөлінеді */
 body.posm .uc_ui69{ display: flex !important; flex-wrap: wrap !important; gap: 8px !important; height: auto !important; padding: 10px !important; overflow: visible !important; }
 body.posm .uc_ui69 > *{ flex: 1 1 calc(50% - 4px) !important; width: auto !important; min-width: 0 !important; margin: 0 !important; }
-body.posm .uc_ui69 > *:first-child, body.posm .uc_ui69 > .uc_us, body.posm .uc_ui69 > *:has(.bseg){ flex-basis: 100% !important; }
+body.posm .uc_ui69 > *:first-child, body.posm .uc_ui69 > .uc_us{ flex-basis: 100% !important; }
 body.posm .uc_ui69 > *:has(.or_view_btn){ display: none !important; }
 body.posm .uc_ui69 .bdt, body.posm .uc_ui69 .pre_tab, body.posm .uc_ui69 .bsel, body.posm .uc_ui69 .uc_usn{ width: 100% !important; max-width: none !important; }
 body.posm .uc_ui69 .bdt_main{ flex: 1 !important; }
 body.posm .uc_ui69 .pre_tab{ justify-content: center; }
-/* Тип сүзгісі: батырма ені мен жылжитын фон бірдей (компьютердегі есеп сияқты) */
-body.posm .uc_ui69 .bseg{ display: flex !important; width: 100% !important; }
-body.posm .uc_ui69 .bseg_i{ flex: 1 1 0 !important; width: auto !important; }
-body.posm .uc_ui69 .bseg_sl{ width: calc((100% - 8px - (var(--n, 5) - 1) * 4px) / var(--n, 5)) !important; transform: translateX(calc(var(--i, 0) * (100% + 4px))) !important; }
 body.posm .uc_ui69 .bdt_main{ justify-content: center !important; text-align: center; }
 body.posm .posm_more .acc_menu::before, body.posm .posm_more .acc_menu::after{ display: none !important; }
 body.posm .uc_ui69 > .uc_us{ max-width: none !important; }

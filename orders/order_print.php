@@ -106,10 +106,6 @@
         <? endif ?>
         <?=$status_h?>
     </div>
-    <? if ($on('show_type') && $cashbox_d['order_type'] > 1): ?>
-        <? $type = fun::order_type($cashbox_d['order_type']) ?>
-        <div class="soboi"><?=$type['name']?></div>
-    <? endif ?>
 
     
     <? if ($on('show_number') || $on('show_date') || ($on('show_additional') && $cashbox_d['additional'])): ?>
@@ -143,20 +139,6 @@
             </tr>
             <? $number++ ?>
         <? endforeach ?>
-        <? if ($row('delivery', $cashbox_d['pay_delivery'])): ?>
-        <tr class="tr" valign="top">
-            <td align="left"><?=$L('l_delivery')?></td>
-            <td align="center"></td>
-            <td align="right"><?=$cashbox_d['pay_delivery']?></td>
-        </tr>
-        <? endif ?>
-        <? if ((int)@$cashbox_d['pay_service'] > 0): // ресторан сервис % ?>
-        <tr class="tr" valign="top">
-            <td align="left"><?=t::w('Service', 'Сервис')?></td>
-            <td align="center"></td>
-            <td align="right"><?=(int)$cashbox_d['pay_service']?></td>
-        </tr>
-        <? endif ?>
         <? $pr_p = $promo_of(@$cashbox_d); if ($pr_p): // Акция жеңілдігі ?>
         <tr class="tr" valign="top">
             <td align="left" colspan="2">Акция: <?=htmlspecialchars($pr_p['label'])?></td>
@@ -215,14 +197,6 @@
         <div class="clens2">
             <? if ($on('show_phone')): ?>
             <p><?=$L('l_ph')?>: <b>8<?=$cashbox_d['phone']?></b></p>
-            <? endif ?>
-            <? if ($on('show_address') && (int)$cashbox_d['order_type'] <= 1): // Адрес тек курьер жеткізуде ?>
-            <? if (trim((string)$cashbox_d['address']) !== ''): ?>
-            <p><?=$L('l_adr')?>: <b><?=$cashbox_d['address']?></b></p>
-            <? endif ?>
-            <? $fa = trim((string)@$cashbox_d['floor_apt']); if ($fa !== ''): ?>
-            <p><b><?=htmlspecialchars($fa)?></b></p>
-            <? endif ?>
             <? endif ?>
             <? if ($on('show_cashback') && $lc_p && $lc_p['bal'] !== null): ?>
             <p>Кэшбэк за заказ: <b>+<?=$lc_p['earn']?></b></p>
