@@ -42,7 +42,6 @@ class plan {
 		'/clients/' => 'mkt',
 		'/promo/' => 'mkt',
 		'/qr/' => 'online',
-		'/kaspi/' => 'online',
 		'/kassa/app/' => 'offline',
 	];
 	// Жабық сайтта да ашылатын беттер
