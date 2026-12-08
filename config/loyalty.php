@@ -294,7 +294,7 @@
 			self::$gift_discount = 0;
 			if (!self::on()) return 0;
 			$order_id = (int)$order_id;
-			$o = mysqli_fetch_assoc(db::query("select id, company_id, client_id, order_status, paid, pay_cashback, cashback_sum, ins_dt, pay_delivery from retail_orders where id = '$order_id'"));
+			$o = mysqli_fetch_assoc(db::query("select id, company_id, client_id, order_status, paid, pay_cashback, cashback_sum, ins_dt from retail_orders where id = '$order_id'"));
 			if (!$o) return 0;
 			$cfg = self::cfg($company);
 			$cl = $o['client_id'] ? mysqli_fetch_assoc(db::query("select * from company_client where id = '".(int)$o['client_id']."'")) : null;
@@ -324,7 +324,7 @@
 
 			// Кэшбэк: баланстан, төленетін сомадан және компания шегінен (жалпы соманың pay_max %) аспайды; клиент жоқ не кэшбэк өшірулі болса 0
 			$amt = 0;
-			if ($cl && $cfg['cashback'] && $want_cashback > 0) $amt = min((int)$want_cashback, $info['available'], self::pay_cap($company, max(0, self::food_sum($order_id) - self::$gift_discount - self::promo_disc($order_id)) + (int)$o['pay_delivery']));
+			if ($cl && $cfg['cashback'] && $want_cashback > 0) $amt = min((int)$want_cashback, $info['available'], self::pay_cap($company, max(0, self::food_sum($order_id) - self::$gift_discount - self::promo_disc($order_id))));
 			if ($amt != (int)$o['pay_cashback']) db::query("update retail_orders set pay_cashback = '$amt' where id = '$order_id'");
 
 			self::sync_order($order_id);

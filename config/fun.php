@@ -80,12 +80,6 @@
 			return mysqli_fetch_array($sql);
 		}
 
-		// retail_order
-		public static function order_type($id) {
-			$sql = db::query("select * from retail_orders_type where id = '$id'");
-			return mysqli_fetch_array($sql);
-		}
-
 
 
 		// retail_order
@@ -121,11 +115,6 @@
 
 
 
-		// 
-		public static function report_сourier($id, $uid) {
-			$sql = db::query("select * from report_сourier where report_id = '$id' and сourier_id = '$uid'");
-			if (mysqli_num_rows($sql)) return mysqli_fetch_array($sql); else return 0;
-		}
 
 
 

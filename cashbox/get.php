@@ -248,7 +248,7 @@
       else $upd = db::query("UPDATE `retail_orders` SET `pay_qr` = 0, `upd_dt` = '$datetime' WHERE `id`='$id'");
       
       // Дүкен: тапсырыс түрі әрқашан 2 (сату), жеткізу жоқ
-      $upd = db::query("UPDATE `retail_orders` SET `order_type` = 2, `pay_delivery` = 0, `upd_dt` = '$datetime' WHERE `id`='$id'");
+      $upd = db::query("UPDATE `retail_orders` SET `order_type` = 2, `upd_dt` = '$datetime' WHERE `id`='$id'");
 
       // Төлем түрі (Кафе): payment_method (transfer / qr / cash / mixed), аударым сомасы pay_transfer бағанына (бағаны бар болса)
       if ($payment_method !== '') {
@@ -344,7 +344,7 @@
             order_log($id, 'created', '', '#'.$cashbox_number);
             order_log($id, 'status', '', @$log_after['order_status']);
          } else {
-            foreach (['order_type','branch_id','phone','additional','total','pay_qr','pay_cash','pay_prepay','prepay_method','payment_method','pay_transfer','pay_red','table_name','promo_name','promo_discount','order_status'] as $lf) {
+            foreach (['order_type','branch_id','phone','additional','total','pay_qr','pay_cash','pay_prepay','prepay_method','payment_method','pay_transfer','pay_red','promo_name','promo_discount','order_status'] as $lf) {
                if (array_key_exists($lf, (array)$log_after)) order_log($id, $lf == 'order_status' ? 'status' : $lf, @$log_before[$lf], @$log_after[$lf]);
             }
          }

@@ -64,8 +64,6 @@
 
     // Басу белгісі: негізгі чекте жоқ, қайта басқанда «РАСПЕЧАТАНО · N»
     $status_h = '';
-    if (!empty($_GET['pre'])) $status_h = '<div class="pred_order"><div>ПРЕЧЕК · '.t::w('Not paid yet', 'әлі төленбеген').'</div></div>'; // Зал схемасынан (hall)
-    else
     if (!$on('show_status')) {
     } elseif (@$cashbox_d['ubd'] > 0) {
         $status_h = '<div class="pred_order"><div>ИЗМЕНЕНО-РАСП.</div></div>';

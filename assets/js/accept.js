@@ -8,8 +8,7 @@ $(document).ready(function() {
    var t = function(k, d){ return window.w ? w(k, d) : d }
 
    function open(b) {
-      st = { id: b.attr('data-id'), total: +b.attr('data-total') || 0, type: +b.attr('data-type') || 0, unpaid: b.attr('data-unpaid') == '1', red: +b.attr('data-red') || 0, amt: 0, m: '' }
-      st.cafe = !(st.type == 1 || st.type == 2)
+      st = { id: b.attr('data-id'), total: +b.attr('data-total') || 0, unpaid: b.attr('data-unpaid') == '1', red: +b.attr('data-red') || 0, amt: 0, m: '' }
       bg.find('.oacc_num').text(b.attr('data-num'))
       bg.find('.oacc_src').text(b.attr('data-src') || '')
       bg.find('.oacc_total').text(fmt(st.total) + ' тг')
@@ -19,7 +18,7 @@ $(document).ready(function() {
       bg.find('.oacc_in, .oacc_mx_in').val('')
       bg.find('.oacc_err').text('')
       bg.find('.oacc_print').addClass('oacc_pr_on')
-      box.toggleClass('oacc_cafe', st.cafe).toggleClass('oacc_nopay', !st.unpaid).removeClass('oacc_busy')
+      box.toggleClass('oacc_nopay', !st.unpaid).removeClass('oacc_busy')
       set_amt(0, '0')
       bg.addClass('oacc_vis'); setTimeout(function(){ bg.addClass('oacc_on') }, 10)
    }
@@ -51,8 +50,7 @@ $(document).ready(function() {
       box.toggleClass('oacc_m_on', st.amt > 0)
       bg.find('.oacc_red').toggleClass('oacc_dis', !(st.red > 0 && st.amt == st.total))
       var rl = bg.find('.oacc_rest_l'), rb = bg.find('.oacc_rest_s'), rest = st.total - st.amt
-      if (!st.cafe) { rl.text(rl.attr('data-t' + st.type)); rb.text(fmt(rest) + ' тг'); bg.find('.oacc_rest').toggleClass('dsp_n', rest <= 0) }
-      else { rl.text(rl.attr('data-t4')); rb.text(''); bg.find('.oacc_rest').toggleClass('dsp_n', st.amt > 0) }
+      rl.text(rl.attr('data-t2')); rb.text(fmt(rest) + ' тг'); bg.find('.oacc_rest').toggleClass('dsp_n', rest <= 0)
       if (st.m == 'mix') mx_calc()
       bg.find('.oacc_err').text('')
    }
@@ -108,7 +106,7 @@ $(document).ready(function() {
             if (win) win.close()
             if (data == 'not_new') { close(); mess(t('The order is already accepted', 'Тапсырыс бұрын қабылданған')); if (window.or_card_refresh) window.or_card_refresh(oid) }
             else if (data == 'sum') err.text(t('Parts must add up to the amount', 'Сомалардың қосындысы предоплатаға тең болуы керек'))
-            else if (data == 'red_full' || data == 'cafe_full') err.text(t('Only the full amount', 'Тек толық сомамен'))
+            else if (data == 'red_full') err.text(t('Only the full amount', 'Тек толық сомамен'))
             else err.text(t('Error, try again', 'Қате, қайта көріңіз'))
          },
          error: function(){ box.removeClass('oacc_busy'); if (win) win.close(); err.text(t('Connection error', 'Байланыс қатесі')) }

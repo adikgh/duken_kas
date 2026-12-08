@@ -227,7 +227,7 @@
    }
 
    // Төленбеген тапсырыс: «Төледі» — төлем түрі жазылады.
-   // Кафе (және сервис): тапсырыс аяқталады. Жеткізу (1) мен өзі алып кету (2): аяқталмайды, «Жаңа» болса «Дайындалуда» (8) болады, басқа статус өзгермейді
+   // Тапсырыс аяқталмайды: «Жаңа» болса «Дайындалуда» (8) болады, басқа статус өзгермейді
    if(isset($_GET['mark_paid'])) {
       $order_id = (int)@$_POST['order_id'];
       $m = @trim($_POST['method']);
@@ -259,8 +259,7 @@
       $set = '';
       foreach ($cols as $c => $v) $set .= "`$c` = '$v', ";
       $st_old = (int)@$old['order_status'];
-      if (in_array((int)@$old['order_type'], [1, 2])) $st_new = ($st_old == 1 || !$st_old) ? 8 : $st_old;
-      else $st_new = 4;
+      $st_new = ($st_old == 1 || !$st_old) ? 8 : $st_old;
       $upd = db::query("UPDATE `retail_orders` SET $set`payment_method` = '$m', `paid` = 1, `order_status` = '$st_new', `upd_dt` = '$datetime' WHERE id = '$order_id'");
       if (!$upd) { echo 'none'; exit(); }
       order_log($order_id, 'payment_method', 'unpaid', $m);
@@ -271,14 +270,14 @@
    }
 
    // Сайттан (QR меню / жеке кабинет) келген жаңа тапсырысты қабылдау: предоплата (кез келген түрмен), статус «Дайындалуда» (8), чекті касса JS-і ашады.
-   // Жеткізу / Өзімен: предоплата pay_prepay + prepay_method, қалғаны pay_cash (курьерге / алғанда). Кафе / сервис: не толық төлем, не кейін («Төледі» қалады).
+   // Предоплата pay_prepay + prepay_method, қалғаны pay_cash (алғанда).
    if(isset($_GET['accept_order'])) {
       $order_id = (int)@$_POST['order_id'];
       $old = order_row($order_id);
       if (!$old || (int)@$old['company_id'] != (int)$company) { echo 'none'; exit(); }
       if (!in_array((string)@$old['source'], ['qr', 'my'], true)) { echo 'none'; exit(); }
       if ((int)@$old['order_status'] != 1) { echo 'not_new'; exit(); }
-      $ot = (int)@$old['order_type']; $total = (int)$old['total'];
+      $total = (int)$old['total'];
       $cols = []; $st_new = 8;
       if (@$old['payment_method'] == 'unpaid') {
          $amt = max(0, (int)@$_POST['amount']);
@@ -304,24 +303,15 @@
             } else $mx[$m == 'red' ? 'qr' : $m] = $amt;
             if ($mx['transfer'] && !$has_tr) { echo 'none'; exit(); }
          }
-         if ($ot == 1 || $ot == 2) {
-            $rest = $total - $amt; // алғанда — қолма-қол деп жазылады (кассадағы сақтаудағыдай)
-            $pay = $mx; $pay['cash'] += $rest;
-            $kinds = array_keys(array_filter($pay));
-            $cols['pay_cash'] = $pay['cash']; $cols['pay_qr'] = $pay['qr'];
-            if ($has_tr) $cols['pay_transfer'] = $pay['transfer'];
-            if ($has_pre) $cols['pay_prepay'] = $amt;
-            if ($has_prm) $cols['prepay_method'] = $amt > 0 ? $m : null;
-            $cols['payment_method'] = count($kinds) > 1 ? 'mixed' : ($kinds ? $kinds[0] : 'cash');
-            $cols['paid'] = 1;
-         } elseif ($amt > 0) { // Кафе / сервис: тек толық төлем
-            if ($amt != $total) { echo 'cafe_full'; exit(); }
-            $kinds = array_keys(array_filter($mx));
-            $cols['pay_cash'] = $mx['cash']; $cols['pay_qr'] = $mx['qr'];
-            if ($has_tr) $cols['pay_transfer'] = $mx['transfer'];
-            $cols['payment_method'] = count($kinds) > 1 ? 'mixed' : $kinds[0];
-            $cols['paid'] = 1;
-         }
+         $rest = $total - $amt; // алғанда — қолма-қол деп жазылады (кассадағы сақтаудағыдай)
+         $pay = $mx; $pay['cash'] += $rest;
+         $kinds = array_keys(array_filter($pay));
+         $cols['pay_cash'] = $pay['cash']; $cols['pay_qr'] = $pay['qr'];
+         if ($has_tr) $cols['pay_transfer'] = $pay['transfer'];
+         if ($has_pre) $cols['pay_prepay'] = $amt;
+         if ($has_prm) $cols['prepay_method'] = $amt > 0 ? $m : null;
+         $cols['payment_method'] = count($kinds) > 1 ? 'mixed' : ($kinds ? $kinds[0] : 'cash');
+         $cols['paid'] = 1;
          if ($red) { $cols['total'] = $total; if (mysqli_num_rows(db::query("SHOW COLUMNS FROM `retail_orders` LIKE 'pay_red'"))) $cols['pay_red'] = $red; }
       }
       $set = '';

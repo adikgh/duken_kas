@@ -20,11 +20,6 @@
 .oacc_x:hover{ background: #f2f5f8; color: #1c1f1d; }
 
 .oacc_lbl{ font-size: 13px; font-weight: 600; color: #767c78; margin: 0 2px 8px; }
-.oacc_lbl_cafe, .oacc_t_cafe{ display: none; }
-.oacc_cafe .oacc_lbl_pre, .oacc_cafe .oacc_t_pre{ display: none; }
-.oacc_cafe .oacc_lbl_cafe{ display: block; }
-.oacc_cafe .oacc_t_cafe{ display: inline; }
-.oacc_cafe .oacc_custom{ display: none; }
 .oacc_nopay .oacc_pay{ display: none; }
 
 .oacc_amt{ display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px; }
@@ -36,7 +31,6 @@
 .oacc_in_w input.oacc_in::placeholder{ font-size: 15px; font-weight: 600; color: #a6afbb; }
 .oacc_in_w > span{ position: absolute; right: 16px; top: 50%; transform: translateY(-50%); font-size: 16px; font-weight: 600; color: #767c78; }
 .oacc .oacc_in:focus, .oacc .oacc_mx_in:focus{ border-color: var(--ac); background: #fff; box-shadow: 0 0 0 3px var(--ab); }
-.oacc_cafe .oacc_amt{ margin-bottom: 16px; }
 
 .oacc_m{ display: none; margin-bottom: 12px; }
 .oacc_m_on .oacc_m{ display: block; }

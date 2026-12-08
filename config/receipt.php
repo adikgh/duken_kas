@@ -15,16 +15,15 @@
 				'title_on' => 1, 'rtitle' => '', 'title_size' => 'm', // бос болса филиалдың print_title
 				'head_text' => '',       // тақырып астындағы жолдар (мекенжай, телефон, instagram)
 				'show_status' => 1,      // РАСПЕЧАТАНО / ИЗМЕНЕНО
-				'show_type' => 1,        // Собой / Кафе
 				'show_number' => 1, 'show_date' => 1, 'show_additional' => 1,
 				'big_number' => 0,       // нөмір өте ірі (фудкорт: нөмірмен шақырады)
 				'item_lang' => 'ru', 'item_num' => 1,
-				'delivery' => 'always', 'prepay' => 'always', 'show_topay' => 1, // always / nonzero / never
-				'show_client' => 1, 'show_phone' => 1, 'show_address' => 1, 'show_cashback' => 1,
+				'prepay' => 'always', 'show_topay' => 1, // always / nonzero / never
+				'show_client' => 1, 'show_phone' => 1, 'show_cashback' => 1,
 				'footer' => '',
-				'l_name' => 'Наименование', 'l_qty' => 'Кол.', 'l_sum' => 'Сумма', 'l_delivery' => 'Доставка',
+				'l_name' => 'Наименование', 'l_qty' => 'Кол.', 'l_sum' => 'Сумма',
 				'l_total' => 'ОБЩИЙ', 'l_prepay' => 'Предоплата', 'l_topay' => 'К ОПЛАТЕ',
-				'l_client' => 'Клиент', 'l_ph' => 'Номер', 'l_adr' => 'Адрес',
+				'l_client' => 'Клиент', 'l_ph' => 'Номер',
 			];
 		}
 
@@ -82,7 +81,7 @@
 			if ($r) {
 				$j = json_decode((string)$r['cfg'], true);
 				// ескі кілттер (браузердің автотолтыруына түспеу үшін ауыстырылды)
-				if (is_array($j)) foreach (['title' => 'rtitle', 'l_phone' => 'l_ph', 'l_address' => 'l_adr'] as $o => $n) if (isset($j[$o]) && !isset($j[$n])) $j[$n] = $j[$o];
+				if (is_array($j)) foreach (['title' => 'rtitle', 'l_phone' => 'l_ph'] as $o => $n) if (isset($j[$o]) && !isset($j[$n])) $j[$n] = $j[$o];
 				if (is_array($j)) $c = array_merge($c, array_intersect_key($j, $c));
 				$c['logo'] = (string)$r['logo'];
 			}
@@ -98,10 +97,10 @@
 			$c['font'] = $pick(@$p['font'], ['s', 'm', 'l'], 'm');
 			$c['title_size'] = $pick(@$p['title_size'], ['s', 'm', 'l'], 'm');
 			$c['item_lang'] = $pick(@$p['item_lang'], ['ru', 'kz'], 'ru');
-			foreach (['delivery', 'prepay'] as $k) $c[$k] = $pick(@$p[$k], ['always', 'nonzero', 'never'], 'always');
+			$c['prepay'] = $pick(@$p['prepay'], ['always', 'nonzero', 'never'], 'always');
 			$c['logo_w'] = max(20, min(100, (int)@$p['logo_w'] ?: 60));
-			foreach (['logo_on', 'title_on', 'show_status', 'show_type', 'show_number', 'big_number', 'show_date', 'show_additional', 'item_num',
-				'show_topay', 'show_client', 'show_phone', 'show_address', 'show_cashback'] as $k) $c[$k] = (int)!empty($p[$k]);
+			foreach (['logo_on', 'title_on', 'show_status', 'show_number', 'big_number', 'show_date', 'show_additional', 'item_num',
+				'show_topay', 'show_client', 'show_phone', 'show_cashback'] as $k) $c[$k] = (int)!empty($p[$k]);
 			$c['rtitle'] = $txt(@$p['rtitle'], 40);
 			$c['head_text'] = $txt(@$p['head_text'], 300);
 			$c['footer'] = $txt(@$p['footer'], 500);

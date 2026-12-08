@@ -52,20 +52,14 @@
 						<div class="sh_i"><span><?=t::w('Cash', 'Қолма-қол')?></span><b><?=$money($s['cash'])?></b></div>
 						<div class="sh_i"><span>Kaspi QR</span><b><?=$money($s['qr'])?></b></div>
 						<div class="sh_i"><span><?=t::w('Transfer', 'Аударым')?></span><b><?=$money($s['transfer'])?></b></div>
-						<div class="sh_i"><span>RED</span><b><?=$money($s['red'])?></b></div>
 					</div>
 
 					<div class="sh_sub"><?=t::w('Where from', 'Қайдан түсті')?></div>
 					<div class="sh_rows">
 						<div class="sh_row">
-							<span><?=t::w('Delivery / takeaway prepayments', 'Жеткізу / Өзімен — предоплата')?></span>
-							<span><?=(int)$s['pre_cnt']?> <?=t::w('pcs', 'дана')?></span>
-							<b><?=$money($s['pre_sum'])?></b>
-						</div>
-						<div class="sh_row">
-							<span><?=t::w('Dine-in', 'Залда')?></span>
-							<span><?=(int)$s['cafe_cnt']?> <?=t::w('pcs', 'дана')?></span>
-							<b><?=$money($s['cafe_sum'])?></b>
+							<span><?=t::w('Sales', 'Сатылымдар')?></span>
+							<span><?=(int)$s['cnt']?> <?=t::w('pcs', 'дана')?></span>
+							<b><?=$money($s['my'])?></b>
 						</div>
 						<? if ($s['off']): ?>
 							<div class="sh_row sh_row_m">
@@ -75,19 +69,6 @@
 							</div>
 						<? endif ?>
 					</div>
-
-					<? if ($s['srv']): ?>
-						<div class="sh_sub"><?=t::w('Service orders (separate)', 'Сервис (бөлек есеп, ақшасы сервистен түседі)')?></div>
-						<div class="sh_rows">
-							<? foreach ($s['srv'] as $sn => $sv): ?>
-								<div class="sh_row">
-									<span><?=($sn == 'Басқа' ? t::w('Other', 'Басқа') : htmlspecialchars($sn))?></span>
-									<span><?=(int)$sv['cnt']?> <?=t::w('pcs', 'дана')?></span>
-									<b><?=$money($sv['sum'])?></b>
-								</div>
-							<? endforeach ?>
-						</div>
-					<? endif ?>
 
 					<? if ($has_shift): ?>
 						<div class="sh_close">

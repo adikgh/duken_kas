@@ -19,7 +19,6 @@ if (!function_exists('tg_order_send')) {
 		$tg = function ($v) { return htmlspecialchars(trim(strip_tags((string)$v)), ENT_QUOTES, 'UTF-8'); };
 		$sum = function ($v) { return number_format((int)$v, 0, '', ' ').' тг'; };
 		$g = function ($k) use ($o) { return array_key_exists($k, $o) ? $o[$k] : null; };
-		$type_names = [1 => 'Жеткізу', 2 => 'Өзімен', 3 => 'Сервис', 4 => 'Кафе'];
 		$pm_names = ['transfer' => 'Аударым', 'qr' => 'Kaspi QR', 'cash' => 'Қолма-қол', 'red' => 'RED', 'mix' => 'Аралас', 'mixed' => 'Аралас', 'unpaid' => 'Төленбеген'];
 
 		$cmp = (int)$o['company_id'];
@@ -35,7 +34,6 @@ if (!function_exists('tg_order_send')) {
 			$items .= "• ".$tg($p['name_kz'] ?: $p['name_ru']).": ".((float)@$p['weight'] > 0 ? rtrim(rtrim(number_format((float)$p['weight'], 3, ',', ''), '0'), ',')." кг" : (int)$p['quantity']." × ".$sum($p['price']))." = ".$sum($line)."\n";
 		}
 
-		$type = (int)$g('order_type');
 		$phone = preg_replace('/\D+/', '', (string)$g('phone'));
 		if (strlen($phone) == 10) $phone = '8'.$phone;
 		// Точка белгісі «#Y-12» (ортақ нөмірде, order_num_mode = 1, белгі жоқ)
@@ -49,10 +47,7 @@ if (!function_exists('tg_order_send')) {
 		$txt = "<b>Тапсырыс:</b> #".$tg($pfx.$o['number'])."\n";
 		$info = [
 			'Точка'     => $branch_name,
-			'Формат'    => ($type_names[$type] ?? '').($type == 3 && trim((string)$g('service')) !== '' ? ' ('.$g('service').')' : ''),
 			'Телефон'   => strlen($phone) > 4 ? $phone : '',
-			'Адрес'     => $g('address'),
-			'Этаж, кв'  => $g('floor_apt'),
 			'Қосымша'   => $g('additional'),
 		];
 		foreach ($info as $k => $v) if (trim((string)$v) !== '' && $v !== '0') $txt .= "<b>$k:</b> ".$tg($v)."\n";
@@ -62,7 +57,6 @@ if (!function_exists('tg_order_send')) {
 
 		$txt .= "\n";
 		if ($items_sum) $txt .= "<b>Тауар сомасы:</b> ".$sum($items_sum)."\n";
-		if ((int)$g('pay_delivery')) $txt .= "<b>Жеткізу:</b> ".$sum($g('pay_delivery'))."\n";
 		if ((int)$g('pay_red')) $txt .= "<b>RED:</b> ".$sum($g('pay_red'))."\n";
 		if ((int)$g('promo_discount')) {
 			$pct = rtrim(rtrim(number_format((float)$g('promo_percent'), 2, '.', ''), '0'), '.');

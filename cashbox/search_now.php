@@ -21,7 +21,6 @@
 	$today = db::query("select o.* $base and o.ins_dt between '$start_cdate' and '$end_cdate' order by o.ins_dt desc limit 5");
 	$prev = db::query("select o.* $base and o.ins_dt < '$start_cdate' order by o.ins_dt desc limit 3");
 
-	$types = [1 => t::w('Delivery', 'Жеткізу'), 2 => t::w('Takeaway', 'Өзімен'), 3 => t::w('Service', 'Сервис'), 4 => t::w('Dine-in', 'Залда')];
 	$sum = function ($v) { return number_format((int)$v, 0, '', ' ').' тг'; };
 	$items = function ($id) {
 		$r = []; $n = 0;
@@ -29,7 +28,7 @@
 		while ($q && $x = mysqli_fetch_assoc($q)) { $n++; if (count($r) < 3) $r[] = htmlspecialchars(trim(preg_replace('/\s+/u', ' ', strip_tags(html_entity_decode((string)($x['name_kz'] ?: $x['name_ru']), ENT_QUOTES, 'UTF-8'))))).((int)$x['quantity'] > 1 ? ' ×'.(int)$x['quantity'] : ''); }
 		return implode(', ', $r).($n > 3 ? ' +'.($n - 3) : '');
 	};
-	$row = function ($o, $with_date) use ($types, $sum, $items) {
+	$row = function ($o, $with_date) use ($sum, $items) {
 		$st = fun::order_sts($o['order_status']);
 		$st_name = t::w('st:'.trim((string)@$st['name_ru']), (string)@$st['name_kz']);
 		$clr = (string)@$st['clr'];
@@ -43,7 +42,7 @@
 					<span class="ui_o_st" style="<?=($clr ? 'color:'.$clr.';background:'.$clr.'1a' : '')?>"><?=htmlspecialchars($st_name)?></span>
 				</div>
 				<div class="ui_o_items"><?=$items($o['id'])?></div>
-				<div class="ui_o_meta"><?=($with_date ? date('d.m.Y', $t).' · ' : '').date('H:i', $t)?> · <?=@$types[(int)$o['order_type']]?><?=($o['address'] ? ' · '.htmlspecialchars(mb_substr($o['address'], 0, 40)) : '')?></div>
+				<div class="ui_o_meta"><?=($with_date ? date('d.m.Y', $t).' · ' : '').date('H:i', $t)?></div>
 			</div>
 		</div>
 		<? return ob_get_clean();
