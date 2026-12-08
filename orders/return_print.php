@@ -14,6 +14,9 @@
 	$ms = ['cash' => 'Наличные', 'qr' => 'Kaspi QR', 'transfer' => 'Перевод'];
 	$u = $r['user_id'] ? fun::user($r['user_id']) : null;
 	$e = function ($v) { return htmlspecialchars((string)$v, ENT_QUOTES, 'UTF-8'); };
+	// Кэшбэк қозғалыстары осы құжат бойынша (loyalty::on_return, ледгерде note = 'ret#id')
+	$cbk = ['back' => 0, 'earn' => 0];
+	try { foreach (stk::all("select type, amount from company_client_cashback where order_id = ? and (note = ? or note like ?)", [(int)$r['order_id'], 'ret#'.(int)$r['id'], 'ret#'.(int)$r['id'].' %']) as $x) $cbk[$x['type'] == 'ret_back' ? 'back' : 'earn'] += abs((int)$x['amount']); } catch (Throwable $ex) {}
 ?>
 <link rel="icon" href="/assets/img/logo/favicon-32.png?v=2" />
 <link rel="stylesheet" href="/assets/css/print.css?v=<?=@filemtime('../assets/css/print.css')?>" />
@@ -36,6 +39,8 @@
 		<tr class="tr"><td align="left"><b>ИТОГО ВОЗВРАТ</b></td><td></td><td align="right"><b>-<?=(int)$r['total']?></b></td></tr>
 		<? if ((int)$r['debt_off'] > 0): ?><tr class="tr"><td align="left">Списано с долга</td><td></td><td align="right">-<?=(int)$r['debt_off']?></td></tr><? endif ?>
 		<tr class="tr"><td align="left"><b>К выдаче: <?=$e($ms[$r['method']] ?? $r['method'])?></b></td><td></td><td align="right"><b><?=(int)$r['refund_sum']?></b></td></tr>
+		<? if ($cbk['back'] > 0): ?><tr class="tr"><td align="left">Кэшбэк возвращён на баланс</td><td></td><td align="right">+<?=$cbk['back']?></td></tr><? endif ?>
+		<? if ($cbk['earn'] > 0): ?><tr class="tr"><td align="left">Кэшбэк за покупку списан</td><td></td><td align="right">-<?=$cbk['earn']?></td></tr><? endif ?>
 	</table>
 	<? if (trim((string)$r['reason']) !== ''): ?><div class="additional">Причина: <?=$e($r['reason'])?></div><? endif ?>
 	<? if ($on('show_client') && trim((string)$r['phone']) !== ''): ?><div class="clens"><div class="clens2"><p><?=$e($rc['l_ph'])?>: <b>8<?=$e($r['phone'])?></b></p></div></div><? endif ?>

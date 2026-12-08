@@ -18,6 +18,6 @@
 	$method = (string)@$_POST['method'];
 	$reason = trim(strip_tags((string)@$_POST['reason']));
 	$r = rtn::create($company, $branch, $user_id, $sh ? (int)$sh['id'] : 0, $oid, $qty, $method, $reason, $datetime);
-	if ($r['ok']) $out(true, ['id' => $r['id'], 'number' => $r['number'], 'total' => $r['total'], 'refund' => $r['refund'], 'debt_off' => $r['debt_off']]);
+	if ($r['ok']) $out(true, ['id' => $r['id'], 'number' => $r['number'], 'total' => $r['total'], 'refund' => $r['refund'], 'debt_off' => $r['debt_off'], 'cb_back' => $r['cb_back'], 'cb_earn' => $r['cb_earn']]);
 	$msg = ['over' => 'Қайтарылатын саны сатылғаннан артық', 'empty' => 'Қайтаратын тауарды таңдаңыз', 'order' => 'Бұл тапсырысты қайтаруға болмайды', 'bad' => 'Қайтару түрін таңдаңыз'];
 	$out(false, ['msg' => $msg[$r['err']] ?? 'Қате шықты', 'code' => $r['err']]);

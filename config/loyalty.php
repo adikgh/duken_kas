@@ -172,10 +172,44 @@
 			return $ok ? $bal : false;
 		}
 
-		// Осы тапсырыс бойынша қазір жұмсалып тұрған кэшбэк (spend + refund қосындысы, оң сан)
+		// Осы тапсырыс бойынша қазір жұмсалып тұрған кэшбэк (spend + refund + ret_back қосындысы, оң сан)
 		public static function spent($order_id) {
-			$r = mysqli_fetch_assoc(db::query("select coalesce(-sum(amount), 0) s from company_client_cashback where order_id = '".(int)$order_id."' and type in ('spend', 'refund')"));
+			$r = mysqli_fetch_assoc(db::query("select coalesce(-sum(amount), 0) s from company_client_cashback where order_id = '".(int)$order_id."' and type in ('spend', 'refund', 'ret_back')"));
 			return (int)@$r['s'];
+		}
+		// Тапсырыс бойынша бір түрдегі қозғалыстар қосындысы (таңбасымен). ret_back: қайтарумен балансқа қайтқан (+), ret_earn: қайтарумен алынған түскен кэшбэк (−)
+		public static function ret_sum($order_id, $type) {
+			$r = mysqli_fetch_assoc(db::query("select coalesce(sum(amount), 0) s from company_client_cashback where order_id = '".(int)$order_id."' and type = '".mysqli_real_escape_string(db::$connect, $type)."'"));
+			return (int)@$r['s'];
+		}
+
+		// Қайтару құжаты (retail_return, pos config/retail_return.php rtn::create) кэшбэкті де қайтарады. Қайтарады ['back' => балансқа қайтқан, 'earn' => алынған].
+		// Үлес = қайтарылған құн / тапсырыс сомасы (total), жинақталған: $prev (бұрынғы қайтарулар) және $now (осымен) — дөңгелектеу қалдығы жоғалмайды, толық қайтарғанда дәл толық сома.
+		//  - back: кэшбэкпен төленген бөлік (pay_cashback) үлесіне қарай баланска қайтады (total кэшбэкті шегергеннен кейінгі ақша, сондықтан қолма-қол бұл бөлікті қайтармайды);
+		//  - earn: тапсырыстан түскен кэшбэк (cashback_sum) үлесіне қарай алынады; баланс 0-ден төмен түспейді (жетпесе error_log + ледгерде note 'cap').
+		// Бір құжатқа бір рет: ледгерде note = 'ret#<құжат id>' бар болса қайта жазылмайды. cashback_sum өзгермейді (sync_order қайта түсірмеуі үшін).
+		public static function on_return($o, $rid, $prev, $now, $staff = null) {
+			$res = ['back' => 0, 'earn' => 0];
+			if (!self::on() || !is_array($o) || empty($o['client_id']) || (int)$o['total'] <= 0 || !(int)$rid) return $res;
+			$id = (int)$o['id']; $cmp = (int)$o['company_id']; $cl = (int)$o['client_id']; $T = (int)$o['total'];
+			$tag = 'ret#'.(int)$rid;
+			$dup = mysqli_fetch_row(db::query("select count(*) from company_client_cashback where order_id = '$id' and note = '$tag'"));
+			if ((int)@$dup[0] > 0) return $res;
+			$prev = max(0, min((int)$prev, $T)); $now = max($prev, min((int)$now, $T));
+			$part = function ($sum) use ($prev, $now, $T) { return (int)(floor($sum * $now / $T) - floor($sum * $prev / $T)); };
+			$fresh = mysqli_fetch_assoc(db::query("select pay_cashback, cashback_sum, paid from retail_orders where id = '$id'"));
+			if (!$fresh || !(int)$fresh['paid']) return $res;
+			$pct = self::pct($cmp, max(1, self::food_sum($id)));
+			$back = $part((int)$fresh['pay_cashback']);
+			if ($back > 0 && self::move($cmp, $cl, $id, 'ret_back', $back, 0, $now - $prev, $tag, $staff) !== false) $res['back'] = $back;
+			$earn = $part((int)$fresh['cashback_sum']);
+			if ($earn > 0) {
+				$c = mysqli_fetch_assoc(db::query("select cashback_balance from company_client where id = '$cl'"));
+				$take = min($earn, max(0, (int)@$c['cashback_balance']));
+				if ($take < $earn) error_log("loyalty::on_return: balance too low, order $id, return $rid: needed $earn, taken $take");
+				if ($take > 0 && self::move($cmp, $cl, $id, 'ret_earn', -$take, $pct, $now - $prev, $take < $earn ? $tag.' cap '.$earn : $tag, $staff) !== false) $res['earn'] = $take;
+			}
+			return $res;
 		}
 
 		// Бір тапсырысты реттеу: жұмсалғанын pay_cashback-ке теңестіру, аяқталса кэшбэк түсіру, болмаса қайтару,
@@ -189,7 +223,7 @@
 			$bad = in_array($st, self::CLOSED_BAD);
 
 			// 1. Жұмсалған кэшбэк
-			$want = ($bad || !$o['paid']) ? 0 : (int)$o['pay_cashback'];
+			$want = ($bad || !$o['paid']) ? 0 : max(0, (int)$o['pay_cashback'] - self::ret_sum($id, 'ret_back')); // ret_back: қайтарумен балансқа қайтқан бөлік
 			$have = self::spent($id);
 			if ($want != $have) self::move($cmp, $cl, $id, $want > $have ? 'spend' : 'refund', $have - $want, 0, 0, $bad ? 'отказ' : null);
 
@@ -202,7 +236,8 @@
 				if ($amt > 0 && self::move($cmp, $cl, $id, 'earn', $amt, self::pct($cmp, $food), $base) !== false)
 					db::query("update retail_orders set cashback_sum = '$amt' where id = '$id'");
 			} elseif ($st != self::DONE && $got) {
-				if (self::move($cmp, $cl, $id, 'cancel', -$got, 0, 0, 'статус өзгерді') !== false)
+				$left = $got + self::ret_sum($id, 'ret_earn'); // қайтарумен бұрын алынғаны қайта алынбайды
+				if ($left <= 0 || self::move($cmp, $cl, $id, 'cancel', -$left, 0, 0, 'статус өзгерді') !== false)
 					db::query("update retail_orders set cashback_sum = 0 where id = '$id'");
 			}
 
@@ -234,7 +269,7 @@
 			while ($q && $o = mysqli_fetch_assoc($q)) {
 				if ($o['pay_cashback'] > 0 && (int)$o['order_status'] != self::DONE && !in_array((int)$o['order_status'], self::CLOSED_BAD) && !$o['cashback_sum']) {
 					// тек жұмсалғаны ғана тексерілетін тапсырыс: сәйкес болса өткізіп жібереміз
-					if (self::spent($o['id']) == (int)$o['pay_cashback']) continue;
+					if (self::spent($o['id']) == (int)$o['pay_cashback'] - self::ret_sum($o['id'], 'ret_back')) continue;
 				}
 				self::sync_order($o);
 			}

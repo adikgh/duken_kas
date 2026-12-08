@@ -90,8 +90,14 @@
 					if (stk::ok()) self::to_stock($company, $o, $pick, $rid, $uid);
 					mysqli_commit(db::$connect);
 				} catch (Throwable $e) { mysqli_rollback(db::$connect); error_log('rtn::create: '.$e->getMessage()); return ['ok' => false, 'err' => 'error']; }
-				if (function_exists('order_log')) order_log($oid, 'return', '', '#'.$no.' '.$tot);
-				return ['ok' => true, 'id' => $rid, 'number' => $no, 'total' => $tot, 'refund' => $refund, 'debt_off' => $debt_off];
+				// Кэшбэк (loyalty::on_return): түскені үлесіне қарай алынады, кэшбэкпен төленгені үлесіне қарай баланска қайтады. Қайтару құжаты сақталғаннан кейін, өз транзакциясымен
+				$cb = ['back' => 0, 'earn' => 0];
+				if (!empty($o['client_id'])) {
+					try { require_once __DIR__.'/loyalty.php'; $cb = loyalty::on_return($o, $rid, (int)$prev['t'], (int)$prev['t'] + $tot, $uid); }
+					catch (Throwable $e) { error_log('rtn::create cashback: '.$e->getMessage()); }
+				}
+				if (function_exists('order_log')) order_log($oid, 'return', '', '#'.$no.' '.$tot.($cb['back'] || $cb['earn'] ? ' cb+'.$cb['back'].' cb-'.$cb['earn'] : ''));
+				return ['ok' => true, 'id' => $rid, 'number' => $no, 'total' => $tot, 'refund' => $refund, 'debt_off' => $debt_off, 'cb_back' => (int)$cb['back'], 'cb_earn' => (int)$cb['earn']];
 			} finally { stk::q("select release_lock(?)", [$lk]); }
 		}
 
