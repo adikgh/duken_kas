@@ -24,7 +24,7 @@
 			if (!$d1) $d1 = $d2; if (!$d2 || $d2 < $d1) $d2 = $d1;
 			$f = ['d1' => $d1, 'd2' => $d2, 'cashier' => (int)@$get['cashier'], 'q' => trim(mb_substr(strip_tags((string)@$get['q']), 0, 30)),
 				'pm' => in_array(@$get['pm'], ['cash', 'qr', 'transfer', 'mixed', 'debt', 'unpaid'], true) ? $get['pm'] : '',
-				'ss' => in_array(@$get['ss'], ['paid', 'returned', 'partial', 'debt'], true) ? $get['ss'] : '',
+				'ss' => in_array(@$get['ss'], ['paid', 'returned', 'partial', 'debt', 'refused'], true) ? $get['ss'] : '',
 				'status' => in_array((int)@$get['status'], [4, 5], true) ? (int)$get['status'] : 0,
 				'branch' => (int)(@$opt['branch'] ?: @$get['branch'])];
 			$s = date('Y-m-d 06:00:00', strtotime($d1)); $e = date('Y-m-d 06:00:00', strtotime($d2.' +1 day'));
@@ -38,6 +38,7 @@
 			if ($f['cashier']) $w .= " and user_id = '".$f['cashier']."'";
 			if ($f['pm']) $w .= " and payment_method = '".$f['pm']."'";
 			if ($f['ss'] == 'debt') $w .= " and debt_sum > 0";
+			elseif ($f['ss'] == 'refused') $w .= " and order_status = 5";
 			elseif ($f['ss'] == 'returned') $w .= " and $rr_sum > 0 and ($rr_sum >= total or not $rr_open)";
 			elseif ($f['ss'] == 'partial') $w .= " and $rr_sum > 0 and $rr_sum < total and $rr_open";
 			elseif ($f['ss'] == 'paid') $w .= " and paid = 1 and number is not null and debt_sum = 0 and (order_status is null or order_status <> 5) and $rr_sum = 0";
@@ -104,7 +105,7 @@
 			$h .= '</select><select name="pm"><option value="">Барлық төлем</option>';
 			foreach (['cash' => 'Қолма-қол', 'qr' => 'Kaspi QR', 'transfer' => 'Карта / аударым', 'mixed' => 'Аралас', 'debt' => 'Қарыз', 'unpaid' => 'Төленбеген'] as $k => $n) $h .= '<option value="'.$k.'"'.($f['pm'] == $k ? ' selected' : '').'>'.$n.'</option>';
 			$h .= '</select></div><div class="sl_row"><select name="ss"><option value="">Барлық күй</option>';
-			foreach (['paid' => 'Төленген', 'returned' => 'Қайтарылды', 'partial' => 'Жартылай қайтарылды', 'debt' => 'Қарыз'] as $k => $n) $h .= '<option value="'.$k.'"'.($f['ss'] == $k ? ' selected' : '').'>'.$n.'</option>';
+			foreach (['paid' => 'Төленген', 'returned' => 'Қайтарылды', 'partial' => 'Жартылай қайтарылды', 'debt' => 'Қарыз', 'refused' => 'Бас тарту'] as $k => $n) $h .= '<option value="'.$k.'"'.($f['ss'] == $k ? ' selected' : '').'>'.$n.'</option>';
 			$h .= '</select><input type="search" name="q" value="'.self::h($f['q']).'" placeholder="Чек № не телефон"></div>';
 			$h .= '<div class="sl_row"><button type="submit" class="btn sl_go"><i class="far fa-filter"></i> Көрсету</button><a class="btn btn_cl sl_rs" href="?">Тазалау</a></div></form>';
 			return $h;
