@@ -131,8 +131,9 @@
 
    // cashbox_pr
 	if(isset($_GET['cashbox_pr'])) {
-		$id = strip_tags($_POST['id']);
-		$pr = strip_tags($_POST['pr']);
+		// 2026-12-09: бүтін санға келтірілді (бұрын SQL-ға тікелей кететін); рұқсат/PIN тексеруі баға өзгерту функциясымен бірге қосылады
+		$id = (int)@$_POST['id'];
+		$pr = max(0, (int)@$_POST['pr']);
       if ($g = cart_guard_row($id)) exit($g);
       $upd = db::query("UPDATE `retail_orders_products` SET price = '$pr' WHERE `id`='$id'");
       if ($upd) echo 'yes'; else echo 'none';
