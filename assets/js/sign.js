@@ -46,7 +46,8 @@ $(function () {
 			data: { user_id: uid, code: code },
 			success: function (data) {
 				if ($.trim(data) == 'yes') { location.href = '/cashbox/'; return }
-				$err.text($.trim(data) == 'nokassa' ? w('no_kassa', 'Сіздің лауазымыңыз кассаға кіре алмайды. Админ арқылы кіріңіз') : $err.data('txt'));
+				var r = $.trim(data);
+				$err.text(r == 'nokassa' ? w('no_kassa', 'Сіздің лауазымыңыз кассаға кіре алмайды. Админ арқылы кіріңіз') : r == 'lock' ? w('pin_lock', 'Қате код тым көп терілді. 10 минуттан кейін қайта көріңіз') : $err.data('txt'));
 				$dots.removeClass('ps_wait').addClass('ps_bad');
 				setTimeout(function () { reset() }, 450);
 			},

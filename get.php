@@ -11,6 +11,13 @@
 		$code = preg_replace('/\D/', '', (string)@$_POST['code']);
 		// Кассаға рұқсаты жоқ лауазым (Маркетолог): коды дұрыс болса да кіргізбейміз, түсінікті жауап береміз (config/roles.php)
 		require_once "config/roles.php";
+		// Қате код шегі (2026-12-09): бір қызметкерге 10 минутта 5 қате болса, кіру уақытша жабылады (кодты теріп табуға қарсы).
+		// pos_pin_fail кестесі (директор PIN-імен ортақ), кіру қателері company_id = 0 болып жазылады.
+		$pf_on = mysqli_num_rows(db::query("SHOW TABLES LIKE 'pos_pin_fail'")) > 0;
+		if ($pf_on) {
+			$pf = stk::row("select count(*) c from pos_pin_fail where company_id = 0 and user_id = ? and ins_dt > ?", [$user_id, date('Y-m-d H:i:s', time() - 600)]);
+			if ((int)@$pf['c'] >= 5) exit('lock');
+		}
 		foreach (stk::all("select positions_id from company_staff where user_id = ? and code = ? and archive = 0", [$user_id, $code]) as $nk)
 			if ($nk['positions_id'] !== null && in_array((int)$nk['positions_id'], roles::no_kassa(), true)) exit('nokassa');
 		// POS коды company_staff кестесінде
@@ -22,7 +29,10 @@
 			setcookie('upi', $user_d['id'], time() + 3600*24*30*6, '/');
 			setcookie('upc', $code, time() + 3600*24*30*6, '/');
 			echo 'yes';
-		} else echo 'none';
+		} else {
+			if ($pf_on && $user_id > 0) stk::q("insert into pos_pin_fail (company_id, user_id, ip, ins_dt) values (0, ?, ?, ?)", [$user_id, substr((string)@$_SERVER['REMOTE_ADDR'], 0, 45), date('Y-m-d H:i:s')]);
+			echo 'none';
+		}
 		exit();
 	}
 
