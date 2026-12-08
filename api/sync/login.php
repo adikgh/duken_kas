@@ -7,7 +7,8 @@
 	$b = body();
 	$code = strtolower(preg_replace('/[^a-z0-9]/i', '', (string)@$b['company_code']));
 	$name = mb_substr(trim(strip_tags((string)@$b['device_name'])), 0, 100);
-	if (strlen($code) < 3 || strlen($code) > 10) fail('bad_input');
+	// 2026-12-09: қысқа кодтар да (мысалы d1) өтеді, қате әрекетті төмендегі IP шегі ұстайды
+	if ($code === '' || strlen($code) > 10) fail('bad_input');
 
 	// Код қысқа, сондықтан қате әрекетті шектейміз: бір IP-ден 10 минутта 10 рет
 	$ip = esc(substr((string)@$_SERVER['REMOTE_ADDR'], 0, 45));
