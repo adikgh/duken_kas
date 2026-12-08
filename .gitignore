@@ -1,0 +1,17 @@
+/config/db.php
+/assets/pl/fontawesome/
+*.bak_2026*
+/config/secret.php
+/config/ai.php
+/config/gdrive_token.php
+/config/auth_key.php
+/config/wa_conf.php
+/config/map_key.php
+/config/smsc_api.php
+*.bak_*
+*.sql
+/assets/uploads/*
+!/assets/uploads/users/
+/assets/uploads/users/*
+!/assets/uploads/users/Sample_User_Icon.png
+/config/client_link_secret.php

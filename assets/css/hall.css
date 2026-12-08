@@ -1,0 +1,61 @@
+/* Зал схемасы (hall/index.php): үстел түсі — күйі, iiko үлгісімен */
+.hall, .hl_sheet { --h-free: #f4f6f4; --h-open: #2f6fde; --h-ready: #e0a800; --h-served: #06a3c4; --h-bill: #dc2626; --h-g: #0c8f59; --h-line: #e3e6e2; --h-mut: #6b716d; padding: 14px 0 40px }
+.hall_top { display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: center; justify-content: space-between; margin-bottom: 10px }
+.hall_zones { display: flex; flex-wrap: wrap; gap: 6px }
+.hl_zone { font: inherit; font-size: 15px; font-weight: 600; min-height: 42px; padding: 0 16px; border-radius: 999px; border: 1px solid var(--h-line); background: #fff; color: #1c1f1d; cursor: pointer }
+.hl_zone[aria-selected="true"] { background: #1c1f1d; border-color: #1c1f1d; color: #fff }
+.hl_zone b { font-weight: 600; opacity: .6; margin-left: 4px }
+.hall_legend { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 13px; color: var(--h-mut) }
+.hl_lg::before { content: ''; display: inline-block; width: 11px; height: 11px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; background: var(--c) }
+.hl_free { --c: #d9ddd8 } .hl_open { --c: var(--h-open) } .hl_ready { --c: var(--h-ready) } .hl_served { --c: var(--h-served) } .hl_bill { --c: var(--h-bill) }
+.hall_sum { font-size: 14px; color: var(--h-mut); margin: 0 0 12px }
+.hall_sum b { color: #1c1f1d }
+.hall_grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px }
+.hl_zn { grid-column: 1 / -1; font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; color: var(--h-mut); margin-top: 6px }
+.hl_t { position: relative; font: inherit; text-align: left; min-height: 128px; padding: 12px 14px; border-radius: 16px; border: 2px solid var(--h-line); background: var(--h-free); color: #1c1f1d; cursor: pointer; display: flex; flex-direction: column; gap: 4px; transition: transform .12s ease, box-shadow .12s ease }
+.hl_t:hover { box-shadow: 0 4px 14px rgba(0,0,0,.08) }
+.hl_t:active { transform: scale(.98) }
+.hl_t:focus-visible { outline: 3px solid var(--h-g); outline-offset: 2px }
+.hl_t .hl_nm { font-size: 26px; font-weight: 800; line-height: 1.05 }
+.hl_t .hl_meta { font-size: 13px; color: var(--h-mut) }
+.hl_t .hl_sum { margin-top: auto; font-size: 18px; font-weight: 700; font-variant-numeric: tabular-nums }
+.hl_t .hl_tm { position: absolute; top: 12px; right: 12px; font-size: 13px; font-weight: 700; font-variant-numeric: tabular-nums }
+.hl_t .hl_bdg { align-self: flex-start; font-size: 12px; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: rgba(255,255,255,.25) }
+.hl_t.hl_s_open, .hl_t.hl_s_ready, .hl_t.hl_s_served, .hl_t.hl_s_bill { color: #fff; border-color: transparent }
+.hl_t.hl_s_open { background: var(--h-open) }
+.hl_t.hl_s_ready { background: var(--h-ready) }
+.hl_t.hl_s_served { background: var(--h-served) }
+.hl_t.hl_s_bill { background: var(--h-bill) }
+.hl_t.hl_s_ready::after { content: ''; position: absolute; inset: -2px; border-radius: 16px; border: 3px solid var(--h-ready); animation: hl_pulse 1.6s ease-out infinite; pointer-events: none }
+.hl_t:not(.hl_s_free) .hl_meta { color: rgba(255,255,255,.85) }
+.hl_t .hl_plus { margin-top: auto; font-size: 14px; color: var(--h-g); font-weight: 700 }
+.hl_empty { grid-column: 1 / -1; padding: 30px; text-align: center; color: var(--h-mut) }
+@keyframes hl_pulse { 0% { opacity: .9; transform: scale(1) } 100% { opacity: 0; transform: scale(1.08) } }
+@media (prefers-reduced-motion: reduce) { .hl_t.hl_s_ready::after { animation: none } .hl_t { transition: none } }
+
+/* Тапсырыс парағы */
+.hl_sheet { position: fixed; inset: 0; z-index: 10000 }
+.hl_sheet[hidden] { display: none }
+.hl_sheet_bg { position: absolute; inset: 0; background: rgba(0,0,0,.4) }
+.hl_sheet_c { position: absolute; top: 0; right: 0; bottom: 0; width: min(440px, 100%); background: #fff; padding: 20px 20px 24px; overflow-y: auto; box-shadow: -8px 0 30px rgba(0,0,0,.15); display: flex; flex-direction: column }
+.hl_x { position: absolute; top: 12px; right: 12px; width: 44px; height: 44px; border: 0; border-radius: 12px; background: #f1f3f0; font-size: 18px; cursor: pointer }
+.hl_sh_h { font-size: 26px; font-weight: 800; margin: 0 50px 2px 0 }
+.hl_sh_sub { font-size: 14px; color: #6b716d; margin-bottom: 12px }
+.hl_sh_st { display: inline-block; font-size: 12px; font-weight: 700; color: #fff; padding: 2px 9px; border-radius: 999px; margin-right: 6px }
+.hl_items { border-top: 1px solid #e3e6e2; margin: 6px 0 10px }
+.hl_it { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 10px; padding: 9px 0; border-bottom: 1px solid #eef0ed; font-size: 15px }
+.hl_it span:nth-child(2) { color: #6b716d }
+.hl_it span:last-child { font-weight: 600; font-variant-numeric: tabular-nums; text-align: right; min-width: 70px }
+.hl_tot { display: flex; justify-content: space-between; font-size: 20px; font-weight: 800; margin: 4px 0 16px }
+.hl_acts { display: grid; gap: 8px; margin-top: auto }
+.hl_btn { font: inherit; font-size: 16px; font-weight: 700; min-height: 52px; padding: 0 16px; border-radius: 14px; border: 1px solid #e3e6e2; background: #fff; color: #1c1f1d; cursor: pointer; display: flex; align-items: center; gap: 10px }
+.hl_btn i { width: 20px; text-align: center }
+.hl_btn_g { background: #0c8f59; border-color: #0c8f59; color: #fff }
+.hl_btn_r { background: #fff5f5; border-color: #f3caca; color: #b42318 }
+.hl_btn:disabled { opacity: .5; cursor: default }
+.hl_pay { display: grid; grid-template-columns: 1fr 1fr; gap: 8px }
+.hl_pay .hl_btn { justify-content: center; flex-direction: column; gap: 2px; min-height: 64px }
+.hl_pay .hl_btn small { font-weight: 600; font-size: 12px; opacity: .7 }
+.hl_hint { font-size: 13px; color: #6b716d; margin: 8px 0 0 }
+.hl_mv { display: grid; grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); gap: 8px }
+.hl_mv .hl_btn { justify-content: center; font-size: 18px }
