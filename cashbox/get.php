@@ -36,6 +36,19 @@
       exit('yes');
    }
 
+   // Сканер: дәл штрихкод (тек осы компания) → тауар. Данамен сатылатыны төмендегі cashbox_add жолымен (баға, бір жолдың саны +1,
+   // бір тапсырыс = бір точка) себетке 1 қосылады — логика қайталанбайды. Кг тағам: JS салмақ сұрайды да, сол cashbox_add-ты өзі шақырады.
+   // Жауап: yes | nf (табылмады) | kg:{id,price,nm} | cashbox_add кодтары (paid, locked, branch …)
+   if (isset($_GET['scan'])) {
+      require_once "../config/barcode.php";
+      $oid = strip_tags((string)@$_POST['oid']);
+      if ($g = cart_guard($oid)) exit($g);
+      $sp = bc::find($company, @$_POST['code'], bmenu::sql('p.'));
+      if (!$sp) exit('nf');
+      if (@$sp['unit'] === 'kg') exit('kg:'.json_encode(['id' => (int)$sp['id'], 'price' => (int)$sp['price'], 'nm' => strip_tags((string)$sp['name_kz'])], JSON_UNESCAPED_UNICODE));
+      $_POST['id'] = (string)(int)$sp['id']; $_POST['oid'] = $oid; $_GET['cashbox_add'] = 1;
+   }
+
    // 
 	if(isset($_GET['cashbox_add'])) {
       $pid = strip_tags($_POST['id']);

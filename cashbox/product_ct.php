@@ -1,4 +1,3 @@
-   
 <? include "../config/core.php"; ?>
 
 <? if (isset($_GET['catalog'])): ?>
@@ -31,12 +30,21 @@ if (isset($_GET['search'])):
     // Бағасы бойынша іздеу: жазылған мәтіндегі сандар (бос орын, «тг» есепке алынбайды)
     $q_digits = preg_match('/^[\d\s]+(тг|₸)?$/u', $q) ? preg_replace('/\D+/', '', $q) : '';
     $price_sql = $q_digits !== '' ? " or p.price like '%$q_digits%'" : '';
+    // Артикул мен штрихкод бойынша да іздейді (004_barcode.sql); дәл штрихкод сәйкес келсе — тізімнің басында
+    require_once "../config/barcode.php";
+    $bc_order = ''; $bc_cond = '0';
+    if (bc::has_article()) $bc_cond .= " or p.article like '%$q_sql%'";
+    if (bc::ok()) {
+        $bc_cond .= " or p.id in (select product_id from product_barcode where company_id = '$company_sql' and barcode like '%$q_sql%')";
+        $bc_order = "(p.id in (select product_id from product_barcode where company_id = '$company_sql' and barcode = '$q_sql')) desc, ";
+    }
+    $price_sql .= " or ($bc_cond)";
 
-    $product = db::query("select p.* from product p
+    $product = db::query("select p.*, ($bc_cond) as bc_hit from product p
         inner join product_catalog c on c.id = p.catalog_id
         where c.company_id = '$company_sql' and c.arh is null and p.arh = 0".bmenu::sql('p.')."
         and (p.name_kz like '%$q_sql%' or p.name_ru like '%$q_sql%'$price_sql)
-        order by p.name_kz asc limit 300");
+        order by {$bc_order}p.name_kz asc limit 300");
 
     // Атауда HTML (мысалы <b class="cl_red">КОЛА</b>) болуы мүмкін: тегтерді алып тастап, мәтін бойынша сүзгілейміз
     $found = [];
@@ -44,6 +52,7 @@ if (isset($_GET['search'])):
         $plain = strip_tags($row['name_kz']).' '.strip_tags($row['name_ru']);
         $hit = function_exists('mb_stripos') ? mb_stripos($plain, $q, 0, 'UTF-8') : stripos($plain, $q);
         if ($hit === false && $q_digits !== '' && strpos((string)$row['price'], $q_digits) !== false) $hit = 0;
+        if ($hit === false && !empty($row['bc_hit'])) $hit = 0; // артикул / штрихкод сәйкес келді
         if ($hit !== false) $found[] = $row;
         if (count($found) >= 40) break;
     }

@@ -178,10 +178,65 @@ $(document).ready(function() {
       if (e.key === 'Escape') { $(this).val('').trigger('input') }
       if (e.key === 'Enter') {
          e.preventDefault()
-         var items = $('.hup_rcb .cashbox_add')
-         if (items.length == 1) items.first().trigger('click')
+         var items = $('.hup_rcb .cashbox_add'), inp = $(this), code = $.trim(inp.val()), fast = sc_search_fast
+         var fallback = function () { if (items.length == 1) items.first().trigger('click') }
+         // Іздеу жолағына штрихкод жазылып Enter басылса — дәл штрихкод бойынша себетке қосады (сканер не қолмен)
+         if (sc_is_code(code)) {
+            scan_send(code, {
+               ok: function () { inp.val('').trigger('input') },
+               nf: function () {
+                  // табылмады: ұзын сан не сканер болса — хабарлама, әйтпесе (мысалы, бағасы бойынша іздеу) бұрынғыдай
+                  if (fast || /^\d{8,}$/.test(code)) { scan_nf(code); inp.val('').trigger('input') } else fallback()
+               }
+            })
+         } else fallback()
       }
    })
+
+   // ---------- Штрихкод сканері ----------
+   // USB сканер кодты өте тез (әдетте 5–20 мс аралықпен) теріп, Enter жібереді. Пернелер арасы ≤ 50 мс болса, терілген жол «сканер» саналады.
+   // Мәтін өрісінде (іздеу жолағынан басқа) тұрсақ араласпаймыз. Іздеу жолағында Enter-ді жоғарыдағы өңдеуші алады.
+   var SC_GAP = 50, sc_buf = '', sc_last = 0, sc_search_fast = false
+   function sc_is_code(s) { return /^[\p{L}\p{N}._-]{4,64}$/u.test(s) && /\d/.test(s) }
+   function scan_nf(code) { mess(w('Barcode not found', 'Штрихкод табылмады') + ': ' + $('<div>').text(code).html(), 'warn') }
+   // cb.ok() — себетке қосылды / салмақ сұралды, cb.nf() — табылмады (әдепкі: хабарлама)
+   function scan_send(code, cb) {
+      var oid = $('.hup_search_inp').data('cashbox-id'); cb = cb || {}
+      if (!oid) return
+      $.ajax({
+         url: '/cashbox/get.php?scan', type: 'POST', dataType: 'html', data: { code: code, oid: oid },
+         success: function (d) {
+            d = $.trim(d)
+            if (d == 'nf') { if (cb.nf) cb.nf(); else scan_nf(code); return }
+            if (cb.ok) cb.ok()
+            if (d == 'yes') cart_refresh()
+            else if (d.indexOf('kg:') == 0) {
+               // кг тағам: бұрынғы салмақ терезесі, сосын сол cashbox_add жолы
+               var o = {}; try { o = JSON.parse(d.slice(3)) } catch (er) { return }
+               kg_ask(o.nm, +o.price, '', function (kg) {
+                  $.post('/cashbox/get.php?cashbox_add', { id: o.id, oid: oid, kg: kg }, function (r) { if ($.trim(r) == 'yes') cart_refresh() })
+               })
+            }
+         }
+      })
+   }
+   document.addEventListener('keydown', function (e) {
+      if (e.ctrlKey || e.altKey || e.metaKey) return
+      var t = e.target, tag = t && t.tagName, search = !!(t && t.classList && t.classList.contains('hup_search_inp'))
+      if (!search && t && (tag == 'INPUT' || tag == 'TEXTAREA' || tag == 'SELECT' || t.isContentEditable)) { sc_buf = ''; return }
+      if (e.key == 'Enter') {
+         var run = sc_buf; sc_buf = ''
+         if (search) { sc_search_fast = run.length >= 4 && run === $.trim(t.value); return }
+         if (run.length >= 4 && Date.now() - sc_last <= SC_GAP * 4 && $('.hup_search_inp').length) {
+            e.preventDefault(); e.stopPropagation(); scan_send(run)
+         }
+         return
+      }
+      if (!e.key || e.key.length != 1) return
+      var now = Date.now()
+      if (now - sc_last > SC_GAP) sc_buf = ''
+      sc_last = now; sc_buf += e.key
+   }, true)
    $('.hup_search_clear').on('click', function () { $('.hup_search_inp').val('').trigger('input').focus() })
    $('.catalog_ubd').on('mousedown', function () {
       if ($('.hup_search_inp').val() != '') { $('.hup_search_inp').val(''); $('.hup_search_clear').addClass('dsp_n'); $('.hup_rct').removeClass('hup_rct_off') }
