@@ -48,7 +48,6 @@
     require_once "../config/receipt.php";
     $rc = receipt::get(@$cashbox_d['company_id'], (int)@$cashbox_d['branch_id']); // 2+ точка: тапсырыс точкасының чегі
     $on = function ($k) use ($rc) { return !empty($rc[$k]); };
-    $row = function ($k, $sum) use ($rc) { return $rc[$k] == 'always' || ($rc[$k] == 'nonzero' && (int)$sum > 0); };
     $L = function ($k) use ($rc) { return htmlspecialchars((string)$rc[$k]); };
 
     // Чек ені: баптаудан, болмаса филиалдан (print_width: 80 немесе 58). Тексеру үшін ?w=58
@@ -165,15 +164,12 @@
         </tr>
 
 
-        <? // Предоплата: pay_prepay (аударым, QR, RED, аралас — бәрі), ескі тапсырыстарда — pay_qr
-           $prepay_sum = (int)@$cashbox_d['pay_prepay'] > 0 ? (int)$cashbox_d['pay_prepay'] : (int)$cashbox_d['pay_qr'];
-           // Дүкен кассасының жаңа төлемі (2026-12-09): предоплата/«К оплате» орнына төлем бөліктері, алынды, сдача
+        <? // Төлем бөліктері, алынды, сдача (дүкен: предоплата жолы жоқ, ескі тапсырыстарда да)
            $newpay = in_array((string)@$cashbox_d['payment_method'], ['cash', 'qr', 'transfer', 'mixed', 'debt'], true);
-           $pparts = []; if ($newpay) {
+           $pparts = []; {
               foreach (['pay_cash' => 'Наличные', 'pay_qr' => 'Kaspi QR', 'pay_transfer' => 'Карта / перевод'] as $pk => $pl) if ((int)@$cashbox_d[$pk] > 0) $pparts[] = [$pl, (int)$cashbox_d[$pk]];
               if ((int)@$cashbox_d['pay_received'] > (int)$cashbox_d['pay_cash'] && (int)$cashbox_d['pay_cash'] > 0) { $pparts[] = ['Получено', (int)$cashbox_d['pay_received']]; $pparts[] = ['Сдача', (int)$cashbox_d['pay_change']]; }
            } ?>
-        <? if ($newpay): ?>
         <? if ($pparts): ?><tr class="tr_sep2"><td colspan="3"></td></tr><? endif ?>
         <? foreach ($pparts as $pp): ?>
         <tr class="tr" valign="top">
@@ -182,15 +178,6 @@
             <td align="right"><?=$pp[1]?></td>
         </tr>
         <? endforeach ?>
-        <? elseif ($row('prepay', $prepay_sum)): ?>
-        <tr class="tr_sep2"><td colspan="3"></td></tr>
-        <tr class="tr_sep2"><td colspan="3"></td></tr>
-        <tr class="tr" valign="top">
-            <td align="left"><?=$L('l_prepay')?></td>
-            <td align="center"></td>
-            <td align="right">- <?=$prepay_sum?></td>
-        </tr>
-        <? endif ?>
         <? if ($on('show_topay') && !$newpay): ?>
         <tr class="tr_sep2"><td colspan="3"></td></tr>
         <tr class="tr_sep1"><td colspan="3"></td></tr>
