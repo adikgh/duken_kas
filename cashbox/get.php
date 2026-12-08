@@ -46,7 +46,7 @@
       if ($pitem_d['price']) $price = $pitem_d['price']; else $price = 0;
       // Опт: кг тағам — әр салмақ жеке жол (quantity 1, price = салмақ × 1 кг бағасы)
       $kg = round((float)str_replace(',', '.', (string)@$_POST['kg']), 3);
-      if (@$pitem_d['unit'] === 'kg' && bt::$type && bt_has('weight_kg')) {
+      if (@$pitem_d['unit'] === 'kg') {
          if ($kg <= 0 || $kg > 100000) exit('kg');
          $ins = db::query("INSERT INTO `retail_orders_products`(`order_id`, `product_id`, `quantity`, `price`, `weight`) VALUES ('".(int)$oid."', '".(int)$pid."', 1, '".(int)round($kg * (int)$price)."', '$kg')");
          exit($ins ? 'yes' : 'none');
@@ -213,8 +213,6 @@
 		$red = (int)@$_POST['red'];
 		$prepay_method = @trim($_POST['prepay_method']);
 		if (!in_array($prepay_method, ['transfer', 'qr', 'cash', 'red', 'mix'], true)) $prepay_method = '';
-		// Кейтеринг (2026-12-08): предоплата тек Kaspi арқылы (QR не аударым)
-		if ($prepay > 0 && class_exists('bt', false) && bt::$type && bt_has('guests') && bt_has('prepay') && !in_array($prepay_method, ['qr', 'transfer'], true)) exit('kaspi_only');
 		// 2026-12-01 (user): RED % енді тек жазылған предоплатаға қосылады (мыс. тағам 4 490 RED-пен, жеткізу басқа түрмен).
 		// Касса предоплатаны (сома + үстеме), pay_red-ті (үстеме) және total-ды өзі есептеп жібереді — сервер толық сомаға мәжбүрлемейді.
 		// Тек қате мәннен қорғаныс: предоплата жалпы сомадан аспайды.

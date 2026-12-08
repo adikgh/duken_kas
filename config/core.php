@@ -86,12 +86,8 @@
    plan::load($company);
    if (!empty($user_id) && $company) plan::gate(); // төлемесе / модуль жоқ болса жабылады (dev ▸ Тарифтер ▸ «Төлемесе жабу» қосулы болса ғана)
 
-   // бизнес түрі (config/biz_types.php): bt_has('guests') т.б. Түрі таңдалмаса бәрі қосулы (бұрынғыдай)
+   // точка баптаулары (bt::ot, bt::bs_save) мен bt сөздері (config/biz_types.php)
    require_once __DIR__.'/biz_types.php';
-   bt::load($company, (int)@$user_right['branch_id']); // 2026-12-07: точкасы бекітулі адам — точканың түрі
-
-   // 2026-12-08 (Duken): «Дүкен» түрінде ресторан бөлімдері (bt_path_feat: кухня, раздача, жеткізу, QR, зал, граммовка, стоп-лист т.б.) ашылмайды
-   if (!empty($user_id) && bt::$type == 12 && ($bt_pf = bt_path_feat(@$_SERVER['SCRIPT_NAME'])) && !bt_has($bt_pf)) bt_off_page();
 
    // 2026-12-08 (Duken): склад (config/stock.php). Тапсырыс өзгеретін get.php сұранысынан кейін тауар қалдығы түзеледі
    require_once __DIR__.'/stock.php';

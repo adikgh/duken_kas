@@ -462,7 +462,7 @@ $(document).ready(function() {
          $('.btype_qr').attr('data-val', 0)
       } else {
          var all = Number($('.cashbox_pay_btotol_c').attr('data-val')) || 0
-         var sum = tp == 'full' ? all : tp == 'half' ? Math.round(all / 2) : Number(tp) || 0
+         var sum = tp == 'full' ? all : Number(tp) || 0
          $('.qr_inp').addClass('dsp_n')
          $('.btype_qr').val(sum).attr('data-val', sum).trigger('input')
          $('.btype_qr').attr('data-val', sum)
@@ -580,7 +580,6 @@ $(document).ready(function() {
    function qr_full_label() {
       var t = Number($('.cashbox_pay_btotol_c').attr('data-val')) || 0
       $('.sel_qr_full').html(String(Math.round(t)).replace(/\B(?=(\d{3})+(?!\d))/g, ' ') + ' тг')
-      $('.sel_qr_half span').text(String(Math.round(t / 2)).replace(/\B(?=(\d{3})+(?!\d))/g, ' ')) // кейтеринг 50%
    }
    $(document).on('click input', '.cashbox_pay_block, .cashbox_pay', function(){ setTimeout(qr_full_label, 0) })
 
@@ -664,10 +663,7 @@ $(document).ready(function() {
             data: ({ 
                id: btn.data('id'),
                phone: $('.btype_phone').attr('data-val'),
-               add: (function(a){ // бизнес түрі «Кейтеринг»: қонақ саны түсініктеменің басында («Қонақ саны: 40, ...»)
-                  var g = $.trim($('.btype_guests').val() || ''); a = (a && a !== '0') ? a : ''
-                  return g ? ($('.btype_guests').data('lbl') + ': ' + g + (a ? ', ' + a : '')) : (a || '0')
-               })($('.btype_add').attr('data-val')),
+               add: $('.btype_add').attr('data-val') || '0',
                total: (Number($('.cashbox_pay_btotol_c').attr('data-val')) || 0) + (pv.red || 0), // аралас төлемдегі RED үстемесі қосылады
                qr: pv.qr,
                transfer: pv.transfer,
@@ -688,7 +684,6 @@ $(document).ready(function() {
                   if (btn.attr('data-type') == 'ubd') location.href = '/orders/';
                   else location.reload();
                } else if (data == 'locked') mess(w('Closed order cannot be edited', 'Жабық тапсырысты өзгертуге болмайды'))
-               else if (data == 'kaspi_only') mess(w('Catering prepayment: Kaspi only', 'Кейтеринг предоплатасы тек Kaspi арқылы'))
                else if (data == 0) mess(w('Fill all fields', 'Барлық өрісті толтырыңыз'))
                console.log(data);
             },

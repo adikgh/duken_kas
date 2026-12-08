@@ -3,28 +3,6 @@
    require_once "../config/loyalty.php";
    if ($user_id) loyalty::sync($company); // кэшбэк: аяқталған/отказ тапсырыстарды реттеу (15 секундта бір рет)
    
-   // Клиенттің жеке кабинет сілтемесі (my сайтына парольсіз кіру). Тек QR меню қосулы компанияда.
-   if (isset($_GET['cab_link'])) {
-      header('Content-Type: application/json; charset=utf-8');
-      $oid = (int)@$_POST['id']; $cmp_id = (int)$company;
-      $o = $user_id && $oid ? mysqli_fetch_assoc(db::query("select id, phone from retail_orders where id = '$oid' and company_id = '$cmp_id' limit 1")) : null;
-      $menu_on = mysqli_num_rows(db::query("SHOW TABLES LIKE 'company_menu'")) && (int)@mysqli_fetch_assoc(db::query("select is_on from company_menu where company_id = '$cmp_id'"))['is_on'] === 1;
-      $ph = preg_replace('/\D+/', '', (string)@$o['phone']);
-      if (strlen($ph) == 11 && ($ph[0] == '8' || $ph[0] == '7')) $ph = substr($ph, 1);
-      if (!$o || !$menu_on || strlen($ph) != 10 || $ph[0] != '7') { echo json_encode(['ok' => 0]); exit(); }
-      // user = әр адам (телефон 10 сан). Жоқ болса қосамыз, company_client-ке байлаймыз (касса тапсырысындағыдай)
-      db::query("INSERT IGNORE INTO `user` (`name`, `phone`) VALUES ('', '$ph')");
-      $u = mysqli_fetch_assoc(db::query("select id from `user` where phone = '$ph' limit 1"));
-      if (!$u) { echo json_encode(['ok' => 0]); exit(); }
-      if (mysqli_num_rows(db::query("SHOW TABLES LIKE 'company_client'"))) db::query("UPDATE `company_client` SET `user_id` = '".(int)$u['id']."' WHERE company_id = '$cmp_id' and phone = '$ph' and (user_id is null or user_id = 0)");
-      // Кілт базада (user.cab_token): бір рет жасалады, кейін сол сілтеме қайталанады. Баған жоқ болса өзі қосылады.
-      if (!mysqli_num_rows(db::query("SHOW COLUMNS FROM `user` LIKE 'cab_token'"))) db::query("ALTER TABLE `user` ADD COLUMN `cab_token` VARCHAR(32) NULL DEFAULT NULL COMMENT 'Жеке кабинет сілтемесінің кілті'");
-      $tok = (string)@mysqli_fetch_assoc(db::query("select cab_token from `user` where id = '".(int)$u['id']."'"))['cab_token'];
-      if (strlen($tok) != 32) { $tok = bin2hex(random_bytes(16)); db::query("UPDATE `user` SET `cab_token` = '$tok' WHERE id = '".(int)$u['id']."'"); }
-      echo json_encode(['ok' => 1, 'link' => $cab_url.'/in.php?u='.(int)$u['id'].'&t='.$tok, 'phone' => $ph]);
-      exit();
-   }
-
    // returns
 	if(isset($_GET['return_sn'])) {
       // 2026-11-21 өшірілді: батырмасы ешбір бетте жоқ, retail_orders.returned бағаны базада жоқ —
@@ -214,7 +192,7 @@
    if (isset($_GET['to_debt'])) {
       $order_id = (int)@$_POST['order_id'];
       $old = order_row($order_id);
-      if (!$old || (int)$old['company_id'] != (int)$company || !(bt::$type && bt_has('debt'))) { echo 'none'; exit(); }
+      if (!$old || (int)$old['company_id'] != (int)$company) { echo 'none'; exit(); }
       if (@$old['payment_method'] != 'unpaid') { echo 'already'; exit(); }
       if (!(int)$old['client_id']) { echo 'no_client'; exit(); }
       if (in_array((int)$old['order_status'], [4, 5, 6, 10])) { echo 'locked'; exit(); }

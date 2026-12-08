@@ -100,20 +100,16 @@
 					<!-- <div class="btn cashbox_pay" style="margin-right: 15px;">Новый заказ</div> -->
 
 
-					<div class="uc_uin_other">
-						<div class="form_im">
-							<input class="form_dt on_sort_time" type="date" name="" id="" value="<?=date('Y-m-d', strtotime("$start_cdate"))?>">
-						</div>
+							<div class="uc_uin_other">
+								<div class="form_im">
+									<input class="form_dt on_sort_time" type="date" name="" id="" value="<?=date('Y-m-d', strtotime("$start_cdate"))?>">
+								</div>
 					</div>
 
-					<? if (true): ?>
-						<? if (!empty($cmp['coffee'])): // Төленбеген тек Кафесі бар компанияда (company.coffee) ?>
-						<div class="uc_uin_other">
-							<? $unp_q = $_GET; if (@$_GET['unpaid']) unset($unp_q['unpaid']); else $unp_q['unpaid'] = 1; ?>
-							<a class="pre_tab unp_tab <?=(@$_GET['unpaid'] ? 'pre_tab_act' : '')?>" href="/orders/<?=($unp_q ? '?'.http_build_query($unp_q) : '')?>"><i class="fal fa-wallet"></i> <?=t::w('Unpaid', 'Төленбеген')?><?=($unp_cnt ? ' <b>'.$unp_cnt.'</b>' : '')?></a>
-						</div>
-						<? endif ?>
-					<? endif ?>
+					<div class="uc_uin_other">
+						<? $unp_q = $_GET; if (@$_GET['unpaid']) unset($unp_q['unpaid']); else $unp_q['unpaid'] = 1; ?>
+						<a class="pre_tab unp_tab <?=(@$_GET['unpaid'] ? 'pre_tab_act' : '')?>" href="/orders/<?=($unp_q ? '?'.http_build_query($unp_q) : '')?>"><i class="fal fa-wallet"></i> <?=t::w('Unpaid', 'Төленбеген')?><?=($unp_cnt ? ' <b>'.$unp_cnt.'</b>' : '')?></a>
+					</div>
 
 					<? if (!$branch_lock && $branch_cnt > 1): // точка сүзгісі: Барлығы | Точка 1 | Точка 2 (басқа сүзгілер сақталады) ?>
 					<div class="uc_uin_other or_brs">

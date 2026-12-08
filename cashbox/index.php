@@ -136,7 +136,7 @@
 						<? // $product = db::query("select * from product where catalog_id = '$catalog_id' order by number asc"); ?>
 						<? $product = db::query("select * from product where catalog_id = '$catalog_id' and arh = 0".bmenu::sql()." order by name_kz asc"); ?>
 						<? while ($product_d = mysqli_fetch_assoc($product)): ?>
-							<? $kgp = @$product_d['unit'] === 'kg' && bt::$type && bt_has('weight_kg'); ?><div class="hup_rcbi cashbox_add" data-oid="<?=$cashbox_id?>" data-id="<?=$product_d['id']?>"<?=($kgp ? ' data-kg="'.(int)$product_d['price'].'" data-nm="'.htmlspecialchars(strip_tags((string)$product_d['name_kz'])).'"' : '')?><?=(!empty($product_d['description']) ? ' data-desc="'.htmlspecialchars($product_d['description']).'"' : '')?>>
+							<? $kgp = @$product_d['unit'] === 'kg'; ?><div class="hup_rcbi cashbox_add" data-oid="<?=$cashbox_id?>" data-id="<?=$product_d['id']?>"<?=($kgp ? ' data-kg="'.(int)$product_d['price'].'" data-nm="'.htmlspecialchars(strip_tags((string)$product_d['name_kz'])).'"' : '')?><?=(!empty($product_d['description']) ? ' data-desc="'.htmlspecialchars($product_d['description']).'"' : '')?>>
 								<div class=""><?=(!empty($product_d['img']) ? '<img class="kph_img" loading="lazy" alt="" src="'.(preg_match('~^https?://~', $product_d['img']) ? htmlspecialchars($product_d['img']) : $pr_img_url.rawurlencode($product_d['img'])).'" onerror="this.remove()">' : '')?><?=$product_d['name_kz']?></div>
 								<div class=""><?=$product_d['price']?> тг<?=($kgp ? '/'.t::w('kg', 'кг') : '')?></div>
 							</div>
@@ -318,13 +318,8 @@
 						// company.show_branch = 0 болса точка таңдауы жасырылады, кассирдің өз точкасы қойылады (баған жоқ не бос болса — көрінеді)
 						$branch_hide = count($branch_list) < 2 || bmenu::$on || (isset($cmp['show_branch']) && $cmp['show_branch'] !== null && (int)$cmp['show_branch'] === 0);
 						if ($branch_hide && !$sel_branch && $branch_list) $sel_branch = $branch_list[0]['id'];
-						// 2026-12-07: әр точканың тапсырыс түрлері мен бизнес түрі (company_branch, NULL = компанияныкі). Точка бекітулі болса — сол точканікі;
-						// таңдауға болса — компанияныкі (барлық точканың бірігуі), точка чипі басылғанда JS (ot_sync) сол точканың түрлерін ғана қалдырады
-						$ot_br = class_exists('bt', false) && bt::ot_ok();
-						if (class_exists('bt', false)) {
-							if ($branch_hide && $sel_branch) { if ($ot_br) $cmp = bt::ot($company, $sel_branch, $cmp); bt::load($company, $sel_branch); }
-							else bt::load($company, 0);
-						}
+						// 2026-12-07: әр точканың касса баптаулары (company_branch, NULL = компанияныкі). Точка бекітулі болса — сол точканікі
+						if (class_exists('bt', false) && $branch_hide && $sel_branch && bt::bs_ok()) $cmp = bt::ot($company, $sel_branch, $cmp);
 					?>
 					<div class="form_im form_imss sel_branch <?=($branch_hide ? 'dsp_n' : '')?>" data-val="<?=$sel_branch?>">
 						<div class="form_span"><?=t::w('Branch:', 'Точка:')?></div>
@@ -361,17 +356,6 @@
 
 					<br>
 
-					<? // бизнес түрі: Кондитерская, Кейтеринг — күні бар алдын ала тапсырыс әдепкіде ашық, Кейтерингте қонақ саны ?>
-					<? if (bt::$type && bt_has('guests')): ?>
-					<div class="tf_guests">
-						<div class="form_im ">
-							<div class="form_span"><?=bt::w('bt:Guests')?>:</div>
-							<input type="number" min="1" max="5000" inputmode="numeric" class="form_txt btype_guests" data-lbl="<?=htmlspecialchars(bt::w('bt:Guests'))?>" value="<?=(preg_match('/^[^:,]+:\s*(\d+)/u', (string)@$cashbox_d['additional'], $gm) ? (int)$gm[1] : '')?>">
-							<i class="fal fa-users form_icon"></i>
-						</div>
-					</div>
-					<br>
-					<? endif ?>
 
 					<br>
 
@@ -417,12 +401,6 @@
 									<div class="form_im_slo_i <?=(!$qr_custom && $qr_cur == $qr ? 'form_im_slo_act' : '')?>" data-type="<?=$qr?>"><?=number_format($qr, 0, '', ' ')?> тг</div>
 								</div>
 							<? endforeach ?>
-							<? // Кейтеринг (іс-шара күні + қонақ саны): жалпы соманың 50% предоплатасы (2026-12-08) ?>
-							<? if (class_exists('bt', false) && bt::$type && bt_has('guests') && bt_has('prepay')): ?>
-								<div class="form_im_slo ">
-									<div class="form_im_slo_i sel_qr_half" data-type="half">50%&nbsp;·&nbsp;<span><?=number_format(round($total / 2), 0, '', ' ')?></span>&nbsp;тг</div>
-								</div>
-							<? endif ?>
 							<div class="form_im_slo ">
 								<div class="form_im_slo_i sel_qr_full" data-type="full"><?=number_format($total, 0, '', ' ')?> тг</div>
 							</div>
@@ -435,20 +413,15 @@
 							<i class="fal fa-tenge form_icon"></i>
 						</div>
 						<? $qrm_cur = (!empty($cashbox_d['paid']) && in_array((string)@$cashbox_d['prepay_method'], ['transfer','qr','cash','red','mix'])) ? $cashbox_d['prepay_method'] : 'qr'; ?>
-						<? // Кейтеринг (2026-12-08): предоплата тек Kaspi арқылы (QR не аударым) — қолма-қол, RED, аралас жасырылады
-						   $qr_kaspi = class_exists('bt', false) && bt::$type && bt_has('guests') && bt_has('prepay');
-						   if ($qr_kaspi && !in_array($qrm_cur, ['qr','transfer'], true)) $qrm_cur = 'qr'; ?>
 						<div class="form_im form_imss sel_qrm <?=($qr_cur > 0 ? '' : 'dsp_n')?>" data-val="<?=$qrm_cur?>">
 							<div class="form_span"><?=t::w('Prepaid with:', 'Предоплата немен төленді:')?></div>
-							<div class="form_im_slo "><div class="form_im_slo_i <?=($qrm_cur == 'transfer' ? 'form_im_slo_act' : '')?>" data-type="transfer"><i class="far fa-exchange-alt pay_ic"></i><?=($qr_kaspi ? 'Kaspi '.t::w('transfer', 'аударым') : t::w('Transfer', 'Аударым'))?></div></div>
+							<div class="form_im_slo "><div class="form_im_slo_i <?=($qrm_cur == 'transfer' ? 'form_im_slo_act' : '')?>" data-type="transfer"><i class="far fa-exchange-alt pay_ic"></i><?=t::w('Transfer', 'Аударым')?></div></div>
 							<div class="form_im_slo "><div class="form_im_slo_i <?=($qrm_cur == 'qr' ? 'form_im_slo_act' : '')?>" data-type="qr"><i class="far fa-qrcode pay_ic"></i>Kaspi QR</div></div>
-							<? if (!$qr_kaspi): ?>
 							<div class="form_im_slo "><div class="form_im_slo_i <?=($qrm_cur == 'cash' ? 'form_im_slo_act' : '')?>" data-type="cash"><i class="far fa-money-bill-wave pay_ic"></i><?=t::w('Cash', 'Қолма-қол')?></div></div>
 							<? if (@$red_pct > 0): // company.red = 0 болса RED шықпайды ?>
 							<div class="form_im_slo "><div class="form_im_slo_i <?=($qrm_cur == 'red' ? 'form_im_slo_act' : '')?>" data-type="red"><i class="far fa-percent pay_ic"></i>RED <?=$red_pct?>%</div></div>
 							<? endif ?>
 							<div class="form_im_slo "><div class="form_im_slo_i sel_pay_mix2" data-type="mix"><i class="far fa-random pay_ic"></i><?=t::w('Mixed', 'Аралас')?></div></div>
-							<? endif ?>
 						</div>
 						<? // Аралас төлем (предоплата): үстінде «Бөлінді / Қалды» жолағы, әр түр бір жолда,
 						   // «← Қалғаны» батырмасы қалған соманы сол жолға жазады, RED жолында +% үстеме, астында «Клиент төлейді» қорытындысы
