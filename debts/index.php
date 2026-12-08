@@ -54,7 +54,8 @@
 		.db_pay button:hover { border-color: #0c8f59; color: #0c8f59 } .db_pay button:disabled { opacity: .5; pointer-events: none }
 		.db_rp { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; padding: 10px 16px; border-top: 1px solid #eef0ed; background: #fafbfa }
 		.db_rp input { width: 130px; min-height: 40px; border: 1px solid #d6dbd8; border-radius: 10px; padding: 0 10px; font: inherit }
-		.db_rp .db_pay button { background: #0c8f59; color: #fff; border-color: #0c8f59 } .db_rp .db_full { background: #fff; color: #0c8f59 }
+		.db_rp .db_pay button { background: #0c8f59; color: #fff; border-color: #0c8f59 } .db_rp .db_pay button:disabled { opacity: .45 }
+		.db_left { font-size: 13px; color: #6b716d; font-variant-numeric: tabular-nums } .db_left.db_bad { color: #c0392b } .db_rp .db_full { background: #fff; color: #0c8f59 }
 		.db_h { font-size: 13px; color: #6b716d; padding: 6px 16px 10px }
 		.db_empty { background: #fff; border: 1px solid #e6e8e4; border-radius: 14px; padding: 22px; color: #6b716d }
 	</style>
@@ -79,13 +80,14 @@
 						<a class="db_pr" href="/orders/order_print.php?orderID=<?=(int)$o['id']?>" target="_blank" rel="noopener"><i class="far fa-print"></i></a></div>
 					<? endforeach ?>
 					<div class="db_rp" data-client="<?=(int)$k?>" data-rest="<?=(int)$c['new_sum']?>">
-						<input type="text" inputmode="numeric" class="db_amt" placeholder="<?=t::w('Amount', 'Сома')?>" autocomplete="off">
+						<input type="text" inputmode="numeric" class="db_amt" data-num="money" data-max="<?=(int)$c['new_sum']?>" placeholder="<?=t::w('Amount', 'Сома')?>" autocomplete="off" aria-label="<?=t::w('Repayment amount', 'Өтеу сомасы')?>">
 						<button type="button" class="db_full" style="border:1px solid #0c8f59;background:#fff;color:#0c8f59;border-radius:10px;padding:8px 12px;min-height:40px;cursor:pointer;font:inherit;font-size:14px"><?=t::w('Full', 'Толық')?> <?=$m($c['new_sum'])?></button>
 						<span class="db_pay db_rpm">
 							<button type="button" data-rm="cash"><?=t::w('Cash', 'Қолма-қол')?></button>
 							<button type="button" data-rm="qr">Kaspi QR</button>
 							<button type="button" data-rm="transfer"><?=t::w('Transfer', 'Аударым')?></button>
 						</span>
+						<span class="db_left"></span>
 					</div>
 					<? $hist = dbt::history($cmp, $k, 5); if ($hist): ?><div class="db_h"><?=t::w('Repayments', 'Төлемдер')?>: <? foreach ($hist as $x): ?><?=$h(date('d.m H:i', strtotime($x['ins_dt'])))?> <?=$m($x['amount'])?> (<?=$h($x['method'])?>); <? endforeach ?></div><? endif ?>
 				<? endif ?>
@@ -107,9 +109,19 @@
 	var dbCsrf = <?=json_encode(shl::csrf())?>;
 	function dbNoShift() { var ov = document.getElementById('sh_ov'); if (ov) ov.classList.remove('dsp_n'); (window.mess || alert)(<?=json_encode(t::w('Open shift to take payment', 'Төлем қабылдау үшін алдымен сменаны ашыңыз'), JSON_UNESCAPED_UNICODE)?>) }
 	// Клиент қарызын өтеу (толық не ішінара): сома + төлем түрі
+	var dbFmt = function (n) { return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ' ') + ' ₸' }
+	function dbUpd(rp) {
+		var rest = parseInt(rp.getAttribute('data-rest'), 10) || 0, amt = parseInt(rp.querySelector('.db_amt').value.replace(/\D/g, ''), 10) || 0, l = rp.querySelector('.db_left')
+		var ok = amt >= 1 && amt <= rest
+		rp.querySelectorAll('.db_rpm button').forEach(function (x) { x.disabled = !ok })
+		l.classList.toggle('db_bad', amt > rest)
+		l.textContent = !amt ? '' : (amt > rest ? <?=json_encode(t::w('More than debt', 'Сома қарыздан артық'), JSON_UNESCAPED_UNICODE)?> : <?=json_encode(t::w('Debt left', 'Қалған қарыз'), JSON_UNESCAPED_UNICODE)?> + ': ' + dbFmt(rest - amt))
+	}
+	document.querySelectorAll('.db_rp').forEach(dbUpd)
+	document.addEventListener('input', function (e) { if (e.target.classList.contains('db_amt')) dbUpd(e.target.closest('.db_rp')) })
 	document.addEventListener('click', function (e) {
 		var full = e.target.closest('.db_full')
-		if (full) { var rp = full.closest('.db_rp'); rp.querySelector('.db_amt').value = rp.getAttribute('data-rest'); return }
+		if (full) { var rp = full.closest('.db_rp'), a = rp.querySelector('.db_amt'); a.value = rp.getAttribute('data-rest'); dbUpd(rp); a.focus(); return }
 		var rb = e.target.closest('.db_rpm button'); if (!rb) return
 		var rp = rb.closest('.db_rp'), amt = parseInt(rp.querySelector('.db_amt').value.replace(/\D/g, ''), 10) || 0
 		if (amt < 1) { (window.mess || alert)(<?=json_encode(t::w('Enter amount', 'Соманы жазыңыз'), JSON_UNESCAPED_UNICODE)?>); return }

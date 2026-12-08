@@ -1566,3 +1566,30 @@ body .pmenu_c .pmenu_i:not(.pmenu_i_act) span{ color: #1c1f1d; font-weight: 500;
 .ask_ok:hover{ background: #0c8f59; }
 .ask_dg .ask_ok{ background: #e9a23b; }
 .ask_dg .ask_ok:hover{ background: #d48f2a; }
+
+/* Экрандағы нампад / пернетақта (numpad.js): сенсорлы касса, пернелер ≥ 64px, hover-сіз */
+.npd { position: fixed; z-index: 100100; display: none; width: 268px; padding: 10px; background: #fff; border: 1px solid var(--bp-line, #e3e6e2); border-radius: 16px; box-shadow: 0 14px 40px rgba(15, 20, 18, .22); user-select: none; -webkit-user-select: none; touch-action: manipulation; }
+.npd.npd_on { display: block; }
+.npd_q { display: flex; gap: 6px; margin-bottom: 6px; } .npd_q.dsp_n { display: none; }
+.npd_qk { flex: 1; height: 48px; border: 1px solid var(--bp-green, #0EA768); border-radius: 10px; background: #e9f7f0; color: #08794b; font: inherit; font-size: 16px; font-weight: 700; cursor: pointer; touch-action: manipulation; }
+.npd_g { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.npd_b { display: grid; grid-template-columns: 1fr 2fr; gap: 6px; margin-top: 6px; }
+.npd_k { height: 64px; min-width: 0; padding: 0; border: 1px solid var(--bp-line, #e3e6e2); border-radius: 12px; background: #f6f7f5; color: #1d2320; font: inherit; font-size: 26px; font-weight: 600; font-variant-numeric: tabular-nums; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+.npd_k:active, .npd_qk:active { transform: scale(.95); background: #e8ebe7; }
+.npd_k:disabled { opacity: .3; }
+.npd_bs, .npd_c { font-size: 22px; color: #545a56; }
+.npd_c { color: #b42318; }
+.npd_ok { background: var(--bp-green, #0EA768); border-color: var(--bp-green, #0EA768); color: #fff; font-size: 20px; font-weight: 700; }
+.npd_ok:active { background: #0c8f59; }
+.npd.npd_sheet { left: 0 !important; right: 0; bottom: 0; top: auto !important; width: auto; border-radius: 16px 16px 0 0; padding: 10px 10px calc(10px + env(safe-area-inset-bottom)); }
+.npd.npd_sheet:not(.npd_kb) .npd_g, .npd.npd_sheet:not(.npd_kb) .npd_b, .npd.npd_sheet:not(.npd_kb) .npd_q { max-width: 420px; margin-left: auto; margin-right: auto; }
+.npd_kb .npd_kr { display: flex; gap: 5px; justify-content: center; margin-bottom: 5px; }
+.npd_kb .npd_k { flex: 1 1 0; max-width: 74px; height: 58px; font-size: 22px; }
+.npd_kb .npd_sp { flex: 4 1 0; max-width: 360px; font-size: 16px; }
+.npd_kb .npd_ok { flex: 2 1 0; max-width: 160px; font-size: 16px; }
+.npd_kb .npd_c, .npd_kb .npd_bs { max-width: 110px; flex: 1.4 1 0; }
+.hup_search .hup_kb { position: absolute; right: 8px; top: 50%; transform: translateY(-50%); z-index: 2; display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; margin: 0; border: 0; border-radius: 10px; background: transparent; color: #6b716d; font-size: 20px; cursor: pointer; touch-action: manipulation; }
+.hup_search .hup_kb:active { background: #eef0ed; }
+.hup_search .hup_search_clear { right: 54px; }
+.hup_search .hup_search_inp { padding-right: 100px; }
+@media (prefers-reduced-motion: reduce) { .npd_k:active, .npd_qk:active { transform: none; } }

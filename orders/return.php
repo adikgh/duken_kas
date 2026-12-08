@@ -47,12 +47,12 @@
 			<div class="rt_c"><?=t::w('Nothing to return for this order', 'Бұл тапсырыс бойынша қайтаратын тауар жоқ.')?> <a href="/orders/"><?=t::w('Back', 'Артқа')?></a></div>
 		<? else: ?>
 		<div class="rt_c">
-			<? foreach ($lines as $l): if ($l['left'] <= 0) continue; $wt = $l['kg']; $w = (float)$l['weight'];
+			<? foreach ($lines as $l): if ($l['left'] <= 0) continue; $wt = $l['kg']; $w = (float)$l['weight']; $ul = un::lbl(un::frac(@$l['punit']) ? $l['punit'] : 'kg');
 				// салмақты жол: сан кг-мен, 1 кг бағасы = жол сомасы / сатылған кг; дана: бір дананың бағасы
 				$max = $wt ? round($l['left'] * $w, 3) : (int)$l['left']; $per = $wt ? $l['unit'] / $w : $l['unit']; ?>
 			<div class="rt_l" data-id="<?=(int)$l['id']?>" data-per="<?=$h(round($per, 4))?>" data-max="<?=$h($max)?>" data-kg="<?=($wt ? 1 : 0)?>">
-				<div><div class="rt_n"><?=$h($l['name'])?></div><div class="rt_s"><? if ($wt): ?><?=t::w('Sold', 'Сатылды')?> <?=$kgf($l['sold'] * $w)?> кг · <?=t::w('returned', 'қайтарылған')?> <?=$kgf($l['ret'] * $w)?> кг · <?=$m($per)?>/кг<? else: ?><?=t::w('Sold', 'Сатылды')?> <?=(int)$l['sold']?> · <?=t::w('returned', 'қайтарылған')?> <?=(int)$l['ret']?> · <?=$m($l['unit'])?><? endif ?></div></div>
-				<div class="rt_q"><button type="button" class="rt_bt rt_minus" aria-label="−">−</button><input type="text" inputmode="<?=($wt ? 'decimal' : 'numeric')?>" value="0" class="rt_qi" aria-label="<?=t::w('Quantity', 'Саны')?>"><button type="button" class="rt_bt rt_plus" aria-label="+">+</button><span class="rt_u"><?=($wt ? 'кг' : '')?></span></div>
+				<div><div class="rt_n"><?=$h($l['name'])?></div><div class="rt_s"><? if ($wt): ?><?=t::w('Sold', 'Сатылды')?> <?=$kgf($l['sold'] * $w)?> <?=$ul?> · <?=t::w('returned', 'қайтарылған')?> <?=$kgf($l['ret'] * $w)?> <?=$ul?> · <?=$m($per)?>/<?=$ul?><? else: ?><?=t::w('Sold', 'Сатылды')?> <?=(int)$l['sold']?> · <?=t::w('returned', 'қайтарылған')?> <?=(int)$l['ret']?> · <?=$m($l['unit'])?><? endif ?></div></div>
+				<div class="rt_q"><button type="button" class="rt_bt rt_minus" aria-label="−">−</button><input type="text" inputmode="<?=($wt ? 'decimal' : 'numeric')?>" value="0" class="rt_qi" data-num="<?=($wt ? 'kg' : 'qty')?>" data-max="<?=$h($max)?>" aria-label="<?=t::w('Quantity', 'Саны')?>"><button type="button" class="rt_bt rt_plus" aria-label="+">+</button><span class="rt_u"><?=($wt ? $ul : '')?></span></div>
 				<div class="rt_p"><span class="rt_ls">0</span> ₸</div>
 			</div>
 			<? endforeach ?>

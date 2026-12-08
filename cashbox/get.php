@@ -53,11 +53,11 @@
          // бағасы 0 (салмақ белгісіз) не шектен тыс: бұрынғы салмақ терезесі
          if ($kg <= 0 || $kg > 100000) exit('kg:'.json_encode(['id' => (int)$sp['id'], 'price' => $per, 'nm' => strip_tags((string)$sp['name_kz'])], JSON_UNESCAPED_UNICODE));
          stk::q("INSERT INTO `retail_orders_products` (`order_id`, `product_id`, `quantity`, `price`, `weight`) VALUES (?, ?, 1, ?, ?)", [(int)$oid, (int)$sp['id'], $sum, (string)$kg]);
-         exit('yes');
+         exit('yes:'.(int)$sp['id']); // жол жарықтандырылады
       }
       if (!$sp) exit('nf');
-      if (@$sp['unit'] === 'kg') exit('kg:'.json_encode(['id' => (int)$sp['id'], 'price' => (int)$sp['price'], 'nm' => strip_tags((string)$sp['name_kz'])], JSON_UNESCAPED_UNICODE));
-      $_POST['id'] = (string)(int)$sp['id']; $_POST['oid'] = $oid; $_GET['cashbox_add'] = 1;
+      if (un::frac(@$sp['unit'])) exit('kg:'.json_encode(['id' => (int)$sp['id'], 'price' => (int)$sp['price'], 'u' => un::lbl($sp['unit']), 'nm' => strip_tags((string)$sp['name_kz'])], JSON_UNESCAPED_UNICODE));
+      $_POST['id'] = (string)(int)$sp['id']; $_POST['oid'] = $oid; $_GET['cashbox_add'] = 1; $scan_pid = (int)$sp['id'];
    }
 
    // 
@@ -70,7 +70,7 @@
       if ($pitem_d['price']) $price = $pitem_d['price']; else $price = 0;
       // Опт: кг тағам — әр салмақ жеке жол (quantity 1, price = салмақ × 1 кг бағасы)
       $kg = round((float)str_replace(',', '.', (string)@$_POST['kg']), 3);
-      if (@$pitem_d['unit'] === 'kg') {
+      if (un::frac(@$pitem_d['unit'])) {
          if ($kg <= 0 || $kg > 100000) exit('kg');
          $ins = db::query("INSERT INTO `retail_orders_products`(`order_id`, `product_id`, `quantity`, `price`, `weight`) VALUES ('".(int)$oid."', '".(int)$pid."', 1, '".(int)round($kg * (int)$price)."', '$kg')");
          exit($ins ? 'yes' : 'none');
@@ -84,7 +84,7 @@
       if ($retailop) $upd = db::query("UPDATE `retail_orders_products` SET quantity = quantity + 1 WHERE `id` = '".(int)$retailop['id']."'");
       else $ins = db::query("INSERT INTO `retail_orders_products`(`order_id`, `product_id`, `quantity`, `price`) VALUES ('$oid', '$pid', 1, ".(int)$price.")");
       db::query("SELECT RELEASE_LOCK('cart_$oid')");
-      if (@$upd || @$ins) echo 'yes';
+      if (@$upd || @$ins) echo 'yes'.(isset($scan_pid) ? ':'.$scan_pid : ''); // сканер: yes:<тауар id>
       
       exit();
 	}
@@ -175,6 +175,28 @@
       exit($upd ? 'yes' : 'none');
 	}
 
+   // Әмбебап тауар (2026-12-09): базада жоқ тауарды атауы мен бағасын қолмен жазып сату. Рұқсат «price» (жоқ болса PIN).
+   // Жасырын тауар жасалады (product.arh = 2): админ тізімінде, кассада, складта көрінбейді, чек пен есепте атауымен шығады.
+   // Жауап: yes:<тауар id> | val | perm | pin_bad | pin_lock | paid | locked | none
+	if(isset($_GET['cashbox_uni'])) {
+      require_once "../config/perm.php";
+      $oid = (int)@$_POST['oid'];
+      if ($g = cart_guard($oid)) exit($g);
+      $price = (int)round((float)str_replace([',', ' '], ['.', ''], (string)@$_POST['price']));
+      if ($price <= 0 || $price > 100000000) exit('val');
+      $name = mb_substr(trim(preg_replace('/\s+/u', ' ', strip_tags((string)@$_POST['name']))), 0, 80);
+      if ($name === '') $name = 'Әмбебап тауар';
+      $who = perm::check($company, $user_id, 'price', (string)@$_POST['pin']);
+      if ($who !== true && !is_array($who)) exit($who);
+      $p = stk::row("select id from product where company_id = ? and arh = 2 and name_kz = ? limit 1", [(int)$company, $name]);
+      if ($p) $pid = (int)$p['id'];
+      else { stk::q("insert into product (company_id, name_kz, name_ru, price, arh, sale, sale_online) values (?, ?, ?, '0', 2, 0, 0)", [(int)$company, $name, $name]); $pid = stk::id(); }
+      if (!$pid) exit('none');
+      stk::q("INSERT INTO `retail_orders_products` (`order_id`, `product_id`, `quantity`, `price`) VALUES (?, ?, 1, ?)", [$oid, $pid, $price]);
+      order_log($oid, 'line_uni', '', $name.': '.$price.(is_array($who) ? ' · PIN: '.$who['name'] : ''));
+      exit('yes');
+	}
+
    // Жол санын өзгерту (нампад). Бұрын product_item_quantity жолы жоқ тауарда өзгермейтін
 	if(isset($_GET['cashbox_qn'])) {
 		$id = (int)@$_POST['id'];
@@ -205,7 +227,7 @@
       if ($kg <= 0 || $kg > 100000) exit('kg');
       $r = fun::retailop($id);
       $p = $r ? product::product($r['product_id']) : null;
-      if (!$p || @$p['unit'] !== 'kg' || !(float)@$r['weight']) exit('none');
+      if (!$p || !un::frac(@$p['unit']) || !(float)@$r['weight']) exit('none');
       $upd = db::query("UPDATE `retail_orders_products` SET `weight` = '$kg', `quantity` = 1, `price` = '".(int)round($kg * (int)$p['price'])."' WHERE id = '$id'");
       exit($upd ? 'yes' : 'none');
 	}

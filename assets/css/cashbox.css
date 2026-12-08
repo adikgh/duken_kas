@@ -2121,8 +2121,40 @@ input.uc_uin_calc_q:focus{border:1px solid var(--bl	)}
 .np_tab { flex: 1; height: 40px; display: flex; align-items: center; justify-content: center; border: 1px solid var(--bp-line); border-radius: 10px; background: var(--bp-pill); font-size: 14px; font-weight: 600; cursor: pointer; user-select: none; }
 .np_tab_act { background: var(--bp-green); border-color: var(--bp-green); color: #fff; }
 .np_keys { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 8px; }
-.np_k { height: 52px; border: 1px solid var(--bp-line); border-radius: 10px; background: #fff; font-size: 22px; font-weight: 600; cursor: pointer; touch-action: manipulation; }
+.np_k { height: 64px; border: 1px solid var(--bp-line); border-radius: 10px; background: #fff; font-size: 22px; font-weight: 600; cursor: pointer; touch-action: manipulation; }
 .np_k:active { background: var(--bp-pill); transform: scale(.96); }
 .np_k:disabled { visibility: hidden; }
 .np_del { width: 100%; margin-top: 10px; height: 40px; border: 1px dashed #e3a39c; border-radius: 10px; background: #fff; color: #b42318; font-weight: 600; cursor: pointer; }
 .kg_box .kg_s.dsp_n { display: none; }
+
+/* np_ask: жылдам мәндер (кг: 0,5 / 1 / 1,5 / 2) */
+.np_qks { display: flex; gap: 6px; margin-top: 8px; } .np_qks:empty { display: none; }
+.np_qk { flex: 1; height: 48px; border: 1px solid var(--bp-green); border-radius: 10px; background: #e9f7f0; color: #08794b; font: inherit; font-size: 16px; font-weight: 700; cursor: pointer; touch-action: manipulation; }
+.np_qk:active { transform: scale(.95); }
+.np_pop .kg_box { max-width: 360px; }
+/* Сканерленген жол: қысқа жасыл жарық */
+.uc_ui.uc_scan { animation: uc_scan 1.2s ease; }
+@keyframes uc_scan { 0%, 40% { background: #d9f5e6; box-shadow: inset 4px 0 0 var(--bp-green); } 100% { background: transparent; box-shadow: none; } }
+@media (prefers-reduced-motion: reduce) { .uc_ui.uc_scan { animation: none; background: #d9f5e6; } }
+
+/* Сенсорлы касса (15.6", 1366×768 / 1920×1080, пернетақтасыз): саусақпен басуға ыңғайлы өлшемдер. Тышқанмен істейтін компьютерге әсер етпейді. */
+@media (any-pointer: coarse) and (min-width: 1024px) {
+	.hup_rcti { height: 52px; padding: 0 20px; font-size: 15px; }
+	.hup_rct { gap: 8px; }
+	.hup_rcbi { min-height: 92px; padding: 12px 14px; font-size: 15px; }
+	.hup_rcbi > div:last-child { font-size: 15px; font-weight: 600; }
+	.cash_bl1 .uc_uin_cn { width: 52px; height: 52px; font-size: 18px; }
+	.cash_bl1 .cb_tool { height: 48px; padding: 0 16px; font-size: 14px; }
+	.cash_bl1_rbr .btn { height: 64px; min-height: 64px; font-size: 20px; }
+	.pm_grid .pm_i { height: 72px; }
+	.pm_q { height: 56px; font-size: 16px; }
+	.sel_promo .rd_seg .rd_s { height: 52px; }
+	.hup_search .hup_search_inp { height: 52px; font-size: 16px; }
+}
+/* Себеттегі сома жаңа жолға бөлінбейді */
+.cash_bl1 .cashbox_sum, .cash_bl1 .cashbox_pr { white-space: nowrap; }
+
+/* Әмбебап тауар: санаттар қатарындағы батырма, нампад терезесіндегі атау өрісі */
+.hup_rcti.cb_uni{ --pc: var(--cl, #0c8f59); background: transparent; border: 1.5px dashed var(--pc); color: var(--pc); font-family: inherit; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; }
+.np_txt{ width: 100%; height: 46px; margin: 0 0 10px; padding: 0 14px; border: 1.5px solid rgba(0,0,0,.14); border-radius: 10px; font: inherit; font-size: 16px; background: #fff; color: inherit; box-sizing: border-box; }
+.np_txt:focus{ outline: none; border-color: var(--cl, #0c8f59); }

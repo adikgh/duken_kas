@@ -55,7 +55,7 @@ $(function () {
       var m = $(this).attr('data-m') == 'amt' ? 'amt' : 'pct'
       box.find('.rd_mode').attr('data-val', m)
       box.find('.rd_unit').text(m == 'amt' ? '₸' : '%')
-      box.find('.rd_val').attr('placeholder', m == 'amt' ? 'Жеңілдік, ₸' : 'Жеңілдік, %')
+      box.find('.rd_val').attr('placeholder', m == 'amt' ? 'Жеңілдік, ₸' : 'Жеңілдік, %').attr('data-max', m == 'amt' ? '' : '100')
       apply()
    })
    box.on('input', '.rd_val', function () { this.value = this.value.replace(/[^\d.,]/g, ''); apply() })

@@ -10,7 +10,8 @@
 		$out = function ($ok, $d = []) { exit(json_encode(array_merge(['ok' => $ok], $d), JSON_UNESCAPED_UNICODE)); };
 		if ($_SERVER['REQUEST_METHOD'] !== 'POST') $out(false, ['msg' => 'POST']);
 		if (!shl::csrf_ok()) $out(false, ['msg' => 'Бетті жаңартып, қайта көріңіз', 'code' => 'csrf']);
-		$num = function ($v, $max = 100000000) { $v = preg_replace('/[^\d]/', '', (string)$v); return $v === '' ? null : min((int)$v, $max); };
+		require_once __DIR__.'/../config/inp.php';
+		$num = function ($v, $max = 100000000) { return inp::int($v, $max); }; // тек сан (бос орын рұқсат); әріп болса null → қате
 		$lock = function ($k) { stk::q("select get_lock(?, 5)", [$k]); };
 		$unlock = function ($k) { stk::q("select release_lock(?)", [$k]); };
 
