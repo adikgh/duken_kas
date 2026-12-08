@@ -1,79 +1,35 @@
 <? include "../config/core.php";
 
-	// 
+	// Сату тізімі (кассадағы «Тапсырыстар»): админдегі тізіммен бірдей — кесте жолдары + оң жақ ақпарат панелі (orders/sl_lib.php)
 	if (!$user_id) header('location: /');
 
 	$cmp = fun::company($company);
-	$open = true; $result = 0;
 	if ($cmp['ins_dt'] != null && $cmp['end_dt'] != null) {
 		$result = intval((strtotime($cmp['end_dt']) - strtotime(date("d.m.Y"))) / (60*60*24));
 		if ($result <= 0) header('location: /exit.php');
 	}
 
-
-
-	// Точкаға бекітілген оператор (company_staff.branch_id) тек өз точкасының тапсырыстарын көреді (URL арқылы да басқасы ашылмайды).
-	// Точкасы жоқ оператор (Барлық точка) барлық точканы көреді, әдепкі — «Барлығы». Кассада таңдалған точка (pos_mb) мұнда әсер етпейді.
-	// 2026-12-05: бұрын show_branch = 0 болса, точкасы жоқ оператор кассадағы соңғы точкаға құлыпталып қалатын.
+	// Точкаға бекітілген оператор (company_staff.branch_id) тек өз точкасының тапсырыстарын көреді. Точкасы жоқ оператор барлық точканы көреді.
 	$own_branch = (int)@$user_right['branch_id'];
 	$branch_lock = $own_branch > 0;
-	if ($branch_lock) $_GET['branch'] = $own_branch;
-	// Точка біреу ғана болса, сүзгі шықпайды
 	$br_names = [];
 	$brq = db::query("select id, name from company_branch where company_id = '$company' order by number asc, id asc");
 	while ($brq && $brr = mysqli_fetch_assoc($brq)) $br_names[(int)$brr['id']] = $brr['name'];
-	$branch_cnt = count($br_names);
-	if (@$_GET['branch'] && !isset($br_names[(int)$_GET['branch']])) unset($_GET['branch']);
-	if (@$_GET['branch']) $_GET['branch'] = (int)$_GET['branch'];
+	$sel_br = $branch_lock ? $own_branch : (int)@$_GET['branch'];
+	if ($sel_br && !isset($br_names[$sel_br])) $sel_br = 0;
 
-   	$type = @$_GET['type'];
-
-	// if (@$_GET['time']) {
-	// 	$time_sort = $_GET['time'];
-	// 	$start_cdate = date('Y-m-d 06:00:00', strtotime("$date $time_sort day"));
-	// 	$end_cdate = date('Y-m-d 06:00:00', strtotime("$start_cdate +1 day"));
-	// }
-	if (@$_GET['time']) {
-		$time_sort = $_GET['time'];
-		$start_cdate = date('Y-m-d 06:00:00', strtotime("$time_sort"));
-		$end_cdate = date('Y-m-d 06:00:00', strtotime("$start_cdate +1 day"));
-	}
-
-
-	$now_dt = date('Y-m-d H:i:s');
-	$dt_cond = "ins_dt BETWEEN '$start_cdate' and '$end_cdate'";
-	// Төленбеген: таңдалған күннің төленбеген тапсырыстары (?unpaid=1), отказдар есепке кірмейді
-	$unp_cond = "payment_method = 'unpaid' and (order_status is null or order_status not in (5, 6, 10))";
-	$unp_cnt = mysqli_num_rows(db::query("select id from retail_orders where company_id = '$company'".($branch_lock ? " and branch_id = '$own_branch'" : "")." and ins_dt BETWEEN '$start_cdate' and '$end_cdate' and $unp_cond"));
-	if (@$_GET['unpaid']) $dt_cond .= " and $unp_cond";
-
-	if (@$_GET['branch']) {
-		$sbranch = $_GET['branch'];
-
-		if (@$_GET['status']) {
-			$status = $_GET['status'];
-			$orders = db::query("select * from retail_orders where $dt_cond and order_status = '$status' and company_id = '$company' and branch_id = '$sbranch' order by number desc");
-		} else $orders = db::query("select * from retail_orders where $dt_cond and paid = 1 and company_id = '$company' and branch_id = '$sbranch' order by number desc");
-	} else {
-		if (@$_GET['status']) {
-			$status = $_GET['status'];
-			$orders = db::query("select * from retail_orders where $dt_cond and order_status = '$status' and company_id = '$company'  order by number desc");
-		} else $orders = db::query("select * from retail_orders where $dt_cond and paid = 1 and company_id = '$company' order by number desc");
-	}
-
-
-
-
-	$allorder['total'] = 0;
-	$allorder['pay_qr'] = 0;
-	$allorder['pay_cash'] = 0;
-
+	require_once __DIR__.'/sl_lib.php';
+	// әдепкі: бүгінгі жұмыс күні (sl::where d1/d2 жоқ болса бүгінді алады)
+	[$f, $where] = sl::where($_GET, ['company' => (int)$company, 'paid_only' => true, 'branch' => $sel_br]);
+	$d_all = sl::load($where);
+	$cashiers = sl::cashiers($company);
+	$rt_on = false; require_once __DIR__.'/../config/retail_return.php'; $rt_on = rtn::ok();
 
 	// site setting
 	$menu_name = 'orders';
 	$pod_menu_name = 'main';
-	$css = ['orders', 'accept'];
-	$js = ['orders', 'accept'];
+	$css = ['orders', 'saleslist'];
+	$js = ['orders', 'saleslist'];
 ?>
 <? include "../block/header.php"; ?>
 
@@ -85,188 +41,38 @@
 			</div>
 		</div>
 
-		<!-- <div class="bl_c">
-			<div class="pp_cont">
-				<div class="uc_uin_other pp_total"></div>
-				<div class="uc_uin_other pp_qr"></div>
-				<div class="uc_uin_other pp_nal"></div>
-			</div>
-		</div> -->
-	
 		<div class="bl_c">
-
-			<div class="">
-				<div class="uc_ui uc_ui69">
-					<!-- <div class="btn cashbox_pay" style="margin-right: 15px;">Новый заказ</div> -->
-
-
-							<div class="uc_uin_other">
-								<div class="form_im">
-									<input class="form_dt on_sort_time" type="date" name="" id="" value="<?=date('Y-m-d', strtotime("$start_cdate"))?>">
-								</div>
-					</div>
-
-					<div class="uc_uin_other">
-						<? $unp_q = $_GET; if (@$_GET['unpaid']) unset($unp_q['unpaid']); else $unp_q['unpaid'] = 1; ?>
-						<a class="pre_tab unp_tab <?=(@$_GET['unpaid'] ? 'pre_tab_act' : '')?>" href="/orders/<?=($unp_q ? '?'.http_build_query($unp_q) : '')?>"><i class="fal fa-wallet"></i> <?=t::w('Unpaid', 'Төленбеген')?><?=($unp_cnt ? ' <b>'.$unp_cnt.'</b>' : '')?></a>
-					</div>
-
-					<? require_once __DIR__.'/../config/retail_return.php'; if (rtn::ok()): // Қайтарулар: қайтару құжаттарының тізімі ?>
-					<div class="uc_uin_other">
-						<a class="pre_tab" href="/orders/returns.php"><i class="fal fa-undo"></i> <?=t::w('Returns', 'Қайтарулар')?></a>
-					</div>
-					<? endif ?>
-
-					<? if (!$branch_lock && $branch_cnt > 1): // точка сүзгісі: Барлығы | Точка 1 | Точка 2 (басқа сүзгілер сақталады) ?>
-					<div class="uc_uin_other or_brs">
-						<? $bq_all = $_GET; unset($bq_all['branch']); $cur_br = (int)@$_GET['branch']; ?>
-						<a class="pre_tab <?=(!$cur_br ? 'pre_tab_act' : '')?>" href="/orders/<?=($bq_all ? '?'.htmlspecialchars(http_build_query($bq_all)) : '')?>"><i class="fal fa-store"></i> <?=t::w('All', 'Барлығы')?></a>
-						<? foreach ($br_names as $bid => $bnm): $bq = $bq_all; $bq['branch'] = $bid; ?>
-						<a class="pre_tab <?=($cur_br == $bid ? 'pre_tab_act' : '')?>" href="/orders/?<?=htmlspecialchars(http_build_query($bq))?>"><?=htmlspecialchars($bnm)?></a>
-						<? endforeach ?>
-					</div>
-					<? endif ?>
-
-					<div class="uc_uin_other">
-						<select name="status" class="on_sort_status">
-							<option data-id="" value=""><?=t::w('Status: all', 'Статус: барлығы')?></option>
-							<? // статус түстері — карточкадағы түстермен бірдей ?>
-							<? if (!isset($st_colors_db)) { $st_colors_db = []; $stc_q = db::query("select name_ru, clr from retail_orders_status"); while ($stc = mysqli_fetch_assoc($stc_q)) $st_colors_db[trim($stc["name_ru"])] = $stc["clr"]; } $st_colors_f = $st_colors_db; // түстер базадан: retail_orders_status.clr ?>
-							<? $orders_status = db::query("select * from retail_orders_status where id in (4, 5) order by number asc"); // дүкен (013): Сатылды, Бас тарту ?>
-							<? while ($orders_status_d = mysqli_fetch_assoc($orders_status)): ?><? if (trim($orders_status_d['name_ru']) == 'Вопрос' && @$order_sts['id'] != $orders_status_d['id'] && @$_GET['status'] != $orders_status_d['id']) continue; // «Вопрос» тізімде көрсетілмейді, базада қалады ?>
-								<? $f_nm = trim($orders_status_d['name_ru']); $f_clr = isset($st_colors_f[$f_nm]) ? $st_colors_f[$f_nm] : (isset($st_colors_f[trim($orders_status_d['name_kz'])]) ? $st_colors_f[trim($orders_status_d['name_kz'])] : $orders_status_d['clr']); ?>
-								<option data-id="<?=$orders_status_d['id']?>" data-clr="<?=htmlspecialchars((string)$f_clr)?>" <?=(@$_GET['status'] == $orders_status_d['id']?'selected':'')?> value="" ><?=t::w('st:'.$orders_status_d['name_ru'], $orders_status_d['name_ru'])?></option>
-							<? endwhile ?>
-						</select>
-					</div>
-					
-					
-					<div class="uc_us">
-						<div class="form_im uc_usn">
-							<input class="form_txt order_search_in" type="text" placeholder="<?=t::w('Search', 'Іздеу')?>" >
-							<i class="fal fa-search form_icon"></i>
-						</div>
-					</div>
-
-					<div class="uc_uin_other">
-						<? /* Карточка / тізім ауыстыру батырмасы: әзірге өшірулі
-						<div class="or_view_btn" title="<?=t::w('Cards / list', 'Карточка / тізім')?>"><i class="far fa-list"></i><i class="far fa-th-large"></i></div>
-						*/ ?>
-					</div>
-
-				</div>
+			<? if ($rt_on || (!$branch_lock && count($br_names) > 1)): ?>
+			<div class="sl_tabs">
+				<? if ($rt_on): ?><a class="pre_tab" href="/orders/returns.php"><i class="fal fa-undo"></i> Қайтарулар</a><? endif ?>
+				<? if (!$branch_lock && count($br_names) > 1): $bq = $_GET; unset($bq['branch']); ?>
+					<a class="pre_tab <?=(!$sel_br ? 'pre_tab_act' : '')?>" href="/orders/<?=($bq ? '?'.htmlspecialchars(http_build_query($bq)) : '')?>"><i class="fal fa-store"></i> Барлығы</a>
+					<? foreach ($br_names as $bid => $bnm): $bq2 = $bq; $bq2['branch'] = $bid; ?>
+					<a class="pre_tab <?=($sel_br == $bid ? 'pre_tab_act' : '')?>" href="/orders/?<?=htmlspecialchars(http_build_query($bq2))?>"><?=htmlspecialchars($bnm)?></a>
+					<? endforeach ?>
+				<? endif ?>
 			</div>
-
+			<? endif ?>
+			<?=sl::form($f, $cashiers, ['branch' => (!$branch_lock ? $sel_br : 0)])?>
 		</div>
 
-		<div class="bl_c bl_ors dsp_n">
-			<div class="uc_u"></div>
-		</div>
-
-		<div class="bl_c bl_orm">
-
-			<div class="uc_u">
-
-				<? if ($orders != ''): ?>
-					<? if (mysqli_num_rows($orders) != 0): ?>
-						<? while ($buy_d = mysqli_fetch_assoc($orders)): ?>
-							<? include __DIR__."/card.php"; ?>
-							<?	
-								if (in_array((int)$buy_d['order_status'], [6, 10])) $allorder['total'] = $allorder['total'] + (int)@$buy_d['kept_sum']; // отказ: тек бізде қалған ақша
-								elseif ($buy_d['order_status'] != 5) {
-									$allorder['total'] = $allorder['total'] + $buy_d['total'];
-									$allorder['pay_qr'] = $allorder['pay_qr'] + $buy_d['pay_qr'];
-									$allorder['pay_cash'] = $allorder['pay_cash'] + $buy_d['pay_cash'];
-								}
-							?>
-
-						<? endwhile ?>
-					<? else: ?> <div class="ds_nr"><i class="fal fa-none"></i><p><?=t::w('Day off', 'демалыс')?></p></div> <? endif ?>
-				<? else: ?> <div class="ds_nr"><i class="fal fa-none"></i><p><?=t::w('Day off', 'демалыс')?></p></div> <? endif ?>
-
+		<div class="bl_c">
+			<div class="uc_u sl_list">
+				<? if ($d_all['rows']): echo sl::table($d_all, $cashiers); else: ?>
+					<div class="ds_nr"><i class="fal fa-inbox"></i><p>Бұл күні сатылым жоқ</p></div>
+				<? endif ?>
 			</div>
-
 		</div>
 
 	</div>
 
-	<script>
-		// Карточка / тізім көрінісі (таңдау есте қалады)
-		(function(){
-			var k = 'or_view'; // try { if (localStorage.getItem(k) == 'list') document.body.classList.add('or_list') } catch (e) {} // тізім көрінісі әзірге өшірулі
-			$(document).on('click', '.or_view_btn', function(){
-				document.body.classList.toggle('or_list')
-				try { localStorage.setItem(k, document.body.classList.contains('or_list') ? 'list' : 'card') } catch (e) {}
-			})
-		})()
-			// Карточкадағы статус таңдауы: әдемі тізім. Ішінде бұрынғы select қалады, change сол арқылы жүреді
-			$(function(){
-				function esc(t){ return $('<i>').text(t).html() }
-				function item(o){
-					var c = $(o).attr('data-clr')
-					return (c ? '<em class="cr_dot" style="background:' + esc(c) + '"></em>' : '') + '<b>' + esc($.trim($(o).text())) + '</b>'
-				}
-				// scope: карточкалар (жаңартылған карточкаға да қайта шақырылады)
-				window.or_dd = function(scope){ $(scope).find('select.on_status').each(function(){
-					var sel = $(this), box = $('<div class="cr_dd cr_st"><div class="cr_btn"></div><div class="cr_list"></div></div>')
-					if (sel.prop('disabled')) box.addClass('cr_dis')
-					sel.find('option').each(function(i){ box.find('.cr_list').append($('<div class="cr_opt"></div>').attr('data-i', i).html(item(this))) })
-					function show(){ var o = sel.find('option:selected')[0]; box.find('.cr_btn').html('<span class="cr_v"><b>' + esc($.trim($(o).text())) + '</b></span><i class="far fa-chevron-down"></i>'); box.find('.cr_opt').removeClass('cr_act').eq(sel.prop('selectedIndex')).addClass('cr_act') }
-					show(); sel.hide().after(box)
-					box.on('click', '.cr_btn', function(e){ e.stopPropagation(); if (box.hasClass('cr_dis')) return; sel.find('option').each(function(i){ var lu = $(this).attr('data-unp') == '1' && i != sel.prop('selectedIndex'); box.find('.cr_opt').eq(i).toggleClass('cr_lock_u', lu).toggleClass('cr_lock', lu) }); $('.cr_dd').not(box).removeClass('cr_open'); box.toggleClass('cr_open') })
-					box.on('click', '.cr_opt', function(e){ e.stopPropagation(); var i = +$(this).attr('data-i'); if ($(this).hasClass('cr_lock_u')) { mess('<?=t::w('Unpaid order cannot be completed', 'Төленбеген тапсырысты аяқтауға болмайды')?>'); return } box.removeClass('cr_open'); if (i == sel.prop('selectedIndex')) return; sel.prop('selectedIndex', i).trigger('change'); show() })
-				}) }
-				or_dd($('.or_card'))
-				$(document).on('click', function(){ $('.cr_dd').removeClass('cr_open') })
-			})
-		$(document).ready(function() {
-			$('.pp_total').html('<?=t::w('Total', 'Жалпы')?>: <?=$allorder['total']?> ₸');
-			$('.pp_qr').html('QR: <?=$allorder['pay_qr']?> ₸');
-			$('.pp_nal').html('<?=t::w('Cash short', 'Нал')?>: <?=$allorder['pay_cash']?> ₸');
-		})
-	</script>
-
+	<style>
+		.sl_tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+		.uc_u.sl_list { display: block; background: transparent; box-shadow: none; }
+		@media (min-width: 900px) { .sl_f { flex-direction: row; flex-wrap: wrap; align-items: flex-end; } .sl_f .sl_row { flex: 1 1 300px; } .sl_f .sl_row:last-child { flex: 0 1 240px; } }
+	</style>
 
 <? include "../block/footer.php"; ?>
 
-	<? include __DIR__."/accept_pop.php"; // сайттан келген тапсырысты қабылдау терезесі ?>
+	<?=sl::shell()?>
 	<? include_once "../shift/lib.php"; include "../shift/ov.php"; // смена ашық емес болса төлем қабылдағанда «Сменаны ашу» терезесі ?>
-
-	<!--  -->
-	<div class="pop_bl pop_bl2 cashbox_pay_block">
-		<div class="pop_bl_a cashbox_pay_back"></div>
-		<div class="pop_bl_c">
-			<div class="head_c">
-				<h4><?=t::w('Payment', 'Төлем')?></h4>
-				<div class="btn btn_dd cashbox_pay_back"><i class="fal fa-times"></i></div>
-			</div>
-			<div class="pop_bl_cl">
-				<div class="form_c">
-
-					<div class="">
-						<div class="form_im">
-							<div class="form_span"><?=t::w('Order number:', 'Тапсырыс нөмірі:')?></div>
-							<input type="tel" class="form_txt fr_number2 order_number_sel" placeholder="0" value="" data-val="">
-							<i class="fal fa-solar-panel form_icon"></i>
-						</div>
-						<div class="form_im ">
-							<div class="form_span"><?=t::w('Total price:', 'Жалпы баға:')?></div>
-							<input type="tel" class="form_txt fr_price btype_totol" placeholder="0" data-val="0">
-							<i class="fal fa-tenge form_icon"></i>
-						</div>
-						<div class="form_im ">
-							<div class="form_span"><?=t::w('Prepayment:', 'Алдын ала төлем (предоплата):')?></div>
-							<input type="tel" class="form_txt fr_price btype_qr" placeholder="0" value="" data-val="">
-							<i class="fal fa-tenge form_icon"></i>
-						</div>
-					</div>
-
-					<div class="form_im">
-						<div class="btn cashbox_pay2" data-branch="<?=$branch?>"><i class="far fa-check"></i><span><?=t::w('Save', 'Сақтау')?></span></div>
-					</div>
-
-				</div>
-
-			</div>
-		</div>
-	</div>

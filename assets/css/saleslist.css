@@ -1,0 +1,75 @@
+/* Сату тізімі мен ақпарат панелі. БҰЛ ФАЙЛ adm.duken.c және pos.duken.c assets/css/ ішінде БІРДЕЙ (cmp) */
+.sl_f { display: flex; flex-direction: column; gap: 8px; padding: 12px; margin-bottom: 10px; background: #fff; border: 1px solid #e6e8e4; border-radius: 12px; }
+.sl_row { display: flex; gap: 8px; }
+.sl_row > * { flex: 1; min-width: 0; }
+.sl_row label { display: flex; flex-direction: column; gap: 2px; font-size: 12px; color: #767c78; }
+.sl_f input, .sl_f select { height: 40px; padding: 0 10px; border: 1px solid #e6e8e4; border-radius: 10px; background: #f6f7f5; font-size: 14px; width: 100%; }
+.sl_f .btn { height: 40px; justify-content: center; }
+.sl_f select, .sl_f input { font-family: inherit; font-weight: 400; color: #1c1f1d; }
+.sl_tw { overflow-x: auto; background: #fff; border: 1px solid #e6e8e4; border-radius: 14px; }
+.sl_t { width: 100%; border-collapse: collapse; font-size: 14px; }
+.sl_t th { background: #f6f7f5; text-align: left; font-size: 12px; font-weight: 600; color: #767c78; padding: 10px 12px; white-space: nowrap; }
+.sl_t td { padding: 10px 12px; border-top: 1px solid #eef0ee; vertical-align: middle; }
+.sl_row_o { cursor: pointer; }
+.sl_row_o:hover, .sl_row_o.sl_on { background: #f6f7f5; }
+.sl_row_o:focus-visible { outline: 2px solid #0EA768; outline-offset: -2px; }
+.sl_t .sl_r { text-align: right; white-space: nowrap; }
+.sl_n { font-weight: 700; white-space: nowrap; }
+.sl_dt { white-space: nowrap; color: #545a56; }
+.sl_dt b { color: #1c1f1d; font-weight: 600; }
+.sl_sum { font-weight: 700; }
+.sl_pm { max-width: 220px; }
+.sl_mut { color: #9aa09c; }
+.sl_b { display: inline-block; padding: 3px 9px; border-radius: 8px; font-size: 12px; font-weight: 600; white-space: nowrap; }
+.sl_b_ok { background: #e7f6ee; color: #0c7a4b; }
+.sl_b_r { background: #fdecea; color: #b42318; }
+.sl_b_p { background: #fff1e6; color: #c2410c; }
+.sl_b_d { background: #fff4e5; color: #b45309; }
+.sl_b_w { background: #eef0ee; color: #545a56; }
+/* әрекет бағаны: екі белгі әрқашан бір енде (қайтару жоқ жолда бос орын қалады) */
+.sl_t th.sl_act, .sl_t td.sl_act { width: 84px; min-width: 84px; text-align: right; white-space: nowrap; }
+.sl_acts { display: inline-flex; gap: 4px; justify-content: flex-end; }
+.sl_a { display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; border: 0; border-radius: 8px; background: transparent; color: #545a56; cursor: pointer; font-size: 14px; }
+a.sl_a:hover { background: #e6e8e4; color: #0c8f59; }
+.sl_a_off { cursor: default; }
+.sl_row_o.sl_on { box-shadow: inset 3px 0 0 #0EA768; }
+/* оң жақ панель: Berik pop_bl / pop_bl2 компоненті */
+.sl_pop .pop_bl_c { display: flex; flex-direction: column; max-width: 460px; }
+.sl_pop .pop_bl_c > .head_c { flex-shrink: 0; padding: 22px 24px 14px; margin: 0; }
+.sl_pop .pop_bl_cl { flex: 1 1 auto; min-height: 0; overflow-y: auto; padding: 16px 24px 28px; }
+.sl_pt { font-size: 22px; }
+.sp_h { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; color: #545a56; font-size: 14px; }
+.sp_meta { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 14px 0 6px; }
+.sp_meta > div { background: #f6f7f5; border-radius: 10px; padding: 8px 10px; min-width: 0; }
+.sp_meta small { display: block; color: #767c78; font-size: 11px; margin-bottom: 2px; }
+.sp_meta b { font-size: 13px; font-weight: 600; word-break: break-word; }
+.sp_sec { margin: 18px 0 6px; font-weight: 700; font-size: 14px; }
+.sp_lines { border-top: 1px solid #e6e8e4; }
+.sp_l { display: flex; justify-content: space-between; gap: 12px; padding: 9px 0; border-bottom: 1px dashed #e6e8e4; }
+.sp_ln { min-width: 0; font-size: 14px; }
+.sp_ln small { display: block; color: #767c78; font-size: 12px; margin-top: 2px; }
+.sp_ls { white-space: nowrap; font-weight: 600; font-size: 14px; }
+.sp_tot { margin-top: 10px; padding: 4px 16px; background: #f8fafc; border: 1px solid #e6e8e4; border-radius: 12px; }
+.sp_tot .uc_uil2_trc { border-top: 0; padding: 0; }
+.sp_tot .uc_uil2_trt, .sp_tot .uc_uil2_trb { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 7px 0; border: 0; min-height: 0; height: auto; }
+.sp_tot .uc_uil2_trt + .uc_uil2_trt { border-top: 1px dashed #e6e8e4; }
+.sp_tot .uc_uil2_trb { border-top: 1px solid #e6e8e4; padding-top: 10px; }
+.sp_tot .uc_uil2_trt1 { flex: 1; width: auto; color: #545a56; font-size: 14px; }
+.sp_tot .uc_uil2_trt2 { display: none; }
+.sp_tot .uc_uil2_trt3 { flex: 0 0 auto; width: auto; border: 0; font-weight: 600; font-size: 14px; color: #1c1f1d; text-align: right; }
+.sp_tot .or_sub .uc_uil2_trt1 { padding-left: 12px; font-size: 13px; }
+.sp_tot .or_sub .uc_uil2_trt3 { font-size: 13px; font-weight: 500; }
+.sp_tot .uc_uil2_trb .uc_uil2_trt1 { font-size: 16px; font-weight: 700; color: #1c1f1d; }
+.sp_tot .uc_uil2_trb .uc_uil2_trt3 { font-size: 20px; font-weight: 700; color: #1c1f1d; }
+.sp_note { margin-top: 10px; padding: 8px 12px; background: #fff4e5; border-radius: 10px; font-size: 13px; color: #8a4b08; }
+.sp_ret { padding: 9px 12px; margin-bottom: 6px; background: #fdecea; border-radius: 10px; font-size: 13px; }
+.sp_rh { display: flex; gap: 10px; align-items: baseline; }
+.sp_rh span { color: #767c78; flex: 1; }
+.sp_rs { color: #b42318; }
+.sp_ri { display: flex; justify-content: space-between; gap: 10px; color: #545a56; margin-top: 3px; }
+.sp_rm { margin-top: 4px; color: #767c78; font-size: 12px; }
+.sp_act { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 20px; }
+.sp_act .btn { flex: 1 1 140px; justify-content: center; }
+.sp_pay { display: flex; flex-wrap: wrap; gap: 8px; }
+.sp_pay .btn { flex: 1 1 120px; justify-content: center; }
+.sp_empty { color: #9aa09c; padding: 12px 0; }

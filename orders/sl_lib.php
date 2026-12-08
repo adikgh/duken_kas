@@ -1,0 +1,209 @@
+<? // Сату тізімі: сүзгі, кесте жолдары, ақпарат панелі. БҰЛ ФАЙЛ adm.duken.c/orders/ және pos.duken.c/orders/ ішінде БІРДЕЙ (cmp).
+	// Сайтқа тән нәрсе config/sl_site.php-де: SL_RETURN_URL (қайтару беті), SL_CAN_PAY (төленбегенді «Төледі» дегізу).
+	require_once __DIR__.'/../config/sl_site.php';
+	if (!class_exists('roles')) require_once __DIR__.'/../config/roles.php';
+	require_once __DIR__.'/tot.php';
+
+	class sl {
+		public static function h($v) { return htmlspecialchars((string)$v, ENT_QUOTES, 'UTF-8'); }
+		public static function m($v) { return or_money($v); }
+		// Сан: 1,2 / 3
+		public static function n($v, $d = 3) { return str_replace('.', ',', rtrim(rtrim(number_format((float)$v, $d, '.', ''), '0'), '.')) ?: '0'; }
+		public static function pm_names() { return ['cash' => 'Қолма-қол', 'qr' => 'Kaspi QR', 'transfer' => 'Карта / аударым', 'mixed' => 'Аралас', 'mix' => 'Аралас', 'red' => 'RED', 'unpaid' => 'Төленбеген', 'debt' => 'Қарыз']; }
+
+		// Жұмыс күні (06:00-ден): бүгінгі күн
+		public static function today() { return date('Y-m-d', time() - 6 * 3600); }
+
+		// GET -> сүзгі мәндері + WHERE. $opt: company, paid_only (кассада тек төленгені), branch (мәжбүрлі точка)
+		public static function where(array $get, array $opt) {
+			$company = (int)$opt['company'];
+			$dre = '/^\d{4}-\d{2}-\d{2}$/';
+			$d1 = preg_match($dre, (string)@$get['d1']) ? $get['d1'] : '';
+			$d2 = preg_match($dre, (string)@$get['d2']) ? $get['d2'] : '';
+			if (!$d1 && !$d2) $d1 = $d2 = self::today();
+			if (!$d1) $d1 = $d2; if (!$d2 || $d2 < $d1) $d2 = $d1;
+			$f = ['d1' => $d1, 'd2' => $d2, 'cashier' => (int)@$get['cashier'], 'q' => trim(mb_substr(strip_tags((string)@$get['q']), 0, 30)),
+				'pm' => in_array(@$get['pm'], ['cash', 'qr', 'transfer', 'mixed', 'debt', 'unpaid'], true) ? $get['pm'] : '',
+				'ss' => in_array(@$get['ss'], ['paid', 'returned', 'partial', 'debt'], true) ? $get['ss'] : '',
+				'status' => in_array((int)@$get['status'], [4, 5], true) ? (int)$get['status'] : 0,
+				'branch' => (int)(@$opt['branch'] ?: @$get['branch'])];
+			$s = date('Y-m-d 06:00:00', strtotime($d1)); $e = date('Y-m-d 06:00:00', strtotime($d2.' +1 day'));
+			$w = "ins_dt BETWEEN '$s' and '$e' and company_id = '$company'";
+			if ($f['status']) $w .= " and order_status = '".$f['status']."'";
+			if ($f['branch']) $w .= " and branch_id = '".$f['branch']."'";
+			// ашық (төленбеген) себет тауарсыз тізімде шықпайды; кассада тек төленгені
+			$w .= !empty($opt['paid_only']) ? " and paid = 1" : " and (paid = 1 or exists (select 1 from retail_orders_products ep where ep.order_id = retail_orders.id))";
+			$rr_sum = "(select ifnull(sum(rr.total), 0) from retail_return rr where rr.order_id = retail_orders.id)";
+			$rr_open = "exists (select 1 from retail_orders_products op where op.order_id = retail_orders.id and op.quantity - ifnull((select sum(ri.qty) from retail_return_item ri where ri.order_product_id = op.id), 0) > 0.0001)"; // қайтарылмаған жол бар (саны бөлшек)
+			if ($f['cashier']) $w .= " and user_id = '".$f['cashier']."'";
+			if ($f['pm']) $w .= " and payment_method = '".$f['pm']."'";
+			if ($f['ss'] == 'debt') $w .= " and debt_sum > 0";
+			elseif ($f['ss'] == 'returned') $w .= " and $rr_sum > 0 and ($rr_sum >= total or not $rr_open)";
+			elseif ($f['ss'] == 'partial') $w .= " and $rr_sum > 0 and $rr_sum < total and $rr_open";
+			elseif ($f['ss'] == 'paid') $w .= " and paid = 1 and number is not null and debt_sum = 0 and (order_status is null or order_status <> 5) and $rr_sum = 0";
+			if ($f['q'] !== '') {
+				$qd = preg_replace('/\D+/', '', $f['q']);
+				if (strlen($qd) == 11 && in_array($qd[0], ['7', '8'])) $qd = substr($qd, 1);
+				$qc = [];
+				if ($qd !== '' && strlen($qd) <= 9) $qc[] = "number = '".(int)$qd."'"; // чек нөмірі (точка белгісі алынып тасталады)
+				if (strlen($qd) >= 4) $qc[] = "phone like '%$qd%'";
+				$w .= $qc ? " and (".implode(' or ', $qc).")" : " and 0";
+			}
+			return [$f, $w];
+		}
+
+		// Тізім: жолдар + қайтарулар (order_id => ['t','rf']) + қайтарылмаған жолы барлар + тауар саны
+		public static function load($w) {
+			$rows = []; $q = db::query("select * from retail_orders where $w order by (number is null) desc, number desc, id desc limit 500");
+			while ($q && $r = mysqli_fetch_assoc($q)) $rows[] = $r;
+			$ret = []; $open = []; $cnt = [];
+			if ($rows) {
+				$ids = implode(',', array_map(function ($r) { return (int)$r['id']; }, $rows));
+				$rq = db::query("select order_id, sum(total) t, sum(refund_sum) rf from retail_return where order_id in ($ids) group by order_id");
+				while ($rq && $x = mysqli_fetch_assoc($rq)) $ret[(int)$x['order_id']] = $x;
+				$oq = db::query("select op.order_id from retail_orders_products op where op.order_id in ($ids) and op.quantity - ifnull((select sum(ri.qty) from retail_return_item ri where ri.order_product_id = op.id), 0) > 0.0001 group by op.order_id");
+				while ($oq && $x = mysqli_fetch_row($oq)) $open[(int)$x[0]] = true;
+				$cq = db::query("select order_id, sum(if(weight > 0, 1, quantity)) c from retail_orders_products where order_id in ($ids) group by order_id");
+				while ($cq && $x = mysqli_fetch_assoc($cq)) $cnt[(int)$x['order_id']] = (float)$x['c'];
+			}
+			return ['rows' => $rows, 'ret' => $ret, 'open' => $open, 'cnt' => $cnt];
+		}
+
+		public static function is_open($o) { return $o['number'] === null || $o['number'] === '' || !(int)$o['paid']; }
+
+		// Бір ғана белгі: қалдырылған / бас тарту / қайтарылды / жартылай қайтарылды / төленбеген / сатылды
+		public static function badge($o, $rt, $has_open) {
+			if (self::is_open($o)) return ['sl_b_w', 'Қалдырылған'];
+			if ((int)$o['order_status'] == 5) return ['sl_b_r', 'Бас тарту'];
+			$rs = or_ret_state($rt, $o['total'], $has_open);
+			if ($rs == 2) return ['sl_b_r', or_ret_name(2)];
+			if ($rs == 1) return ['sl_b_p', or_ret_name(1)];
+			if ((string)$o['payment_method'] === 'unpaid') return ['sl_b_d', 'Төленбеген'];
+			return ['sl_b_ok', 'Сатылды'];
+		}
+
+		// Қайтаруға бола ма: рұқсат (роль), төленген, бас тартылмаған, қайтарылмаған жолы бар
+		public static function can_return($o, $has_open) {
+			global $user_right;
+			if (!class_exists('roles') || !roles::has((int)@$user_right['positions_id'], 'return')) return false;
+			return !self::is_open($o) && (int)$o['order_status'] != 5 && $has_open;
+		}
+
+		// Қайтару басқа сайтта (админ -> касса) болса жаңа қойындыда ашылады
+		public static function tg() { return strpos(SL_RETURN_URL, 'http') === 0 ? ' target="_blank" rel="noopener"' : ''; }
+
+		public static function code($bid) { return fun::onum_pfx($bid); }
+
+		// Сүзгі формасы (екі сайтта бірдей). $f — where()-дан, $cashiers — [id => ат], $hidden — қосымша жасырын өрістер
+		public static function form(array $f, array $cashiers, array $hidden = []) {
+			$h = '<form class="sl_f" method="get" action="">';
+			foreach ($hidden as $k => $v) if ((string)$v !== '' && (string)$v !== '0') $h .= '<input type="hidden" name="'.self::h($k).'" value="'.self::h($v).'">';
+			$h .= '<div class="sl_row"><label><span>Бастап</span><input type="date" name="d1" value="'.self::h($f['d1']).'"></label><label><span>Дейін</span><input type="date" name="d2" value="'.self::h($f['d2']).'"></label></div>';
+			$h .= '<div class="sl_row"><select name="cashier"><option value="">Барлық кассир</option>';
+			foreach ($cashiers as $cid => $cn) $h .= '<option value="'.(int)$cid.'"'.($f['cashier'] == $cid ? ' selected' : '').'>'.self::h($cn).'</option>';
+			$h .= '</select><select name="pm"><option value="">Барлық төлем</option>';
+			foreach (['cash' => 'Қолма-қол', 'qr' => 'Kaspi QR', 'transfer' => 'Карта / аударым', 'mixed' => 'Аралас', 'debt' => 'Қарыз', 'unpaid' => 'Төленбеген'] as $k => $n) $h .= '<option value="'.$k.'"'.($f['pm'] == $k ? ' selected' : '').'>'.$n.'</option>';
+			$h .= '</select></div><div class="sl_row"><select name="ss"><option value="">Барлық күй</option>';
+			foreach (['paid' => 'Төленген', 'returned' => 'Қайтарылды', 'partial' => 'Жартылай қайтарылды', 'debt' => 'Қарыз'] as $k => $n) $h .= '<option value="'.$k.'"'.($f['ss'] == $k ? ' selected' : '').'>'.$n.'</option>';
+			$h .= '</select><input type="search" name="q" value="'.self::h($f['q']).'" placeholder="Чек № не телефон"></div>';
+			$h .= '<div class="sl_row"><button type="submit" class="btn sl_go"><i class="far fa-filter"></i> Көрсету</button><a class="btn btn_cl sl_rs" href="?">Тазалау</a></div></form>';
+			return $h;
+		}
+
+		public static function cashiers($company) {
+			$out = [];
+			foreach (stk::all("select distinct u.id, u.name, u.surname from company_staff s join user u on u.id = s.user_id where s.company_id = ? order by u.name", [(int)$company]) as $cu) $out[(int)$cu['id']] = trim($cu['name'].' '.$cu['surname']) ?: '#'.(int)$cu['id'];
+			return $out;
+		}
+
+		// Кесте. $d — load() нәтижесі, $cashiers — [id => ат]
+		public static function table(array $d, array $cashiers) {
+			$pm_n = self::pm_names(); $pm_short = ['cash' => 'Қолма-қол', 'qr' => 'Kaspi QR', 'transfer' => 'Карта'];
+			$h = '<div class="sl_tw"><table class="sl_t"><thead><tr><th>№</th><th>Күні</th><th>Кассир</th><th>Клиент</th><th>Төлем</th><th class="sl_r">Саны</th><th class="sl_r">Сома</th><th>Күйі</th><th class="sl_act"></th></tr></thead><tbody>';
+			foreach ($d['rows'] as $o) {
+				$id = (int)$o['id']; $draft = $o['number'] === null || $o['number'] === ''; $rt = (int)@$d['ret'][$id]['t']; $ho = isset($d['open'][$id]);
+				$bd = self::badge($o, $rt, $ho);
+				$pm = (string)$o['payment_method'];
+				if ($pm == 'mixed' || $pm == 'mix') { $pp = []; foreach ($pm_short as $k => $n) if ((int)@$o['pay_'.$k] > 0) $pp[] = $n.' '.self::m($o['pay_'.$k]); $pm_t = implode(' · ', $pp); }
+				else $pm_t = $pm_n[$pm] ?? $pm;
+				if ((int)$o['debt_sum'] > 0 && $pm != 'debt') $pm_t = trim($pm_t.' · Қарыз '.self::m($o['debt_sum']), ' ·');
+				$ph = trim((string)$o['phone']);
+				$h .= '<tr class="sl_row_o" data-oid="'.$id.'" tabindex="0">'
+					.'<td class="sl_n">'.($draft ? '<i class="fal fa-pen"></i>' : self::h(self::code($o['branch_id']).(int)$o['number'])).'</td>'
+					.'<td class="sl_dt">'.self::h(date('d.m.Y', strtotime($o['ins_dt']))).' <b>'.self::h(date('H:i', strtotime($o['ins_dt']))).'</b></td>'
+					.'<td>'.self::h($cashiers[(int)$o['user_id']] ?? '—').'</td>'
+					.'<td>'.($ph !== '' ? '<span class="fr_phone">'.self::h($ph).'</span>' : '<span class="sl_mut">—</span>').'</td>'
+					.'<td class="sl_pm">'.self::h($pm_t ?: '—').'</td>'
+					.'<td class="sl_r">'.self::h(self::n(@$d['cnt'][$id])).'</td>'
+					.'<td class="sl_r sl_sum">'.self::m($o['total']).'</td>'
+					.'<td><span class="sl_b '.$bd[0].'">'.self::h($bd[1]).'</span></td>'
+					.'<td class="sl_act"><span class="sl_acts">'
+					.($draft ? '<span class="sl_a sl_a_off"></span>' : '<a class="sl_a" href="/orders/order_print.php?orderID='.$id.'" target="_blank" rel="noopener" title="Чекті басу"><i class="far fa-print"></i></a>')
+					.(self::can_return($o, $ho) ? '<a class="sl_a" href="'.self::h(SL_RETURN_URL.$id).'"'.self::tg().' title="Қайтару"><i class="far fa-undo"></i></a>' : '<span class="sl_a sl_a_off"></span>')
+					.'</span></td></tr>';
+			}
+			return $h.'</tbody></table></div>';
+		}
+
+		// Ақпарат панелінің мазмұны (оң жақ панель). Тапсырыс таба алмаса — бос жол
+		public static function panel($id, $company) {
+			$o = stk::row("select * from retail_orders where id = ? and company_id = ?", [(int)$id, (int)$company]);
+			if (!$o) return '<p class="sp_empty">Табылмады</p>';
+			$id = (int)$o['id']; $pm_n = self::pm_names();
+			$lines = stk::all("select op.*, coalesce(nullif(p.name_kz, ''), p.name_ru) pname from retail_orders_products op left join product p on p.id = op.product_id where op.order_id = ? order by op.id", [$id]);
+			$cs = $o['user_id'] ? stk::row("select name, surname from user where id = ?", [(int)$o['user_id']]) : null;
+			$rets = stk::all("select r.*, u.name uname from retail_return r left join user u on u.id = r.user_id where r.order_id = ? and r.company_id = ? order by r.id", [$id, (int)$company]);
+			$ritems = [];
+			if ($rets) {
+				$rids = implode(',', array_map(function ($r) { return (int)$r['id']; }, $rets));
+				foreach (stk::all("select i.return_id, i.qty, i.sum, coalesce(nullif(p.name_kz, ''), p.name_ru) pname, if(ifnull(op.weight, 0) > 0, round(i.qty * op.weight, 3), null) kg
+					from retail_return_item i left join product p on p.id = i.product_id left join retail_orders_products op on op.id = i.order_product_id where i.return_id in ($rids) order by i.id") as $ri) $ritems[(int)$ri['return_id']][] = $ri;
+			}
+			$rt = 0; foreach ($rets as $r) $rt += (int)$r['total'];
+			$ho = (bool)stk::row("select 1 x from retail_orders_products op where op.order_id = ? and op.quantity - ifnull((select sum(ri.qty) from retail_return_item ri where ri.order_product_id = op.id), 0) > 0.0001 limit 1", [$id]);
+			$bd = self::badge($o, $rt, $ho);
+			$items_sum = 0; foreach ($lines as $l) $items_sum += (int)$l['price'] * (int)$l['quantity'];
+			$num = self::is_open($o) && ($o['number'] === null || $o['number'] === '') ? 'Сақталмаған' : '№'.self::code($o['branch_id']).(int)$o['number'];
+			$ph = trim((string)$o['phone']);
+			$pm = (string)$o['payment_method'];
+
+			$h = '<div class="sp" data-id="'.$id.'" data-title="'.self::h($num).'">';
+			$h .= '<div class="sp_h"><span>'.self::h(date('d.m.Y H:i', strtotime($o['ins_dt']))).'</span><span class="sl_b '.$bd[0].'">'.self::h($bd[1]).'</span></div>';
+			$h .= '<div class="sp_meta"><div><small>Кассир</small><b>'.self::h($cs ? trim($cs['name'].' '.$cs['surname']) : '—').'</b></div>'
+				.'<div><small>Клиент</small><b>'.($ph !== '' ? '<span class="fr_phone">'.self::h($ph).'</span>' : '—').'</b></div>'
+				.'<div><small>Төлем</small><b>'.self::h($pm_n[$pm] ?? ($pm ?: '—')).'</b></div></div>';
+			$h .= '<div class="sp_sec">Чек</div><div class="sp_lines">';
+			foreach ($lines as $l) {
+				$kg = (float)$l['weight'] > 0; $sum = (int)$l['price'] * (int)$l['quantity'];
+				$q = $kg ? self::n($l['weight']).' кг' : (int)$l['quantity'];
+				$unit = $kg ? (int)round($l['price'] / (float)$l['weight']) : (int)$l['price'];
+				$h .= '<div class="sp_l"><div class="sp_ln">'.self::h($l['pname'] ?: '#'.(int)$l['product_id']).'<small>'.$q.' × '.self::m($unit).($kg ? ' / кг' : '').'</small></div><div class="sp_ls">'.self::m($sum).'</div></div>';
+			}
+			if (!$lines) $h .= '<div class="sp_empty">Тауар жоқ</div>';
+			$h .= '</div><div class="sp_tot">'.or_tot_html(or_tot($o, $items_sum, $rt)).'</div>';
+			if ((int)$o['debt_sum'] > 0) $h .= '<div class="sp_note">Қарызға берілген сома: <b>'.self::m($o['debt_sum']).'</b></div>';
+			if ((int)$o['order_status'] == 5 && trim((string)$o['refuse_reason']) !== '') $h .= '<div class="sp_note">Бас тарту себебі: <b>'.self::h($o['refuse_reason']).'</b></div>';
+			if ($rets) {
+				$h .= '<div class="sp_sec">Қайтарулар</div>';
+				foreach ($rets as $r) {
+					$h .= '<div class="sp_ret"><div class="sp_rh"><b>№'.(int)$r['number'].'</b><span>'.self::h(date('d.m.Y H:i', strtotime($r['ins_dt']))).'</span><b class="sp_rs">−'.self::m($r['total']).'</b></div>';
+					foreach ((array)@$ritems[(int)$r['id']] as $ri) $h .= '<div class="sp_ri"><span>'.self::h($ri['pname']).' × '.($ri['kg'] !== null ? self::n($ri['kg']).' кг' : self::n($ri['qty'], 4)).'</span><span>'.self::m($ri['sum']).'</span></div>';
+					$h .= '<div class="sp_rm">'.self::h($pm_n[$r['method']] ?? $r['method']).' · қайтарылды '.self::m($r['refund_sum']).((int)$r['debt_off'] ? ' · қарыздан '.self::m($r['debt_off']) : '').($r['uname'] ? ' · '.self::h($r['uname']) : '').(trim((string)$r['reason']) !== '' ? ' · '.self::h($r['reason']) : '').'</div></div>';
+				}
+			}
+			$h .= '<div class="sp_act">';
+			if (!self::is_open($o)) $h .= '<a class="btn btn_cl" href="/orders/order_print.php?orderID='.$id.'" target="_blank" rel="noopener"><i class="far fa-print"></i> Чекті басу</a>';
+			if (self::can_return($o, $ho)) $h .= '<a class="btn" href="'.self::h(SL_RETURN_URL.$id).'"'.self::tg().'><i class="far fa-undo"></i> Қайтару</a>';
+			$h .= '</div>';
+			if (SL_CAN_PAY && $pm === 'unpaid' && (int)$o['paid'] && (int)$o['order_status'] != 5) {
+				$h .= '<div class="sp_sec">Төледі</div><div class="sp_pay" data-id="'.$id.'">'
+					.'<button type="button" class="btn btn_cl sp_pm" data-m="cash">Қолма-қол</button><button type="button" class="btn btn_cl sp_pm" data-m="qr">Kaspi QR</button><button type="button" class="btn btn_cl sp_pm" data-m="transfer">Карта / аударым</button></div>';
+			}
+			return $h.'</div>';
+		}
+
+		// Бет қабығы: панелдің бос қаңқасы (Berik pop_bl / pop_bl2 компоненті)
+		public static function shell() {
+			return '<div class="pop_bl pop_bl2 sl_pop" role="dialog" aria-modal="true"><div class="pop_bl_a sl_pop_x"></div><div class="pop_bl_c"><div class="head_c"><h4 class="sl_pt"></h4><div class="btn btn_dd sl_pop_x" title="Жабу"><i class="fal fa-times"></i></div></div><div class="pop_bl_cl sl_pc"></div></div></div>';
+		}
+	}
