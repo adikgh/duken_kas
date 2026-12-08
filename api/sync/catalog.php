@@ -5,6 +5,7 @@
 	// upd_dt өзі жаңарады (007: ON UPDATE), сондықтан админдегі кез келген өзгеріс келеді.
 	require __DIR__.'/lib.php';
 	require_once __DIR__.'/../../config/stock.php';
+	require_once __DIR__.'/../../config/unit.php';
 
 	$dev = device();
 	$company = (int)$dev['company_id'];
@@ -52,7 +53,7 @@
 		$ids[] = (int)$r['id'];
 		$products[] = ['id' => (int)$r['id'], 'catalog_id' => $r['catalog_id'] === null ? null : (int)$r['catalog_id'],
 			'name_kz' => $r['name_kz'], 'name_ru' => $r['name_ru'], 'price' => (int)round((float)$r['price']), 'cost_price' => (int)round((float)$r['cost_price']),
-			'unit' => $r['unit'], 'article' => $r['article'], 'plu' => $r['plu'] === null ? null : (int)$r['plu'], 'change_price' => (int)$r['change_price'], 'sale' => (int)$r['sale'], 'arh' => (int)$r['arh'],
+			'unit' => $r['unit'], 'unit_name' => un::lbl($r['unit']), 'frac' => un::frac($r['unit']) ? 1 : 0, 'article' => $r['article'], 'plu' => $r['plu'] === null ? null : (int)$r['plu'], 'change_price' => (int)$r['change_price'], 'sale' => (int)$r['sale'], 'arh' => (int)$r['arh'],
 			'number' => $r['number'] === null ? null : (int)$r['number'], 'img' => $r['img'], 'is_set' => $r['is_set'] === null ? null : (int)$r['is_set'], 'upd_dt' => $r['upd_dt']];
 	}
 

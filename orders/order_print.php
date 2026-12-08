@@ -64,6 +64,7 @@
         $cashboxp = db::query("select * from retail_orders_products where order_id = '".(int)$cashbox_d['id']."' order by ins_dt asc");
         while ($sel_d = mysqli_fetch_assoc($cashboxp)) {
             $product = product::product($sel_d['product_id']);
+            $sel_d['punit'] = @$product['unit'];
             $sel_d['pname'] = ($rc['item_lang'] == 'kz' && trim((string)@$product['name_kz']) !== '') ? $product['name_kz'] : @$product['name_ru'];
             $items[] = $sel_d;
         }
@@ -124,7 +125,7 @@
         <? foreach ($items as $sel_d): ?>
             <tr class="tr" valign="top">
                 <td align="left"><?=($on('item_num') ? $number.'. ' : '')?><?=$sel_d['pname']?></td>
-                <td class="san" align="center"><?=((float)@$sel_d['weight'] > 0 ? fun::kg($sel_d['weight']) : $sel_d['quantity'])?></td>
+                <td class="san" align="center"><?=((float)@$sel_d['weight'] > 0 ? fun::kg($sel_d['weight'], @$sel_d['punit'] ?: 'kg') : $sel_d['quantity'])?></td>
                 <td align="right"><?=($sel_d['quantity'] * $sel_d['price'])?></td>
             </tr>
             <? $p0 = (int)@$sel_d['price0']; if ($p0 > 0 && $p0 != (int)$sel_d['price'] && (float)@$sel_d['weight'] <= 0): // жол бағасы өзгерген / жеңілдік ?>

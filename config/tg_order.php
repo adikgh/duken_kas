@@ -27,11 +27,11 @@ if (!function_exists('tg_order_send')) {
 		if ((int)@$bc['c'] > 1) $branch_name = (string)@tg_order_row("SELECT name FROM company_branch WHERE id = '".(int)$o['branch_id']."'")['name'];
 
 		$items = ''; $items_sum = 0;
-		$q = tg_order_q("SELECT op.*, p.name_kz, p.name_ru FROM retail_orders_products op LEFT JOIN product p ON p.id = op.product_id WHERE op.order_id = '$id' ORDER BY op.ins_dt, op.id");
+		$q = tg_order_q("SELECT op.*, p.name_kz, p.name_ru, p.unit punit FROM retail_orders_products op LEFT JOIN product p ON p.id = op.product_id WHERE op.order_id = '$id' ORDER BY op.ins_dt, op.id");
 		if ($q) while ($p = mysqli_fetch_assoc($q)) {
 			$line = (int)$p['price'] * (int)$p['quantity'];
 			$items_sum += $line;
-			$items .= "• ".$tg($p['name_kz'] ?: $p['name_ru']).": ".((float)@$p['weight'] > 0 ? rtrim(rtrim(number_format((float)$p['weight'], 3, ',', ''), '0'), ',')." кг" : (int)$p['quantity']." × ".$sum($p['price']))." = ".$sum($line)."\n";
+			$items .= "• ".$tg($p['name_kz'] ?: $p['name_ru']).": ".((float)@$p['weight'] > 0 ? rtrim(rtrim(number_format((float)$p['weight'], 3, ',', ''), '0'), ',')." ".(@$p['punit'] === 'l' ? 'л' : (@$p['punit'] === 'm' ? 'м' : 'кг')) : (int)$p['quantity']." × ".$sum($p['price']))." = ".$sum($line)."\n";
 		}
 
 		$phone = preg_replace('/\D+/', '', (string)$g('phone'));

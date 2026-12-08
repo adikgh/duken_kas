@@ -19,7 +19,7 @@
 		// Тапсырыс жолдары: sold, returned, left (қайтаруға болады), unit (жеңілдік ескерілген бағасы)
 		public static function lines($oid) {
 			$o = stk::row("select total from retail_orders where id = ?", [(int)$oid]);
-			$rows = stk::all("select op.id, op.product_id, op.quantity, op.price, ifnull(op.weight, 0) weight, p.name_ru, p.name_kz,
+			$rows = stk::all("select op.id, op.product_id, op.quantity, op.price, ifnull(op.weight, 0) weight, p.name_ru, p.name_kz, p.unit punit,
 				ifnull((select sum(i.qty) from retail_return_item i where i.order_product_id = op.id), 0) ret
 				from retail_orders_products op left join product p on p.id = op.product_id where op.order_id = ? order by op.id", [(int)$oid]);
 			$gross = 0; foreach ($rows as $r) $gross += (int)$r['quantity'] * (int)$r['price'];
@@ -55,7 +55,7 @@
 		}
 		public static function items($rid) {
 			// kg — салмақты жолда қайтарылған кг (qty үлесі × сатылған кг), дана жолында null
-			return stk::all("select i.*, p.name_ru, p.name_kz, if(ifnull(op.weight, 0) > 0, round(i.qty * op.weight, 3), null) kg
+			return stk::all("select i.*, p.name_ru, p.name_kz, p.unit punit, if(ifnull(op.weight, 0) > 0, round(i.qty * op.weight, 3), null) kg
 				from retail_return_item i left join product p on p.id = i.product_id left join retail_orders_products op on op.id = i.order_product_id where i.return_id = ? order by i.id", [(int)$rid]);
 		}
 

@@ -9,9 +9,9 @@
 
     <? $product = db::query("select * from product where catalog_id = '$catalog_id' and arh = 0".bmenu::sql()." order by name_kz asc"); ?>
     <? while ($product_d = mysqli_fetch_assoc($product)): ?>
-        <? $kgp = @$product_d['unit'] === 'kg'; ?><div class="hup_rcbi cashbox_add" data-oid="<?=$cashbox_id?>" data-id="<?=$product_d['id']?>"<?=($kgp ? ' data-kg="'.(int)$product_d['price'].'" data-nm="'.htmlspecialchars(strip_tags((string)$product_d['name_kz'])).'"' : '')?><?=(!empty($product_d['description']) ? ' data-desc="'.htmlspecialchars($product_d['description']).'"' : '')?>>
+        <? $kgp = un::frac(@$product_d['unit']); $kgu = un::lbl(@$product_d['unit']); ?><div class="hup_rcbi cashbox_add" data-oid="<?=$cashbox_id?>" data-id="<?=$product_d['id']?>"<?=($kgp ? ' data-kg="'.(int)$product_d['price'].'" data-u="'.$kgu.'" data-nm="'.htmlspecialchars(strip_tags((string)$product_d['name_kz'])).'"' : '')?><?=(!empty($product_d['description']) ? ' data-desc="'.htmlspecialchars($product_d['description']).'"' : '')?>>
             <div class=""><?=(!empty($product_d['img']) ? '<img class="kph_img" loading="lazy" alt="" src="'.(preg_match('~^https?://~', $product_d['img']) ? htmlspecialchars($product_d['img']) : $pr_img_url.rawurlencode($product_d['img'])).'" onerror="this.remove()">' : '')?><?=$product_d['name_kz']?></div>
-            <div class=""><?=$product_d['price']?> ₸<?=($kgp ? '/'.t::w('kg', 'кг') : '')?></div>
+            <div class=""><?=$product_d['price']?> ₸<?=($kgp ? '/'.$kgu : '')?></div>
         </div>
     <? endwhile ?>
 
@@ -59,9 +59,9 @@ if (isset($_GET['search'])):
 ?>
     <? if (count($found)): ?>
         <? foreach ($found as $product_d): ?>
-            <? $kgp = @$product_d['unit'] === 'kg'; ?><div class="hup_rcbi cashbox_add" data-oid="<?=$cashbox_id?>" data-id="<?=$product_d['id']?>"<?=($kgp ? ' data-kg="'.(int)$product_d['price'].'" data-nm="'.htmlspecialchars(strip_tags((string)$product_d['name_kz'])).'"' : '')?><?=(!empty($product_d['description']) ? ' data-desc="'.htmlspecialchars($product_d['description']).'"' : '')?>>
+            <? $kgp = un::frac(@$product_d['unit']); $kgu = un::lbl(@$product_d['unit']); ?><div class="hup_rcbi cashbox_add" data-oid="<?=$cashbox_id?>" data-id="<?=$product_d['id']?>"<?=($kgp ? ' data-kg="'.(int)$product_d['price'].'" data-u="'.$kgu.'" data-nm="'.htmlspecialchars(strip_tags((string)$product_d['name_kz'])).'"' : '')?><?=(!empty($product_d['description']) ? ' data-desc="'.htmlspecialchars($product_d['description']).'"' : '')?>>
                 <div class=""><?=(!empty($product_d['img']) ? '<img class="kph_img" loading="lazy" alt="" src="'.(preg_match('~^https?://~', $product_d['img']) ? htmlspecialchars($product_d['img']) : $pr_img_url.rawurlencode($product_d['img'])).'" onerror="this.remove()">' : '')?><?=$product_d['name_kz']?></div>
-                <div class=""><?=$product_d['price']?> ₸<?=($kgp ? '/'.t::w('kg', 'кг') : '')?></div>
+                <div class=""><?=$product_d['price']?> ₸<?=($kgp ? '/'.$kgu : '')?></div>
             </div>
         <? endforeach ?>
     <? else: ?>

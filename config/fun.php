@@ -59,9 +59,9 @@
 		}
 
 		// Опт: кг тағам жолының салмағы мәтінмен («1,5 кг»), салмақ жоқ болса бос
-		public static function kg($w) {
+		public static function kg($w, $u = 'kg') {
 			$w = (float)$w;
-			return $w > 0 ? rtrim(rtrim(number_format($w, 3, ',', ''), '0'), ',').' '.t::w('kg', 'кг') : '';
+			return $w > 0 ? rtrim(rtrim(number_format($w, 3, ',', ''), '0'), ',').' '.(class_exists('un') && un::frac($u) ? un::lbl($u) : t::w('kg', 'кг')) : '';
 		}
 
 		// retail_orders_products

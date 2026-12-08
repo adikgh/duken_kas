@@ -3,6 +3,7 @@
 	require_once __DIR__.'/../config/sl_site.php';
 	if (!class_exists('roles')) require_once __DIR__.'/../config/roles.php';
 	require_once __DIR__.'/tot.php';
+	require_once __DIR__.'/../config/unit.php';
 
 	class sl {
 		public static function h($v) { return htmlspecialchars((string)$v, ENT_QUOTES, 'UTF-8'); }
@@ -151,13 +152,13 @@
 			$o = stk::row("select * from retail_orders where id = ? and company_id = ?", [(int)$id, (int)$company]);
 			if (!$o) return '<p class="sp_empty">Табылмады</p>';
 			$id = (int)$o['id']; $pm_n = self::pm_names();
-			$lines = stk::all("select op.*, coalesce(nullif(p.name_kz, ''), p.name_ru) pname from retail_orders_products op left join product p on p.id = op.product_id where op.order_id = ? order by op.id", [$id]);
+			$lines = stk::all("select op.*, coalesce(nullif(p.name_kz, ''), p.name_ru) pname, p.unit punit from retail_orders_products op left join product p on p.id = op.product_id where op.order_id = ? order by op.id", [$id]);
 			$cs = $o['user_id'] ? stk::row("select name, surname from user where id = ?", [(int)$o['user_id']]) : null;
 			$rets = stk::all("select r.*, u.name uname from retail_return r left join user u on u.id = r.user_id where r.order_id = ? and r.company_id = ? order by r.id", [$id, (int)$company]);
 			$ritems = [];
 			if ($rets) {
 				$rids = implode(',', array_map(function ($r) { return (int)$r['id']; }, $rets));
-				foreach (stk::all("select i.return_id, i.qty, i.sum, coalesce(nullif(p.name_kz, ''), p.name_ru) pname, if(ifnull(op.weight, 0) > 0, round(i.qty * op.weight, 3), null) kg
+				foreach (stk::all("select i.return_id, i.qty, i.sum, coalesce(nullif(p.name_kz, ''), p.name_ru) pname, p.unit punit, if(ifnull(op.weight, 0) > 0, round(i.qty * op.weight, 3), null) kg
 					from retail_return_item i left join product p on p.id = i.product_id left join retail_orders_products op on op.id = i.order_product_id where i.return_id in ($rids) order by i.id") as $ri) $ritems[(int)$ri['return_id']][] = $ri;
 			}
 			$rt = 0; foreach ($rets as $r) $rt += (int)$r['total'];
@@ -176,9 +177,9 @@
 			$h .= '<div class="sp_sec">Чек</div><div class="sp_lines">';
 			foreach ($lines as $l) {
 				$kg = (float)$l['weight'] > 0; $sum = (int)$l['price'] * (int)$l['quantity'];
-				$q = $kg ? self::n($l['weight']).' кг' : (int)$l['quantity'];
+				$ul = $kg ? un::lbl(un::frac(@$l['punit']) ? $l['punit'] : 'kg') : ''; $q = $kg ? self::n($l['weight']).' '.$ul : (int)$l['quantity'];
 				$unit = $kg ? (int)round($l['price'] / (float)$l['weight']) : (int)$l['price'];
-				$h .= '<div class="sp_l"><div class="sp_ln">'.self::h($l['pname'] ?: '#'.(int)$l['product_id']).'<small>'.$q.' × '.self::m($unit).($kg ? ' / кг' : '').'</small></div><div class="sp_ls">'.self::m($sum).'</div></div>';
+				$h .= '<div class="sp_l"><div class="sp_ln">'.self::h($l['pname'] ?: '#'.(int)$l['product_id']).'<small>'.$q.' × '.self::m($unit).($kg ? ' / '.$ul : '').'</small></div><div class="sp_ls">'.self::m($sum).'</div></div>';
 			}
 			if (!$lines) $h .= '<div class="sp_empty">Тауар жоқ</div>';
 			$h .= '</div><div class="sp_tot">'.or_tot_html(or_tot($o, $items_sum, $rt)).'</div>';
@@ -188,7 +189,7 @@
 				$h .= '<div class="sp_sec">Қайтарулар</div>';
 				foreach ($rets as $r) {
 					$h .= '<div class="sp_ret"><div class="sp_rh"><b>№'.(int)$r['number'].'</b><span>'.self::h(date('d.m.Y H:i', strtotime($r['ins_dt']))).'</span><b class="sp_rs">−'.self::m($r['total']).'</b></div>';
-					foreach ((array)@$ritems[(int)$r['id']] as $ri) $h .= '<div class="sp_ri"><span>'.self::h($ri['pname']).' × '.($ri['kg'] !== null ? self::n($ri['kg']).' кг' : self::n($ri['qty'], 4)).'</span><span>'.self::m($ri['sum']).'</span></div>';
+					foreach ((array)@$ritems[(int)$r['id']] as $ri) $h .= '<div class="sp_ri"><span>'.self::h($ri['pname']).' × '.($ri['kg'] !== null ? self::n($ri['kg']).' '.un::lbl(un::frac(@$ri['punit']) ? $ri['punit'] : 'kg') : self::n($ri['qty'], 4)).'</span><span>'.self::m($ri['sum']).'</span></div>';
 					$h .= '<div class="sp_rm">'.self::h($pm_n[$r['method']] ?? $r['method']).' · қайтарылды '.self::m($r['refund_sum']).((int)$r['debt_off'] ? ' · қарыздан '.self::m($r['debt_off']) : '').($r['uname'] ? ' · '.self::h($r['uname']) : '').(trim((string)$r['reason']) !== '' ? ' · '.self::h($r['reason']) : '').'</div></div>';
 				}
 			}
