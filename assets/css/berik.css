@@ -1544,3 +1544,8 @@ body .pmenu_c .pmenu_i:not(.pmenu_i_act) span{ color: #1c1f1d; font-weight: 500;
 .hup_rcti.catalog_ubd{ background: rgba(var(--pcr, 105,140,200), .16); border: 2px solid rgba(var(--pcr, 105,140,200), .55); color: #1d2320; box-shadow: none; }
 .hup_rcti.catalog_ubd:hover{ background: rgba(var(--pcr, 105,140,200), .26); filter: none; }
 .hup_rcti.catalog_ubd.hup_rcti_act{ background: var(--pc, #698cc8); border-color: var(--pc, #698cc8); color: #fff; text-shadow: 0 1px 1px rgba(0,0,0,.25); box-shadow: 0 2px 8px rgba(var(--pcr, 105,140,200), .45); }
+
+/* PIN қате: терезе сәл шайқалады */
+@keyframes np_shk{ 0%,100%{ transform: translateX(0) } 20%,60%{ transform: translateX(-8px) } 40%,80%{ transform: translateX(8px) } }
+.np_shake{ animation: np_shk .4s ease; }
+@media (prefers-reduced-motion: reduce){ .np_shake{ animation: none; } }

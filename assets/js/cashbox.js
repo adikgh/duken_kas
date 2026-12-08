@@ -356,7 +356,7 @@ $(document).ready(function() {
       $('.kg_pop').remove()
       var tab = o.tab || (o.tabs ? o.tabs[0].k : ''), u = ''
       var p = $('<div class="kg_pop np_pop" role="dialog" aria-modal="true"><div class="kg_box"><div class="kg_t"></div><div class="kg_s"></div><div class="np_tabs"></div>'
-         + '<label class="kg_l"><input type="' + (o.pin ? 'password' : 'text') + '" inputmode="' + (o.pin ? 'numeric' : 'decimal') + '" class="kg_in np_in" autocomplete="off"><span class="np_u"></span></label>'
+         + '<label class="kg_l"><input type="' + (o.pin ? 'password' : 'text') + '" inputmode="' + (o.pin ? 'numeric' : 'decimal') + '"' + (o.pin ? ' maxlength="4" pattern="[0-9]*"' : '') + ' class="kg_in np_in" autocomplete="off"><span class="np_u"></span></label>'
          + '<div class="kg_sum np_sum"></div><div class="np_keys"></div><div class="kg_btns"><button type="button" class="btn btn_cl kg_no">' + w('Cancel', 'Болдырмау') + '</button>'
          + '<button type="button" class="btn kg_ok">OK</button></div></div></div>')
       p.find('.kg_t').text(o.t || ''); p.find('.kg_s').text(o.s || '').toggleClass('dsp_n', !o.s)
@@ -371,20 +371,22 @@ $(document).ready(function() {
          var v = val(); p.find('.np_sum').text(o.sum && v !== null ? o.sum(v, tab) : '')
          p.find('.kg_ok').toggleClass('btn_dis', v === null || inp.val() === '')
       }
-      var done = function () { var v = val(); if (v === null || inp.val() === '') return; p.remove(); o.ok(v, tab) }
-      inp.on('input', function () { this.value = this.value.replace(o.pin ? /\D/g : /[^\d.,]/g, ''); upd() }).on('keydown', function (e) { if (e.key == 'Enter') { e.preventDefault(); done() } if (e.key == 'Escape') p.remove() })
-      p.on('click', '.np_k', function () { var k = $(this).attr('data-k'), s = inp.val(); inp.val(k == '⌫' ? s.slice(0, -1) : s + k).trigger('input'); inp.trigger('focus') })
+      var sent = false, done = function () { var v = val(); if (sent || v === null || inp.val() === '') return; sent = true; p.remove(); o.ok(v, tab) }
+      // PIN: тек 4 сан, 5-ші сан қабылданбайды, 4 сан болса өзі жіберіледі
+      inp.on('input', function () { this.value = this.value.replace(o.pin ? /\D/g : /[^\d.,]/g, ''); if (o.pin) { this.value = this.value.slice(0, 4); upd(); if (this.value.length == 4 && !p.data('pq')) { p.data('pq', 1); setTimeout(done, 120) } return } upd() }).on('keydown', function (e) { if (e.key == 'Enter') { e.preventDefault(); done() } if (e.key == 'Escape') p.remove() })
+      p.on('click', '.np_k', function () { var k = $(this).attr('data-k'), s = inp.val(); if (o.pin && k != '⌫' && s.length >= 4) return; inp.val(k == '⌫' ? s.slice(0, -1) : s + k).trigger('input'); inp.trigger('focus') })
       p.on('click', '.np_tab', function () { tab = $(this).attr('data-k'); inp.val('').trigger('focus'); upd() })
       p.on('click', '.np_del', function () { p.remove(); o.del.fn() })
       p.on('click', function (e) { if (e.target === this) p.remove() })
       p.find('.kg_no').on('click', function () { p.remove() }); p.find('.kg_ok').on('click', done)
-      $('body').append(p); upd(); setTimeout(function () { inp.trigger('focus').trigger('select') }, 30)
+      $('body').append(p); upd(); setTimeout(function () { inp.trigger('focus'); if (!o.pin) inp.trigger('select') }, 30)
+      if (o.shake) { var bx = p.find('.kg_box'); bx.addClass('np_shake'); setTimeout(function () { bx.removeClass('np_shake') }, 450) }
    }
    window.np_ask = np_ask
    // Рұқсат керек: басқа қызметкердің PIN-і сұралады. r — сервер жауабы (perm | pin_bad | pin_lock)
    function pin_ask(r, ok) {
       if (r == 'pin_lock') { mess(w('Too many wrong PINs, wait 10 minutes', 'PIN көп рет қате енгізілді, 10 минут күтіңіз')); return }
-      np_ask({ t: w('Permission required', 'Рұқсат керек'), s: r == 'pin_bad' ? w('Wrong PIN, try again', 'PIN қате, қайта енгізіңіз') : w('Enter PIN of a staff member who has this right (e.g. director)', 'Рұқсаты бар қызметкердің (мыс. директор) PIN кодын енгізіңіз'),
+      np_ask({ shake: r == 'pin_bad', t: w('Permission required', 'Рұқсат керек'), s: r == 'pin_bad' ? w('Wrong PIN, try again', 'PIN қате, қайта енгізіңіз') : w('Enter PIN of a staff member who has this right (e.g. director)', 'Рұқсаты бар қызметкердің (мыс. директор) PIN кодын енгізіңіз'),
          pin: true, ok: function (v) { ok(String(Math.round(v))) } }) // code бағаны int: алдыңғы 0 маңызды емес
    }
    window.pin_ask = pin_ask
