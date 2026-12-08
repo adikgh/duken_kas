@@ -63,7 +63,13 @@ class bc {
 		if ($o) return ['ok' => false, 'msg' => $o['product_id'] == (int)$pid ? 'Бұл штрихкод осы тауарда бар' : 'Бұл штрихкод «'.$o['name'].'» тауарында бар'];
 		try { stk::q("insert into product_barcode (company_id, product_id, barcode) values (?, ?, ?)", [(int)$cmp, (int)$pid, $code]); }
 		catch (Throwable $e) { return ['ok' => false, 'msg' => 'Бұл штрихкод бұрыннан бар']; } // бір мезгілде қосылса, UNIQUE ұстайды
-		return ['ok' => true, 'id' => stk::id(), 'barcode' => $code];
+		$id = stk::id();
+		self::touch($pid);
+		return ['ok' => true, 'id' => $id, 'barcode' => $code];
+	}
+	// Штрихкод өзгерсе тауардың upd_dt-і жаңарады: офлайн касса (api/sync/catalog.php since) сол тауардың штрихкодтарын қайта алады
+	public static function touch($pid) {
+		stk::q("update product set upd_dt = now() where id = ?", [(int)$pid]);
 	}
 
 	// EAN-13 бақылау саны (12 цифрдан)

@@ -1,0 +1,68 @@
+<?php
+	// Жаңа касса (kassa-win) үшін жеңіл каталог (pull.php орнына): компания, точка, чек, санаттар, тауарлар, штрихкодтар, акциялар.
+	// {"since": "Y-m-d H:i:s"} болса — тек upd_dt >= since санаттар мен тауарлар (өшірілгені arh = 1 болып келеді),
+	// штрихкодтар — сол тауарлардың барлығы (касса сол тауарлардың штрихкодын ауыстырады). since жоқ болса — бәрі.
+	// upd_dt өзі жаңарады (007: ON UPDATE), сондықтан админдегі кез келген өзгеріс келеді.
+	require __DIR__.'/lib.php';
+	require_once __DIR__.'/../../config/stock.php';
+
+	$dev = device();
+	$company = (int)$dev['company_id'];
+	$branch = (int)$dev['branch_id'];
+	$b = body();
+	$since = dt_ok(@$b['since']);
+	if (isset($b['since']) && $b['since'] !== null && !$since) fail('bad_input');
+	$time = (string)row("SELECT NOW() t")['t']; // келесі сұраудың since-і (база уақыты, upd_dt-мен бір сағатта)
+
+	$c = row("SELECT * FROM company WHERE id = '$company'");
+	$br = row("SELECT * FROM company_branch WHERE id = '$branch'");
+	$company_out = ['id' => $company, 'name' => $c['name'], 'bin' => $c['bin'] ?? null, 'phone' => $c['phone'] ?? null, 'address' => $c['address'] ?? null];
+	$branch_out = ['id' => $branch, 'name' => $br['name'], 'address' => $br['address'] ?? null, 'pay_types' => $br['pay_types'] ?? null,
+		'pay_default' => $br['pay_default'] ?? null, 'print_width' => isset($br['print_width']) ? (int)$br['print_width'] : null, 'print_title' => $br['print_title'] ?? null];
+
+	// Чек: компанияның cfg-і, 2+ точкалы компанияда точканың receipt_cfg-і үстіне жазылады (pull.php-дегідей)
+	$rc = table_exists('company_receipt') ? stk::row("SELECT cfg, logo, upd_dt FROM company_receipt WHERE company_id = ?", [$company]) : null;
+	$receipt = $rc ? json_decode((string)$rc['cfg'], true) : [];
+	if (!is_array($receipt)) $receipt = [];
+	$own = isset($br['receipt_cfg']) ? json_decode((string)$br['receipt_cfg'], true) : null;
+	if (is_array($own) && $own && (int)row("SELECT COUNT(*) n FROM company_branch WHERE company_id = '$company'")['n'] > 1) { unset($own['logo']); $receipt = array_merge($receipt, $own); }
+	unset($receipt['logo']);
+
+	// точка бойынша бөлек мәзір (company.branch_menu): тек өз точкасының тауары мен санаты (NULL = барлық точка)
+	$bm = has_col('company', 'branch_menu') && (int)@$c['branch_menu'];
+	$bw = $bm ? " AND (branch_id IS NULL OR branch_id = $branch)" : '';
+	$sw = $since ? " AND upd_dt >= ?" : '';
+	$p = $since ? [$company, $since] : [$company];
+
+	$catalogs = [];
+	foreach (stk::all("SELECT id, parent_id, name_kz, name_ru, name, number, color, arh FROM product_catalog WHERE company_id = ?$bw$sw ORDER BY id", $p) as $r)
+		$catalogs[] = ['id' => (int)$r['id'], 'parent_id' => $r['parent_id'] === null ? null : (int)$r['parent_id'],
+			'name' => trim((string)($r['name_kz'] ?: ($r['name_ru'] ?: $r['name']))), 'name_kz' => $r['name_kz'], 'name_ru' => $r['name_ru'],
+			'number' => $r['number'] === null ? null : (int)$r['number'], 'color' => $r['color'], 'arh' => (int)$r['arh']];
+
+	$products = []; $ids = [];
+	foreach (stk::all("SELECT id, catalog_id, name_kz, name_ru, price, cost_price, unit, article, change_price, sale, arh, number, img, is_set, upd_dt
+		FROM product WHERE company_id = ?$bw$sw ORDER BY id", $p) as $r) {
+		$ids[] = (int)$r['id'];
+		$products[] = ['id' => (int)$r['id'], 'catalog_id' => $r['catalog_id'] === null ? null : (int)$r['catalog_id'],
+			'name_kz' => $r['name_kz'], 'name_ru' => $r['name_ru'], 'price' => (int)round((float)$r['price']), 'cost_price' => (int)round((float)$r['cost_price']),
+			'unit' => $r['unit'], 'article' => $r['article'], 'change_price' => (int)$r['change_price'], 'sale' => (int)$r['sale'], 'arh' => (int)$r['arh'],
+			'number' => $r['number'] === null ? null : (int)$r['number'], 'img' => $r['img'], 'is_set' => $r['is_set'] === null ? null : (int)$r['is_set'], 'upd_dt' => $r['upd_dt']];
+	}
+
+	// Штрихкодтар: since жоқ — компанияның бәрі, бар — өзгерген тауарлардікі (штрихкод қосылса/өшсе тауардың upd_dt-і жаңарады)
+	$barcodes = [];
+	if (table_exists('product_barcode') && (!$since || $ids)) {
+		$bq = $since ? stk::all("SELECT barcode, product_id FROM product_barcode WHERE company_id = ? AND product_id IN (".implode(',', $ids).") ORDER BY id", [$company])
+			: stk::all("SELECT b.barcode, b.product_id FROM product_barcode b JOIN product p ON p.id = b.product_id WHERE b.company_id = ?".str_replace('branch_id', 'p.branch_id', $bw)." ORDER BY b.id", [$company]);
+		foreach ($bq as $r) $barcodes[] = ['barcode' => $r['barcode'], 'product_id' => (int)$r['product_id']];
+	}
+
+	// Акциялар: аз, әрдайым толық тізім (касса ауыстырады)
+	$promos = table_exists('company_promo') ? stk::all("SELECT * FROM company_promo WHERE company_id = ? AND arh = 0 AND (branch_id IS NULL OR branch_id = ?) ORDER BY id", [$company, $branch]) : [];
+
+	$res = ['ok' => true, 'api' => SYNC_API_VER, 'time' => $time, 'since' => $since, 'company' => $company_out, 'branch' => $branch_out, 'receipt' => (object)$receipt,
+		'catalogs' => $catalogs, 'products' => $products, 'barcodes' => $barcodes, 'barcodes_full' => !$since, 'promos' => $promos];
+	// Чек логотипі (үлкен): толық сұрауда не өзгерсе ғана
+	if ($rc && (!$since || (string)$rc['upd_dt'] >= $since)) $res['receipt_logo'] = $rc['logo'];
+	out($res);
