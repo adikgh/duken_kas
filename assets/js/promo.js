@@ -50,6 +50,14 @@ $(function () {
       if (cust()) setTimeout(function () { box.find('.rd_val').trigger('focus') }, 30)
       apply()
    })
+   // «%» / «₸» сегменті: жеңілдік түрі (rd_mode) осыдан алынады
+   box.on('click', '.rd_chip[data-m]', function () {
+      var m = $(this).attr('data-m') == 'amt' ? 'amt' : 'pct'
+      box.find('.rd_mode').attr('data-val', m)
+      box.find('.rd_unit').text(m == 'amt' ? '₸' : '%')
+      box.find('.rd_val').attr('placeholder', m == 'amt' ? 'Жеңілдік, тг' : 'Жеңілдік, %')
+      apply()
+   })
    box.on('input', '.rd_val', function () { this.value = this.value.replace(/[^\d.,]/g, ''); apply() })
    box.on('click', '.rd_mode span', function () {
       box.find('.rd_mode span').removeClass('rd_act'); $(this).addClass('rd_act')

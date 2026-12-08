@@ -391,17 +391,22 @@
 					<? if ($pr_list || $rd_on): // Акция: тағам сомасынан % жеңілдік; «Жеңілдік» — кассир өзі (% не тг, рұқсат «discount») ?>
 					<div class="form_im form_imss sel_promo" data-val="<?=$pr_cur?>">
 						<div class="form_span"><?=($pr_list ? t::w('Promotion / discount:', 'Акция / жеңілдік:') : t::w('Discount:', 'Жеңілдік:'))?></div>
-						<div class="form_im_slo "><div class="form_im_slo_i <?=(!$pr_cur ? 'form_im_slo_act' : '')?>" data-type="0" data-pct="0"><?=t::w('No promotion', 'Жоқ')?></div></div>
+						<? $rd_amt = $rd_cur && (float)$rd_cur['pct'] <= 0; // қолмен жеңілдік тг-мен ?>
+						<div class="rd_seg">
+						<div class="form_im_slo_i rd_s <?=(!$pr_cur ? 'form_im_slo_act' : '')?>" data-type="0" data-pct="0"><?=t::w('No promotion', 'Жоқ')?></div>
 						<? foreach ($pr_list as $pr): ?>
-							<div class="form_im_slo "><div class="form_im_slo_i <?=((int)$pr['id'] == $pr_cur ? 'form_im_slo_act' : '')?>" data-type="<?=(int)$pr['id']?>" data-pct="<?=promo::pct($pr['percent'])?>"><i class="far fa-tags pay_ic"></i><?=htmlspecialchars(promo::label($pr['name'], $pr['percent']))?></div></div>
+							<div class="form_im_slo_i rd_s <?=((int)$pr['id'] == $pr_cur ? 'form_im_slo_act' : '')?>" data-type="<?=(int)$pr['id']?>" data-pct="<?=promo::pct($pr['percent'])?>"><i class="far fa-tags pay_ic"></i><?=htmlspecialchars(promo::label($pr['name'], $pr['percent']))?></div>
 						<? endforeach ?>
 						<? if ($rd_on): ?>
-						<div class="form_im_slo "><div class="form_im_slo_i rd_chip <?=($pr_cur == -1 ? 'form_im_slo_act' : '')?>" data-type="-1" data-pct="0"><i class="far fa-percent pay_ic"></i><?=t::w('Discount', 'Жеңілдік')?></div></div>
+							<div class="form_im_slo_i rd_s rd_chip <?=($pr_cur == -1 && !$rd_amt ? 'form_im_slo_act' : '')?>" data-type="-1" data-pct="0" data-m="pct" title="<?=t::w('Discount, %', 'Жеңілдік, %')?>">%</div>
+							<div class="form_im_slo_i rd_s rd_chip <?=($pr_cur == -1 && $rd_amt ? 'form_im_slo_act' : '')?>" data-type="-1" data-pct="0" data-m="amt" title="<?=t::w('Discount, tg', 'Жеңілдік, тг')?>">₸</div>
+						<? endif ?>
+						</div>
+						<? if ($rd_on): ?>
 						<div class="rd_box <?=($pr_cur == -1 ? '' : 'dsp_n')?>">
-							<input type="text" inputmode="decimal" class="form_txt rd_val" autocomplete="off" placeholder="0" value="<?=($rd_cur ? ((float)$rd_cur['pct'] > 0 ? $rd_cur['pct'] : $rd_cur['sum']) : '')?>">
-							<div class="rd_mode" data-val="<?=($rd_cur && (float)$rd_cur['pct'] <= 0 ? 'amt' : 'pct')?>">
-								<span data-m="pct" class="<?=($rd_cur && (float)$rd_cur['pct'] <= 0 ? '' : 'rd_act')?>">%</span><span data-m="amt" class="<?=($rd_cur && (float)$rd_cur['pct'] <= 0 ? 'rd_act' : '')?>">тг</span>
-							</div>
+							<input type="text" inputmode="decimal" class="form_txt rd_val" autocomplete="off" placeholder="<?=($rd_amt ? t::w('Discount, tg', 'Жеңілдік, тг') : t::w('Discount, %', 'Жеңілдік, %'))?>" value="<?=($rd_cur ? ((float)$rd_cur['pct'] > 0 ? $rd_cur['pct'] : $rd_cur['sum']) : '')?>">
+							<span class="rd_unit"><?=($rd_amt ? '₸' : '%')?></span>
+							<div class="rd_mode dsp_n" data-val="<?=($rd_amt ? 'amt' : 'pct')?>"></div>
 						</div>
 						<? endif ?>
 						<div class="promo_info dsp_n"></div>
@@ -413,10 +418,16 @@
 					
 					<div class="pay_box">
 					<div class="pay_box_h"><?=t::w('Payment', 'Төлем')?></div>
-					<? require_once "../config/debt.php"; if (!@$_GET['id'] && shl::ok() && dbt::ok()): // Қарызға сату: төленгені предоплата өрісінде, қалғаны қарыз ?>
-					<div class="form_im form_imss sel_debt_w">
-						<div class="form_im_slo "><div class="form_im_slo_i sel_debt" data-type="debt"><i class="far fa-hand-holding-usd pay_ic"></i><?=t::w('On credit', 'Қарызға')?></div></div>
+					<? require_once "../config/debt.php"; $debt_ok = !@$_GET['id'] && shl::ok() && dbt::ok();
+					$pm0v = (string)@$cashbox_d['payment_method']; if (!in_array($pm0v, ['cash', 'qr', 'transfer', 'mixed'], true)) $pm0v = 'cash'; ?>
+					<? // Төлем түрі: бірдей батырмалар торы (Қолма-қол, Kaspi QR, Карта, Аралас, Қарызға) ?>
+					<div class="form_im form_imss sel_pm pm_grid" style="--pm-n:<?=($debt_ok ? 5 : 4)?>">
+						<? foreach (['cash' => [t::w('Cash', 'Қолма-қол'), 'fa-money-bill-wave'], 'qr' => ['Kaspi QR', 'fa-qrcode'], 'transfer' => [t::w('Card', 'Карта'), 'fa-credit-card'], 'mixed' => [t::w('Mixed', 'Аралас'), 'fa-random']] as $pk => $pv): ?>
+							<div class="form_im_slo_i pm_i <?=($pm0v == $pk ? 'form_im_slo_act' : '')?>" data-type="<?=$pk?>"><i class="far <?=$pv[1]?> pay_ic"></i><span><?=$pv[0]?></span></div>
+						<? endforeach ?>
+						<? if ($debt_ok): ?><div class="form_im_slo_i pm_i sel_debt" data-type="debt"><i class="far fa-hand-holding-usd pay_ic"></i><span><?=t::w('On credit', 'Қарызға')?></span></div><? endif ?>
 					</div>
+					<? if ($debt_ok): // Қарызға сату: төленгені предоплата өрісінде, қалғаны қарыз ?>
 					<div class="debt_box dsp_n">
 						<div class="form_im">
 							<div class="form_span"><?=t::w('Client name:', 'Клиент аты:')?></div>
@@ -462,11 +473,6 @@
 							<div class="mix_total dsp_n"><span><?=t::w('Client pays', 'Клиент төлейді')?></span><b></b></div>
 						<? }; ?>
 					<div class="pm_box" data-m="<?=$pm0?>">
-						<div class="form_im form_imss sel_pm">
-							<? foreach (['cash' => [t::w('Cash', 'Қолма-қол'), 'fa-money-bill-wave'], 'qr' => ['Kaspi QR', 'fa-qrcode'], 'transfer' => [t::w('Card / transfer', 'Карта / аударым'), 'fa-credit-card'], 'mixed' => [t::w('Mixed', 'Аралас'), 'fa-random']] as $pk => $pv): ?>
-								<div class="form_im_slo "><div class="form_im_slo_i <?=($pm0 == $pk ? 'form_im_slo_act' : '')?>" data-type="<?=$pk?>"><i class="far <?=$pv[1]?> pay_ic"></i><?=$pv[0]?></div></div>
-							<? endforeach ?>
-						</div>
 						<div class="pm_cash <?=($pm0 == 'cash' ? '' : 'dsp_n')?>">
 							<div class="form_span"><?=t::w('Cash received:', 'Клиент берді:')?></div>
 							<div class="pm_recv_w">

@@ -715,12 +715,12 @@ $(document).ready(function() {
       var T = grand(), r = recv(), c = r - T
       $('.pm_chg').toggleClass('pm_chg_bad', r > 0 && c < 0).toggleClass('pm_chg_on', r > 0 && c > 0)
          .find('b').text(r > 0 && c < 0 ? w('Not enough', 'Жетпейді') + ' ' + fmt_tg(-c) : fmt_tg(r > 0 ? c : 0))
-      $('.pm_q[data-v="exact"]').text(w('Exact', 'Дәл') + ' ' + fmt_tg(T))
+      $('.pm_q[data-v="exact"]').attr('title', fmt_tg(T))
       $('.cashbox_pay2').toggleClass('pm_dis', !!pm_ok())
    }
    function pm_set(m) {
       pm.m = m
-      $('.sel_pm .form_im_slo_i').each(function(){ $(this).toggleClass('form_im_slo_act', $(this).attr('data-type') == m) })
+      $('.sel_pm .pm_i').not('.sel_debt').each(function(){ $(this).toggleClass('form_im_slo_act', $(this).attr('data-type') == m) })
       $('.pm_box').attr('data-m', m)
       $('.pm_cash').toggleClass('dsp_n', m != 'cash')
       $('.pm_mix').toggleClass('dsp_n', m != 'mixed')
@@ -728,7 +728,7 @@ $(document).ready(function() {
       if (m == 'cash' && $('.cashbox_pay_block').hasClass('pop_bl_act')) setTimeout(function(){ $('.pm_recv').trigger('focus') }, 30)
       pm_upd()
    }
-   $('html').on('click', '.sel_pm .form_im_slo_i', function(){ pm_set($(this).attr('data-type')) })
+   $('html').on('click', '.sel_pm .pm_i:not(.sel_debt)', function(){ if (debt_on()) $('.sel_debt').trigger('click'); pm_set($(this).attr('data-type')) }) // қарыз қосулы болса өшеді
    $('html').on('input', '.pm_recv', function(){ var n = num(this.value); this.value = n ? String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ' ') : ''; pm_upd() })
    $('html').on('keydown', '.pm_recv', function(e){ if (e.key == 'Enter') { e.preventDefault(); $('.cashbox_pay2:visible').first().trigger('click') } })
    $('html').on('click', '.pm_q', function(){ var v = $(this).attr('data-v'); $('.pm_recv').val(v == 'exact' ? '' : v).trigger('input') })
@@ -756,6 +756,7 @@ $(document).ready(function() {
    $('html').on('click', '.sel_debt', function(){
       var on = !$(this).hasClass('form_im_slo_act')
       $(this).toggleClass('form_im_slo_act', on)
+      $('.sel_pm .pm_i').not('.sel_debt').toggleClass('pm_off', on) // қарызда төлем түрі белгісі сөнеді
       $('.debt_box').toggleClass('dsp_n', !on)
       // қарыз: төлем түрі орнына «қазір төленгені» (предоплата) блогы; қарызсыз — предоплата нөлге
       $('.pm_box').toggleClass('dsp_n', on)

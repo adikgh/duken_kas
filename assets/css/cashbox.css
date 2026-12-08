@@ -2062,19 +2062,30 @@ input.uc_uin_calc_q:focus{border:1px solid var(--bl	)}
 .sel_debt.form_im_slo_act { background: #b42318; border-color: #b42318; color: #fff }
 
 /* Сату ағыны (2026-12-09): төлем түрі, алынды / сдача, нампад, жол бағасы, себет құралдары */
-.sel_pm { display: flex; flex-wrap: wrap; gap: 6px; padding-bottom: 4px !important; }
-.sel_pm .form_im_slo { margin: 0; width: auto; }
-.sel_pm .form_im_slo_i { min-width: 64px; height: 54px; margin: 0; padding: 0 16px; display: flex; align-items: center; justify-content: center; background: var(--bp-pill); border: 1px solid var(--bp-line); border-radius: 10px; font-size: 15px; font-weight: 600; color: var(--bp-text); cursor: pointer; user-select: none; touch-action: manipulation; transition: background-color .2s, border-color .2s, color .2s, transform .2s; }
-.sel_pm .form_im_slo_i:hover { border-color: var(--bp-green); }
-.sel_pm .form_im_slo_i:active { transform: scale(.95); }
-.sel_pm .form_im_slo_act, .sel_pm .form_im_slo_act:hover { background: var(--bp-green); border-color: var(--bp-green); color: #fff; }
+/* Төлем түрі: бірдей батырмалар торы (Berik sel_qrm стилі: 10px радиус, bp-pill, түсті иконка) */
+.pm_grid { display: grid !important; grid-template-columns: repeat(var(--pm-n, 4), minmax(0, 1fr)); gap: 8px; padding-bottom: 4px !important; }
+.pm_grid .pm_i { width: auto; height: 64px; margin: 0; padding: 6px 4px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; background: var(--bp-pill); border: 1px solid var(--bp-line); border-radius: 10px; font-size: 14px; font-weight: 600; line-height: 1.1; color: var(--bp-text); text-align: center; cursor: pointer; user-select: none; touch-action: manipulation; transition: background-color .2s, border-color .2s, color .2s, transform .2s; }
+.pm_grid .pm_i span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pm_grid .pm_i .pay_ic { margin: 0; font-size: 18px; transition: color .2s; }
+.pm_grid .pm_i[data-type="cash"] .pay_ic { color: #0EA768; }
+.pm_grid .pm_i[data-type="qr"] .pay_ic { color: #dc2626; }
+.pm_grid .pm_i[data-type="transfer"] .pay_ic { color: #0c8f59; }
+.pm_grid .pm_i[data-type="mixed"] .pay_ic { color: #8e4ec6; }
+.pm_grid .pm_i[data-type="debt"] .pay_ic { color: #b42318; }
+.pm_grid .pm_i:hover { border-color: var(--bp-green); }
+.pm_grid .pm_i:active { transform: scale(.96); }
+.pm_grid .pm_i.form_im_slo_act, .pm_grid .pm_i.form_im_slo_act:hover { background: var(--bp-green); border-color: var(--bp-green); color: #fff; box-shadow: 0 2px 8px rgba(14, 167, 104, .25); }
+.pm_grid .pm_i.form_im_slo_act .pay_ic { color: #fff; }
+.pm_grid .sel_debt.form_im_slo_act, .pm_grid .sel_debt.form_im_slo_act:hover { background: #b42318; border-color: #b42318; box-shadow: 0 2px 8px rgba(180, 35, 24, .25); }
+.pm_grid .pm_i.pm_off.form_im_slo_act { background: var(--bp-pill); border-color: var(--bp-line); color: var(--bp-text); box-shadow: none; }
+.pm_grid .pm_i.pm_off.form_im_slo_act[data-type="cash"] .pay_ic { color: #0EA768; }
 .pm_cash { margin-top: 14px; }
 .pm_recv_w { display: flex; align-items: center; gap: 8px; margin-top: 6px; padding: 0 14px; background: #fff; border: 1.5px solid #d6dbd8; border-radius: 12px; }
 .pm_recv_w:focus-within { border-color: var(--bp-green); }
 .pm_recv_w .pm_recv { flex: 1; min-width: 0; height: 54px; border: 0 !important; outline: 0; padding: 0 !important; background: transparent !important; font-size: 26px; font-weight: 700; font-variant-numeric: tabular-nums; }
 .pm_recv_w i { color: #6b716d; }
-.pm_qs { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
-.pm_q { height: 44px; padding: 0 14px; display: inline-flex; align-items: center; background: var(--bp-pill); border: 1px solid var(--bp-line); border-radius: 10px; font-size: 15px; font-weight: 600; cursor: pointer; user-select: none; touch-action: manipulation; font-variant-numeric: tabular-nums; }
+.pm_qs { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; margin-top: 8px; }
+.pm_q { height: 44px; padding: 0 4px; display: flex; align-items: center; justify-content: center; min-width: 0; white-space: nowrap; background: var(--bp-pill); border: 1px solid var(--bp-line); border-radius: 10px; font-size: 15px; font-weight: 600; cursor: pointer; user-select: none; touch-action: manipulation; font-variant-numeric: tabular-nums; }
 .pm_q:hover { border-color: var(--bp-green); }
 .pm_q:active { transform: scale(.95); }
 .pm_chg { display: flex; justify-content: space-between; align-items: center; margin-top: 10px; padding: 12px 14px; background: #f1f3f0; border-radius: 12px; font-size: 16px; }
@@ -2084,12 +2095,19 @@ input.uc_uin_calc_q:focus{border:1px solid var(--bl	)}
 .pm_mix { margin-top: 12px; }
 .pm_mix .mix_total { display: none !important; }
 .cashbox_pay2.pm_dis { opacity: .5; }
-.rd_box { display: flex; align-items: center; gap: 8px; width: 100%; margin-top: 6px; }
+/* Жеңілдік: «Жоқ / % / ₸» сегменті, астында бос өріс */
+.sel_promo .rd_seg { display: flex; flex-wrap: wrap; width: 100%; padding: 4px; gap: 4px; background: var(--bp-pill); border: 1px solid var(--bp-line); border-radius: 10px; }
+.sel_promo .rd_seg .rd_s { flex: 1 1 0; min-width: 56px; height: 44px; margin: 0; padding: 0 10px; display: flex; align-items: center; justify-content: center; gap: 6px; background: transparent; border: 0; border-radius: 8px; font-size: 15px; font-weight: 600; color: var(--bp-text); white-space: nowrap; }
+.sel_promo .rd_seg .rd_s .pay_ic { margin: 0; }
+.sel_promo .rd_seg .rd_s[data-m="amt"] { font-size: 18px; }
+.sel_promo .rd_seg .rd_s:hover { background: #fff; }
+.sel_promo .rd_seg .rd_s.form_im_slo_act, .sel_promo .rd_seg .rd_s.form_im_slo_act:hover { background: var(--bp-green); color: #fff; box-shadow: 0 1px 4px rgba(14, 167, 104, .25); }
+.sel_promo .rd_seg .rd_s.form_im_slo_act .pay_ic { color: #fff; }
+.rd_box { position: relative; display: flex; align-items: center; width: 100%; margin-top: 8px; }
 .rd_box.dsp_n { display: none; }
-.rd_box .rd_val { flex: 1; min-width: 0; height: 48px; font-size: 20px; font-weight: 700; text-align: right; }
-.rd_mode { display: flex; border: 1px solid var(--bp-line); border-radius: 10px; overflow: hidden; flex-shrink: 0; }
-.rd_mode span { min-width: 52px; height: 46px; display: flex; align-items: center; justify-content: center; font-weight: 700; cursor: pointer; background: var(--bp-pill); user-select: none; }
-.rd_mode span.rd_act { background: var(--bp-green); color: #fff; }
+.rd_box .rd_val { flex: 1; min-width: 0; height: 48px; padding: 0 40px 0 14px !important; font-size: 18px; font-weight: 700; text-align: left; }
+.rd_box .rd_val::placeholder { font-size: 15px; font-weight: 400; color: #9aa09c; }
+.rd_unit { position: absolute; right: 14px; top: 50%; transform: translateY(-50%); font-size: 16px; font-weight: 700; color: #6b716d; pointer-events: none; }
 .cb_pr_ed, .cb_qn_ed { cursor: pointer; text-decoration: underline dotted; text-underline-offset: 3px; }
 .cb_pr_dis { color: #b42318; }
 .cb_p0 { color: #9aa09c; font-size: 12px; margin-right: 4px; }
