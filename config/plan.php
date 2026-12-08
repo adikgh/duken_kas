@@ -17,7 +17,7 @@ if (!class_exists('plan', false)) {
 
 if (!defined('PLAN_SITE')) define('PLAN_SITE', 'pos');       // осы сайттың модулі
 if (!defined('PLAN_ENFORCE')) define('PLAN_ENFORCE', false);  // true болса — базадағы қосқышқа қарамай әрқашан жабады
-if (!defined('PLAN_PAY_URL')) define('PLAN_PAY_URL', '/pay/'); // төлем беті: әр сайттың өз /pay/ беті (adm, pos, dist, ktc)
+if (!defined('PLAN_PAY_URL')) define('PLAN_PAY_URL', '/pay/'); // төлем беті: әр сайттың өз /pay/ беті (adm, pos)
 
 class plan {
 	public static $cid = 0;
@@ -31,17 +31,9 @@ class plan {
 
 	// Бөлім → модуль (adm хосты). Ұзынырақ жол бірінші тексеріледі.
 	public static $pages = [
-		'/waybill/ai.php' => 'ai',
-		'/products/import/' => 'ai',
-		'/waybill/' => 'stock',
-		'/products/raw/' => 'stock',
-		'/products/cost/' => 'stock',
-		'/products/cost2/' => 'stock',
 		'/opiu/' => 'fin',
-		'/rnp/' => 'fin',
 		'/clients/' => 'mkt',
 		'/promo/' => 'mkt',
-		'/qr/' => 'online',
 		'/kassa/app/' => 'offline',
 	];
 	// Жабық сайтта да ашылатын беттер
@@ -152,10 +144,9 @@ class plan {
 	}
 
 	public static function mod_name($m) {
-		$n = ['pos' => ['Cashbox', 'Касса'], 'adm' => ['Admin', 'Админ'], 'dst' => ['Dispatch', 'Раздача'], 'ktc' => ['Kitchen', 'Кухня экраны'],
-			'online' => ['Online orders / QR menu', 'Онлайн тапсырыс / QR мәзір'], 'stock' => ['Stock / cost / waybills', 'Склад / себес / накладной'],
-			'fin' => ['Finance (P&L, pulse)', 'Қаржы (ОПиУ, РНП)'], 'mkt' => ['Marketing (clients, promo)', 'Маркетинг (клиенттер, акциялар)'],
-			'ai' => ['AI', 'ЖИ'], 'offline' => ['Offline cashbox', 'Офлайн касса'], 'agg' => ['Aggregators', 'Агрегаторлар'], 'net' => ['Network', 'Желі']];
+		$n = ['pos' => ['Cashbox', 'Касса'], 'adm' => ['Admin', 'Админ'], 'stock' => ['Stock', 'Склад'],
+			'fin' => ['Finance (P&L)', 'Қаржы (ОПиУ)'], 'mkt' => ['Marketing (clients, promo)', 'Маркетинг (клиенттер, акциялар)'],
+			'ai' => ['AI', 'ЖИ'], 'offline' => ['Offline cashbox', 'Офлайн касса'], 'net' => ['Network', 'Желі']];
 		return isset($n[$m]) ? self::w($n[$m][0], $n[$m][1]) : $m;
 	}
 
