@@ -85,6 +85,8 @@
 						<div class="sh_row"><span><?=t::w('Cash sales', 'Қолма-қол сатылым')?></span><span><?=(int)$s['cnt']?> <?=t::w('pcs', 'дана')?></span><b>+<?=$money($s['cash'])?></b></div>
 						<? if ($s['debt_cash']): ?><div class="sh_row sh_row_m"><span><?=t::w('incl. debt payments', 'оның ішінде қарыз төлемі')?></span><span></span><b><?=$money($s['debt_cash'])?></b></div><? endif ?>
 						<div class="sh_row"><span><?=t::w('Cash returns', 'Қолма-қол қайтарулар')?></span><span></span><b>−<?=$money($s['cash_ret'])?></b></div>
+						<? if (!empty($s['ret_qr'])): ?><div class="sh_row sh_row_m"><span><?=t::w('Returns via Kaspi QR (not from the drawer)', 'QR-мен қайтарулар (кассадан емес)')?></span><span></span><b><?=$money($s['ret_qr'])?></b></div><? endif ?>
+						<? if (!empty($s['ret_transfer'])): ?><div class="sh_row sh_row_m"><span><?=t::w('Returns via transfer (not from the drawer)', 'Аударыммен қайтарулар (кассадан емес)')?></span><span></span><b><?=$money($s['ret_transfer'])?></b></div><? endif ?>
 						<div class="sh_row"><span><?=t::w('Cash in', 'Енгізілді')?></span><span></span><b>+<?=$money($s['in'])?></b></div>
 						<div class="sh_row"><span><?=t::w('Cash out', 'Алынды')?></span><span></span><b>−<?=$money($s['out'])?></b></div>
 						<div class="sh_row sh_row_t"><span><?=t::w('Expected cash', 'Болуы тиіс')?></span><span></span><b><?=$money($s['expected'])?></b></div>

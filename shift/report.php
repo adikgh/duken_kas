@@ -12,7 +12,7 @@
 		$sh = stk::row("select * from retail_shifts where id = ? and company_id = ? and branch_id = ? and status = 'closed'", [(int)$_GET['z'], (int)$company, (int)$branch]);
 		if (!$sh) { http_response_code(404); echo 'none'; exit(); }
 		$end = $sh['close_dt'];
-		$s = [
+		$s = shl::ret_other($sh, $end) + [
 			'cash' => (int)$sh['pay_cash'], 'qr' => (int)$sh['pay_qr'], 'transfer' => (int)$sh['pay_transfer'], 'my' => (int)$sh['totol'], 'cnt' => (int)$sh['orders_cnt'],
 			'cash_ret' => (int)$sh['cash_ret'], 'opening' => (int)$sh['opening_cash'], 'in' => (int)$sh['cash_in'], 'out' => (int)$sh['cash_out'],
 			'expected' => $sh['expected_cash'] === null ? (int)$sh['opening_cash'] + (int)$sh['pay_cash'] - (int)$sh['cash_ret'] + (int)$sh['cash_in'] - (int)$sh['cash_out'] : (int)$sh['expected_cash'],
@@ -80,6 +80,8 @@
 		<?=$row('Бастапқы ақша', $m($s['opening']))?>
 		<?=$row('+ Қолма-қол сатылым', $m($s['cash']))?>
 		<?=$row('− Қайтарулар', $m($s['cash_ret']))?>
+		<? if (!empty($s['ret_qr'])): ?><?=$row('Қайтару: Kaspi QR', $m($s['ret_qr']))?><? endif ?>
+		<? if (!empty($s['ret_transfer'])): ?><?=$row('Қайтару: аударым', $m($s['ret_transfer']))?><? endif ?>
 		<?=$row('+ Енгізілді', $m($s['in']))?>
 		<?=$row('− Алынды', $m($s['out']))?>
 		<?=$row('Болуы тиіс', $m($s['expected']), true)?>

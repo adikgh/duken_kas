@@ -8,7 +8,11 @@
 		$st_off = []; $st_none = [];
 		$q = db::query("select id, money from retail_orders_status where money <> 'full'");
 		while ($r = mysqli_fetch_assoc($q)) { $st_off[] = (int)$r['id']; if ($r['money'] != 'kept') $st_none[] = (int)$r['id']; }
-		$st_cond = $st_none ? "and (order_status is null or order_status not in (".implode(',', $st_none)."))" : '';
+		// Қайтару құжаты (retail_return) бар тапсырыс кейін отказ (none) болса да сатылым ретінде кіреді: ақша шынымен түсті, құжаттағы қайтарулар мен
+		// отказдағы қалғаны (төменде) кассадан шығады — сонда ештеңе екі рет шегерілмейді де, жоғалмайды да.
+		$has_rr = mysqli_num_rows(db::query("SHOW TABLES LIKE 'retail_return'")) > 0;
+		$rr_ok = $has_rr ? " or exists (select 1 from retail_return rr where rr.order_id = retail_orders.id)" : '';
+		$st_cond = $st_none ? "and (order_status is null or order_status not in (".implode(',', $st_none).")$rr_ok)" : '';
 
 		$res = ['cash' => 0, 'qr' => 0, 'transfer' => 0, 'my' => 0, 'cnt' => 0, 'off' => 0];
 
@@ -30,19 +34,21 @@
 		if (class_exists('stk', false) && $start && $end) {
 			$u = (int)$user_id; $cp = (int)$company; $br = (int)$branch;
 			$none_set = array_map('strval', $st_none);
-			// Қайтару құжаты (retail_return) бар тапсырыстың қолма-қол қайтарымы құжаттан есептеледі — статус бойынша қайта санамаймыз
-			$has_rr = mysqli_num_rows(db::query("SHOW TABLES LIKE 'retail_return'")) > 0;
-			$no_rr = $has_rr ? " and not exists (select 1 from retail_return rr where rr.order_id = o.id)" : '';
+			// Қайтару құжаты бар тапсырыс кейін статуспен отказ болса: құжаттағы қолма-қол қайтарым (dc) жоғарыдағы құжат сұранысында есептелген,
+			// сондықтан статус бойынша тек қалғаны (pay_cash − dc) шығады. Құжатсыз тапсырыс — бұрынғыдай.
+			$dc = $has_rr ? "(select ifnull(sum(rr.refund_sum), 0) from retail_return rr where rr.order_id = o.id and rr.method = 'cash')" : '0';
+			$hd = $has_rr ? "(select count(*) from retail_return rr where rr.order_id = o.id)" : '0';
 			if ($st_off) {
 				$in = implode(',', array_map('intval', $st_off));
-				foreach (stk::all("select o.order_status, o.ins_dt, o.user_id, o.pay_cash, o.pay_qr, o.kept_sum".($has_tr ? ', o.pay_transfer' : ', 0 pay_transfer')." from retail_orders_log l join retail_orders o on o.id = l.order_id
+				foreach (stk::all("select o.order_status, o.ins_dt, o.user_id, o.pay_cash, o.pay_qr, o.kept_sum, $dc dc, $hd hd".($has_tr ? ', o.pay_transfer' : ', 0 pay_transfer')." from retail_orders_log l join retail_orders o on o.id = l.order_id
 					where l.field = 'status' and l.new_value in ($in) and (l.old_value is null or l.old_value not in ($in)) and l.user_id = ? and l.ins_dt >= ? and l.ins_dt <= ?
-					and o.company_id = ? and o.branch_id = ? and o.paid = 1 and o.order_status in ($in)$no_rr", [$u, $start, $end, $cp, $br]) as $r) {
+					and o.company_id = ? and o.branch_id = ? and o.paid = 1 and o.order_status in ($in)", [$u, $start, $end, $cp, $br]) as $r) {
 					if (in_array((string)$r['order_status'], $none_set, true)) {
-						if ($r['ins_dt'] < $start || (int)$r['user_id'] !== $u) $res['cash_ret'] += (int)$r['pay_cash'];
+						if ((int)$r['hd'] > 0) $res['cash_ret'] += max(0, (int)$r['pay_cash'] - (int)$r['dc']);
+						elseif ($r['ins_dt'] < $start || (int)$r['user_id'] !== $u) $res['cash_ret'] += (int)$r['pay_cash'];
 					} else {
 						$kept_cash = min((int)$r['pay_cash'], max(0, (int)$r['kept_sum'] - (int)$r['pay_qr'] - (int)$r['pay_transfer']));
-						$res['cash_ret'] += (int)$r['pay_cash'] - $kept_cash;
+						$res['cash_ret'] += max(0, (int)$r['pay_cash'] - $kept_cash - (int)$r['dc']);
 					}
 				}
 			}
@@ -93,6 +99,8 @@
 			$t .= "  • Бастапқы ақша: " . tgr_money($x['opening']) . "\n";
 			$t .= "  • Қолма-қол сатылым: " . tgr_money((int)$s['cash']) . "\n";
 			if ((int)$s['cash_ret']) $t .= "  • Қайтарулар: −" . tgr_money($s['cash_ret']) . "\n";
+			if ((int)@$s['ret_qr']) $t .= "  • Қайтару Kaspi QR-мен (кассадан емес): " . tgr_money($s['ret_qr']) . "\n";
+			if ((int)@$s['ret_transfer']) $t .= "  • Қайтару аударыммен (кассадан емес): " . tgr_money($s['ret_transfer']) . "\n";
 			if ((int)$x['in']) $t .= "  • Енгізілді: +" . tgr_money($x['in']) . "\n";
 			if ((int)$x['out']) $t .= "  • Алынды: −" . tgr_money($x['out']) . "\n";
 			$t .= "<b>Болуы тиіс:</b> " . tgr_money($x['expected']) . "\n";
