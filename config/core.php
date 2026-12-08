@@ -1,5 +1,6 @@
 <?
 
+   date_default_timezone_set('Asia/Aqtau'); // var.php-дағы $datetime (ins_dt) сменамен бір уақытта болуы үшін — бәрінен бұрын
    require 'db.php';
    require 'fun.php';
    require 'product.php';

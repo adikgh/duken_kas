@@ -126,7 +126,7 @@
 					<? endif ?>
 
 					<div class="uc_uin_other">
-						<select name="status" class="on_sort_status" data-order-id="<?=$buy_d['id']?>" >
+						<select name="status" class="on_sort_status">
 							<option data-id="" value=""><?=t::w('Status: all', 'Статус: барлығы')?></option>
 							<? // статус түстері — карточкадағы түстермен бірдей ?>
 							<? if (!isset($st_colors_db)) { $st_colors_db = []; $stc_q = db::query("select name_ru, clr from retail_orders_status"); while ($stc = mysqli_fetch_assoc($stc_q)) $st_colors_db[trim($stc["name_ru"])] = $stc["clr"]; } $st_colors_f = $st_colors_db; // түстер базадан: retail_orders_status.clr ?>

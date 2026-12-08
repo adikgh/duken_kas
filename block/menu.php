@@ -56,11 +56,11 @@
 								<div class=""><?=@$user['name']?> <?=(@$user['surname']?substr(@$user['surname'],0,1).'.':'')?></div>
 								<span><?//=fun::user_staff_name($user_right['staff_id'])?></span>
 							</div>
-							<div class="ub1_lti lazy_img" data-src="/assets/uploads/users/<?=@$user['img']?>"><? if (!@$user['img']): ?><i class="fal fa-user"></i><? endif ?></div>
+							<div class="ub1_lti<?=(@$user['img'] ? ' lazy_img" data-src="/assets/uploads/users/'.htmlspecialchars((string)$user['img']) : '')?>"><? if (!@$user['img']): ?><i class="fal fa-user"></i><? endif ?></div>
 						</div>
 						<div class="menu_c acc_menu">
 							<div class="acc_hd">
-								<div class="acc_hd_av lazy_img" data-src="/assets/uploads/users/<?=@$user['img']?>"><? if (!@$user['img']): ?><i class="fal fa-user"></i><? endif ?></div>
+								<div class="acc_hd_av<?=(@$user['img'] ? ' lazy_img" data-src="/assets/uploads/users/'.htmlspecialchars((string)$user['img']) : '')?>"><? if (!@$user['img']): ?><i class="fal fa-user"></i><? endif ?></div>
 								<div class="acc_hd_t">
 									<div><?=@$user['name']?> <?=@$user['surname']?></div>
 									<? if (@$user['phone']): ?><span><?=@$user['phone']?></span><? endif ?>
@@ -192,7 +192,7 @@
 				<div class="btn btn_dd acc_drw_x"><i class="fal fa-times"></i></div>
 			</div>
 			<div class="acc_hd">
-				<div class="acc_hd_av lazy_img" data-src="/assets/uploads/users/<?=@$user['img']?>"><? if (!@$user['img']): ?><i class="fal fa-user"></i><? endif ?></div>
+				<div class="acc_hd_av<?=(@$user['img'] ? ' lazy_img" data-src="/assets/uploads/users/'.htmlspecialchars((string)$user['img']) : '')?>"><? if (!@$user['img']): ?><i class="fal fa-user"></i><? endif ?></div>
 				<div class="acc_hd_t"><div class="acc_drw_nm"><?=@$user['name']?> <?=@$user['surname']?></div></div>
 			</div>
 			<div class="form_im">

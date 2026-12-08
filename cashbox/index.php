@@ -74,6 +74,7 @@
 	} else {
 		$cashbox_id = (mysqli_fetch_assoc(db::query("SELECT * FROM `retail_orders` order by id desc")))['id'] + 1;
 		$ins = db::query("INSERT INTO `retail_orders`(`id`, `user_id`, `company_id`, `branch_id`) VALUES ('$cashbox_id', '$user_id', '$company', '$branch')");
+		$cashbox_d = mysqli_fetch_assoc(db::query("select * from retail_orders where id = '".(int)$cashbox_id."'")) ?: ['id' => $cashbox_id];
 	}
 	// тапсырысты өзгертуде мәзір сол тапсырыстың точкасынан
 	if (bmenu::$on && @$_GET['id'] && isset(bmenu::$list[(int)@$cashbox_d['branch_id']])) bmenu::$br = (int)$cashbox_d['branch_id'];
@@ -227,9 +228,6 @@
 										<? $kg_w = (float)@$sel_d['weight']; // Опт: кг тағам (quantity = 1, price = жол сомасы) ?>
 										<div class="uc_ui uc_ui2" data-id="<?=$sel_d['id']?>" data-item-id="<?=$product_d['id']?>" data-pr="<?=$sel_d['price']?>" data-qn="<?=$sel_d['quantity']?>" data-sum="<?=$sum?>">
 											<div class="uc_uiln">
-												<!-- <div class="uc_ui_img lazy_img" data-src="/assets/uploads/products/<?=$pitem_d['img']?>">
-													<?=($pitem_d['img']!=null?'':'<i class="fal fa-box"></i>')?>
-												</div> -->
 												<div class="uc_uinu">
 													<div class="uc_ui_name"><?=$number?>. <?=$product_d['name_ru']?></div>
 												</div>
@@ -237,12 +235,6 @@
 											<div class="uc_uil">
 												<div class="uc_uilf1">
 													<div class="uc_uilf1c" data-qn="<?=$sel_d['quantity']?>">
-														<!-- <div class="uc_uin_other">
-															<input type="tel" class="uc_uin_calc_q cashbox_pr" value="<?=$sel_d['price']?>" data-lenght="1" />
-														</div> -->
-														<!-- <div class="uc_uin_other" data-max="<?=$quantity?>">
-															<input type="tel" class="uc_uin_calc_q fr_number3 cashbox_qn" value="<?=$sel_d['quantity']?>" data-lenght="1" />
-														</div> -->
 														<div class="uc_uin_other fr_price cashbox_pr"><?=($kg_w > 0 ? (int)$product_d['price'] : $sel_d['price'])?></div>
 														<? if ($kg_w > 0): ?><div class="uc_uin_other cashbox_qn cashbox_kg" data-id="<?=$sel_d['id']?>" data-kg="<?=(int)$product_d['price']?>" data-w="<?=rtrim(rtrim(number_format($kg_w, 3, '.', ''), '0'), '.')?>" data-nm="<?=htmlspecialchars(strip_tags((string)$product_d['name_kz']))?>"><i class="far fa-weight-hanging"></i> <?=rtrim(rtrim(number_format($kg_w, 3, ',', ''), '0'), ',')?> <?=t::w('kg', 'кг')?></div>
 														<? else: ?><div class="uc_uin_other cashbox_qn">х <?=$sel_d['quantity']?> шт</div><? endif ?>
@@ -346,7 +338,7 @@
 					<div class="tf_phone">
 						<div class="form_im ">
 							<div class="form_span"><?=t::w('Phone:', 'Нөмір:')?></div>
-							<input type="tel" class="form_txt fr_phone btype_phone" data-lenght="11" placeholder="8 (700) 000-00-00" data-val="8<?=$cashbox_d['phone']?>" value="<?=$cashbox_d['phone']?>">
+							<input type="tel" class="form_txt fr_phone btype_phone" data-lenght="11" placeholder="8 (700) 000-00-00" data-val="8<?=htmlspecialchars((string)@$cashbox_d['phone'])?>" value="<?=htmlspecialchars((string)@$cashbox_d['phone'])?>">
 							<i class="fal fa-phone-alt form_icon"></i>
 							<div class="ui_open" title="<?=t::w('Customer info', 'Тұтынушы жайлы')?>"><i class="fal fa-user-circle"></i></div>
 						</div>
