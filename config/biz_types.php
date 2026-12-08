@@ -8,7 +8,7 @@
 if (!class_exists('bt', false)) {
 
 class bt {
-	const VER = 'bt:_v9';
+	const VER = 'bt:_v10'; // v10 (2026-12-08): 12 Дүкен
 	public static $cid = 0;
 	public static $bid = 0;      // 2026-12-07: точка (company_branch.id), белгілі болса — сол точканың түрі
 	public static $type = null;
@@ -30,12 +30,14 @@ class bt {
 			9 => ['pastry', '🎂', 'Start', 'eco'],
 			10 => ['catering', '🥂', 'Pro', 'eco'],
 			11 => ['wholesale', '📦', 'Pro', 'eco'],
+			12 => ['shop', '🛒', 'Pro', 'eco'], // Berik Duken: бөлшек дүкен
 		];
 	}
 
 	// Сайттардағы мүмкіндіктер. Тізімде жоқ мүмкіндік — қосулы.
 	public static function feats($id) {
-		$all = ['delivery', 'pickup', 'tables', 'kitchen', 'dist', 'qr', 'qr_order', 'order_number_call', 'preorder_date', 'guests', 'weight_kg', 'debt', 'prepay', 'multi_cart'];
+		$all = ['delivery', 'pickup', 'tables', 'kitchen', 'dist', 'qr', 'qr_order', 'order_number_call', 'preorder_date', 'guests', 'weight_kg', 'debt', 'prepay', 'multi_cart',
+			'recipes', 'stop_list', 'menu_ai', 'rnp']; // 2026-12-08: техкарта/шикізат, стоп-лист, AI мәзір импорты, РНП — тек Дүкенде өшік
 		$on = [
 			1 => ['delivery', 'pickup', 'kitchen', 'dist', 'qr', 'qr_order', 'prepay'],
 			2 => ['delivery', 'pickup', 'tables', 'kitchen', 'qr', 'qr_order', 'multi_cart'],
@@ -48,7 +50,10 @@ class bt {
 			9 => ['delivery', 'pickup', 'kitchen', 'dist', 'qr', 'qr_order', 'preorder_date', 'prepay'],
 			10 => ['delivery', 'pickup', 'tables', 'kitchen', 'dist', 'qr', 'preorder_date', 'guests', 'prepay'],
 			11 => ['delivery', 'pickup', 'dist', 'weight_kg', 'debt'],
+			12 => ['pickup', 'weight_kg', 'debt', 'multi_cart'],
 		];
+		$rest = ['recipes', 'stop_list', 'menu_ai', 'rnp']; // 1..11 түрлерде бұрынғыдай қосулы
+		if ($id != 12 && isset($on[$id])) $on[$id] = array_merge($on[$id], $rest);
 		$r = array_fill_keys($all, false);
 		foreach (isset($on[$id]) ? $on[$id] : $all as $f) $r[$f] = true;
 		return $r;
@@ -58,9 +63,9 @@ class bt {
 	public static function preset($id) {
 		$f = self::feats($id);
 		$p = [
-			'type_def' => [1 => 1, 2 => 4, 3 => 4, 4 => 2, 5 => 2, 6 => 1, 7 => 2, 8 => 2, 9 => 2, 10 => 1, 11 => 1][$id],
-			'width' => [1 => 80, 2 => 58, 3 => 80, 4 => 58, 5 => 58, 6 => 80, 7 => 58, 8 => 58, 9 => 58, 10 => 80, 11 => 80][$id],
-			'multi_cart_max' => [2 => 3, 3 => 10, 4 => 2, 5 => 2, 6 => 2][$id] ?? 0,
+			'type_def' => [1 => 1, 2 => 4, 3 => 4, 4 => 2, 5 => 2, 6 => 1, 7 => 2, 8 => 2, 9 => 2, 10 => 1, 11 => 1, 12 => 2][$id],
+			'width' => [1 => 80, 2 => 58, 3 => 80, 4 => 58, 5 => 58, 6 => 80, 7 => 58, 8 => 58, 9 => 58, 10 => 80, 11 => 80, 12 => 80][$id],
+			'multi_cart_max' => [2 => 3, 3 => 10, 4 => 2, 5 => 2, 6 => 2, 12 => 5][$id] ?? 0,
 			'cashback' => in_array($id, [1, 3, 5, 6, 9]), // кеңес қана: apply кэшбэкті қоспайды
 			'gift' => [2 => 10, 6 => 5, 7 => 6][$id] ?? 0, // кеңес қана: сыйлық тағамын адам өзі таңдайды
 			'big_number' => $f['order_number_call'] ? 1 : 0,
@@ -518,10 +523,33 @@ class bt {
 			'bt:catering d' => ['Іс-шара күні, қонақ саны, 50% предоплата, негізі жеткізу не шығу.', 'Event date, guest count, 50% prepayment, mostly delivery or on-site.', 'Дата мероприятия, число гостей, предоплата 50%, в основном доставка или выезд.', 'Tadbir sanasi, mehmonlar soni, 50% oldindan to‘lov, asosan yetkazish yoki chiqish.', 'Иш-чара күнү, конок саны, 50% алдын ала төлөм, негизинен жеткирүү же чыгуу.'],
 			'bt:wholesale' => ['Опт / қойма', 'Wholesale / warehouse', 'Опт / склад', 'Ulgurji / ombor', 'Дүң / кампа'],
 			'bt:wholesale d' => ['Азық-түлік көтерме саудасы: кг мен дана, қарызға сату, жеткізу, накладной мен қалдық. QR мен кухня жоқ.', 'Wholesale food: kg and pieces, sales on credit, delivery, waybills and stock. No QR, no kitchen.', 'Оптовая торговля продуктами: кг и штуки, продажа в долг, доставка, накладные и остатки. Без QR и кухни.', 'Oziq-ovqat ulgurji savdosi: kg va dona, qarzga sotish, yetkazish, yuk xati va qoldiq. QR va oshxona yo‘q.', 'Азык-түлүк дүң соодасы: кг жана даана, карызга сатуу, жеткирүү, накладной жана калдык. QR жана ашкана жок.'],
+			'bt:shop' => ['Дүкен', 'Shop', 'Магазин', 'Do‘kon', 'Дүкөн'],
+			'bt:shop d' => ['Бөлшек сауда: штрихкод, склад пен қалдық, приемка, қайтару, қарызға сату, кг мен дана. Зал, кухня, QR, жеткізу жоқ.', 'Retail: barcodes, warehouse and stock, receiving, returns, sales on credit, kg and pieces. No hall, kitchen, QR or delivery.', 'Розница: штрихкоды, склад и остатки, приёмка, возвраты, продажа в долг, кг и штуки. Без зала, кухни, QR и доставки.', 'Chakana savdo: shtrix-kod, ombor va qoldiq, qabul, qaytarish, qarzga sotish, kg va dona. Zal, oshxona, QR va yetkazish yo‘q.', 'Чекене соода: штрих-код, кампа жана калдык, кабыл алуу, кайтаруу, карызга сатуу, кг жана даана. Зал, ашкана, QR жана жеткирүү жок.'],
 		];
 	}
 }
 
 function bt_has($f) { return bt::has($f); }
+
+// 2026-12-08 (Duken): URL бөлімі => мүмкіндік. Бизнес түрінде өшік болса бет ашылмайды (код орнында, тек жасырылады).
+function bt_path_feat($path) {
+	$map = ['/orders/kitchen/' => 'kitchen', '/orders/dist/' => 'dist', '/delivery/' => 'delivery', '/qr/' => 'qr', '/tables/' => 'tables', '/hall/' => 'tables',
+		'/call/' => 'order_number_call', '/products/raw/' => 'recipes', '/products/cost/' => 'recipes', '/products/cost2/' => 'recipes', '/products/comp/' => 'recipes',
+		'/products/tpl/' => 'recipes', '/products/stop/' => 'stop_list', '/products/import/' => 'menu_ai', '/rnp/' => 'rnp'];
+	$path = '/'.ltrim(str_replace('\\', '/', (string)$path), '/');
+	foreach ($map as $p => $f) if (strpos($path, $p) === 0) return $f;
+	return '';
+}
+function bt_off_page() {
+	$self = basename((string)@$_SERVER['SCRIPT_NAME']);
+	http_response_code(403);
+	if (!empty($_POST) || preg_match('~(^|_)get\.php$~', $self)) exit('none');
+	exit('<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'.htmlspecialchars(bt::w('bt:Off for type'), ENT_QUOTES).'</title></head>'
+		.'<body style="margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:#f7f8f6;font-family:Nunito,system-ui,sans-serif;color:#1c1f1d">'
+		.'<div style="max-width:420px;margin:16px;padding:28px;background:#fff;border:1px solid #e6e8e4;border-radius:16px;text-align:center">'
+		.'<div style="font-size:18px;font-weight:700;margin-bottom:8px">'.htmlspecialchars(bt::w('bt:Off for type'), ENT_QUOTES).'</div>'
+		.'<div style="font-size:14px;color:#767c78;margin-bottom:18px">'.htmlspecialchars(bt::name(bt::$type).' · '.bt::w('bt:Change type'), ENT_QUOTES).'</div>'
+		.'<a href="/" style="color:#08794b;font-weight:600">'.htmlspecialchars(class_exists('t', false) ? t::w('Home', 'Басты бет') : 'OK', ENT_QUOTES).'</a></div></body></html>');
+}
 
 }
