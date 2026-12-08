@@ -193,9 +193,6 @@
 		$qr = @strip_tags($_POST['qr']);
 		$cash = @strip_tags($_POST['cash']);
 		$add = @strip_tags($_POST['add']);
-		$preorder = @trim(strip_tags($_POST['preorder']));
-		if (!preg_match('/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}$/', $preorder)) $preorder = '';
-		if ($preorder && date('Y-m-d', strtotime($preorder) - 6 * 3600) > date('Y-m-d', strtotime('+7 day', time() - 6 * 3600))) $preorder = ''; // ең көбі 1 апта (жұмыс күні 06:00-де ауысады)
 		$type = @strip_tags($_POST['type']);
       // Бір себет екі рет сақталмайды (жауап кешігіп қайта басылса не ескі бетте қалса): нөмір қайта берілмейді, тарих екі рет жазылмайды
       if ($type != 'ubd' && (int)@mysqli_fetch_assoc(db::query("select paid from retail_orders where id = '".(int)$id."' limit 1"))['paid'] == 1) exit('paid');
@@ -227,51 +224,21 @@
 		$phone = @strip_tags($_POST['phone']);
       $phone2 = substr($phone, 1);
 
-      // Предзаказ: ins_dt = предзаказ уақыты. Нөмірі: бүгінге болса — бүгінгі жалпы ретпен (15-тен соң 16),
-      // басқа күнге болса — сол күннің ретімен (1, 2, ...)
       $ins_dt = $datetime; $n_start = $start_cdate; $n_end = $end_cdate;
-      $pre_today = true;
-      if ($preorder) {
-         $ins_dt = $preorder.':00';
-         $pre_today = ($ins_dt >= $start_cdate && $ins_dt < $end_cdate); // бүгінгі жұмыс күні: 06:00 – ертеңгі 06:00
-         if (!$pre_today) {
-            $n_start = date('Y-m-d 06:00:00', strtotime($ins_dt.' -6 hours'));
-            $n_end = date('Y-m-d 06:00:00', strtotime($n_start.' +1 day'));
-         }
-      }
       $cashbox_number = product::next_number_order($n_start, $n_end, $company, $order_branch);
       if (order_log_on()) {
-         // Әр тапсырыс қай күннің ретіне жатады: кәдімгі — ins_dt күні; предзаказ «бүгінге» болса — қабылданған күні
-         // (қабылданған уақыты тарихтағы «created»), басқа күнге болса — предзаказ күні
-         $pre_w = "(o.preorder_dt is not null and o.preorder_dt != '')";
-         $acc = "coalesce(l.ins_dt, o.ins_dt)";
-         $tt = "(date($acc) = date(o.ins_dt) or date($acc - interval 6 hour) = date(o.ins_dt - interval 6 hour))";
-         $nq = mysqli_fetch_assoc(db::query("select max(o.number) m from retail_orders o left join retail_orders_log l on l.order_id = o.id and l.field = 'created'
+         $nq = mysqli_fetch_assoc(db::query("select max(o.number) m from retail_orders o
             where o.company_id = '$company'".(fun::onum_mode($company) == 1 ? '' : " and o.branch_id = '".(int)$order_branch."'")." and o.id != '".(int)$id."'
-            and ((not $pre_w and o.ins_dt BETWEEN '$n_start' and '$n_end')
-              or ($pre_w and $tt and $acc BETWEEN '$n_start' and '$n_end')
-              or ($pre_w and not $tt and o.ins_dt BETWEEN '$n_start' and '$n_end'))"));
+            and o.ins_dt BETWEEN '$n_start' and '$n_end'"));
          $cashbox_number = (int)@$nq['m'] + 1;
       }
       $log_before = order_row($id); // тарих үшін: өзгеріске дейінгі күйі
       if ($type == 'ubd' && in_array((int)@$log_before['order_status'], [4, 5, 6, 10])) { echo 'locked'; exit(); } // жабық тапсырыс өзгертілмейді
 
-      // Өзгерткенде предзаказ басқа жұмыс күніне ауысса (мыс. кеше жасалған тапсырыс бүгінге предзаказ болды),
-      // нөмірі сол күннің ретімен қайта беріледі. Әйтпесе кешегі нөмір (19) бүгінгі ретке кіріп, бүгін 20-дан басталып кетеді.
-      $renum = false;
-      $old_dt = $type == 'ubd' && $preorder ? (string)@mysqli_fetch_assoc(db::query("SELECT `ins_dt` FROM `retail_orders` WHERE `id` = '".(int)$id."'"))['ins_dt'] : '';
-      if ($old_dt) {
-         $bd_old = date('Y-m-d', strtotime($old_dt) - 6 * 3600);
-         $bd_new = date('Y-m-d', strtotime($ins_dt) - 6 * 3600);
-         $renum = ($bd_old != $bd_new);
-      }
-
       if ($type != 'ubd') {
          $upd = db::query("UPDATE `retail_orders` SET `number` = '$cashbox_number', `branch_id` = '$order_branch', `paid` = 1, `total` = '$total', `ins_dt` = '$ins_dt', `upd_dt` = '$datetime' WHERE `id`='$id' and `paid` = 0");
          // Екі сұраныс қатар келсе (екі рет басу): тек біреуі өтеді, екіншісі нөмір, тарих, чат хабарын қайталамайды
          if (!$upd || mysqli_affected_rows(db::$connect) < 1) exit('paid');
-      } elseif ($renum) {
-         $upd = db::query("UPDATE `retail_orders` SET `number` = '$cashbox_number', `paid` = 1, `total` = '$total', `ubd` = `ubd` + 1, `upd_dt` = '$datetime' WHERE `id`='$id'");
       } else {
          $upd = db::query("UPDATE `retail_orders` SET `paid` = 1, `total` = '$total', `ubd` = `ubd` + 1, `upd_dt` = '$datetime' WHERE `id`='$id'");
       }
@@ -312,7 +279,6 @@
 
       if ($phone) $upd = db::query("UPDATE `retail_orders` SET `phone` = '$phone2', `upd_dt` = '$datetime' WHERE `id`='$id'");
       if ($add) $upd = db::query("UPDATE `retail_orders` SET `additional` = '$add', `upd_dt` = '$datetime' WHERE `id`='$id'");
-      if ($preorder) $upd = db::query("UPDATE `retail_orders` SET `preorder_dt` = '$preorder', `ins_dt` = '$preorder:00', `upd_dt` = '$datetime' WHERE `id`='$id'");
       
       // if ($ynd) $upd = db::query("UPDATE `retail_orders` SET `order_type` = 3, `upd_dt` = '$datetime' WHERE `id`='$id'");
       
@@ -378,7 +344,7 @@
             order_log($id, 'created', '', '#'.$cashbox_number);
             order_log($id, 'status', '', @$log_after['order_status']);
          } else {
-            foreach (['order_type','branch_id','phone','additional','preorder_dt','total','pay_qr','pay_cash','pay_prepay','prepay_method','payment_method','pay_transfer','pay_red','table_name','promo_name','promo_discount','order_status'] as $lf) {
+            foreach (['order_type','branch_id','phone','additional','total','pay_qr','pay_cash','pay_prepay','prepay_method','payment_method','pay_transfer','pay_red','table_name','promo_name','promo_discount','order_status'] as $lf) {
                if (array_key_exists($lf, (array)$log_after)) order_log($id, $lf == 'order_status' ? 'status' : $lf, @$log_before[$lf], @$log_after[$lf]);
             }
          }
@@ -428,7 +394,6 @@
             'Точка'      => ($branch_d && $branch_cnt > 1) ? $branch_d['name'] : '',
             'Телефон'    => (strlen(preg_replace('/\D+/', '', (string)$phone)) > 4 ? $phone : ''),
             'Қосымша'    => $add,
-            'Предзаказ'  => $preorder,
          ];
          foreach ($info as $k => $v) if (trim((string)$v) !== '' && $v !== '0') $txt .= "<b>$k:</b> ".$tg($v)."\n";
 

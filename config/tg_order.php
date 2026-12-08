@@ -54,7 +54,6 @@ if (!function_exists('tg_order_send')) {
 			'Адрес'     => $g('address'),
 			'Этаж, кв'  => $g('floor_apt'),
 			'Қосымша'   => $g('additional'),
-			'Предзаказ' => $g('preorder_dt'),
 		];
 		foreach ($info as $k => $v) if (trim((string)$v) !== '' && $v !== '0') $txt .= "<b>$k:</b> ".$tg($v)."\n";
 

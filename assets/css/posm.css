@@ -208,8 +208,6 @@ body.posm .form_im_slo_i{ min-height: 44px; }
 body.posm .form_imss{ gap: 6px !important; }
 body.posm .form_txt{ height: 50px !important; }
 body.posm .opt_btns{ gap: 8px !important; }
-body.posm .pre_days{ overflow-x: auto; flex-wrap: nowrap !important; }
-body.posm .pre_slots{ grid-template-columns: repeat(4, minmax(0, 1fr)) !important; }
 
 /* Тұтынушы жайлы: телефонда жеке батырмадан ашылады */
 .posm_ui_btn{

@@ -98,12 +98,6 @@
         <? if (trim($rc['head_text']) !== ''): ?>
             <div class="rc_htxt"><?=nl2br(htmlspecialchars($rc['head_text']))?></div>
         <? endif ?>
-        <? if ($cashbox_d['preorder_dt']): ?>
-            <div class="pred_order">
-                <div>ПРЕДЗАКАЗ</div>
-                <p><?=$cashbox_d['preorder_dt']?></p>
-            </div>
-        <? endif ?>
         <?=$status_h?>
     </div>
 
@@ -217,12 +211,6 @@
 <div class="app kc p<?=$pw?> fs_<?=$rc['k_font']?>">
     <div class="head">
         <div class="branch_name"><?=htmlspecialchars(trim((string)$rc['k_title']) !== '' ? $rc['k_title'] : 'КУХНЯ')?></div>
-        <? if ($cashbox_d['preorder_dt']): ?>
-            <div class="pred_order">
-                <div>ПРЕДЗАКАЗ</div>
-                <p><?=$cashbox_d['preorder_dt']?></p>
-            </div>
-        <? endif ?>
         <?=$status_h?>
     </div>
     <? if ($on('k_show_type')): ?>

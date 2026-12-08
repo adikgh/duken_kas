@@ -571,35 +571,6 @@ $(document).ready(function() {
 })
 
 
-// Предзаказ: уақытына 20 минут қалғанда карточка үсті мен таймер қызыл болып жыпылықтайды,
-// және сұрыптауға қарамай тізімнің басына шығады (ең жақыны бірінші)
-// ?pre_demo=1 — көрсету үшін барлық ашық предзаказдарда бірден қосылады
-$(document).ready(function() {
-   var demo = /[?&]pre_demo=1/.test(location.search)
-   function pre_soon() {
-      var now = Date.now()
-      $('.or_card[data-pre-left]').each(function(){
-         var c = $(this)
-         if (!c.attr('data-pre-due')) c.attr('data-pre-due', now + (+c.attr('data-pre-left') || 0) * 1000) // сервер уақытымен есептеледі
-         var left = (+c.attr('data-pre-due') - now) / 1000
-         c.toggleClass('or_pre_soon', demo || left <= 1200)
-      })
-      // Жыпылықтайтындарды өз тізімінің басына шығарамыз
-      var groups = {}
-      $('.or_card.or_pre_soon').each(function(){ var p = this.parentNode; (groups[p.__k || (p.__k = Math.random())] = groups[p.__k] || { p: p, a: [] }).a.push(this) })
-      $.each(groups, function(k, g){
-         g.a.sort(function(x, y){ return (+$(x).attr('data-pre-due') || 0) - (+$(y).attr('data-pre-due') || 0) })
-         var cur = $(g.p).children('.or_card').slice(0, g.a.length).get(), same = true
-         for (var i = 0; i < g.a.length; i++) if (cur[i] !== g.a[i]) same = false
-         if (same) return // орны дұрыс болса, қозғамаймыз (анимация үзілмесін)
-         for (var j = g.a.length - 1; j >= 0; j--) g.p.insertBefore(g.a[j], $(g.p).children('.or_card')[0])
-      })
-   }
-   pre_soon(); setInterval(pre_soon, 5000)
-   $(document).ajaxComplete(function(){ setTimeout(pre_soon, 50) }) // карточка жаңарғанда
-})
-
-
 // Өзіміздің стильдегі сұрау терезесі (prompt орнына): or_ask({ kind: 'reason' | 'sum', title, text, value, quick, ok }, onOk, onCancel)
 function or_ask(o, onOk, onCancel) {
    $('.oask_bg').remove()

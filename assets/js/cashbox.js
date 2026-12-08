@@ -668,7 +668,6 @@ $(document).ready(function() {
                   var g = $.trim($('.btype_guests').val() || ''); a = (a && a !== '0') ? a : ''
                   return g ? ($('.btype_guests').data('lbl') + ': ' + g + (a ? ', ' + a : '')) : (a || '0')
                })($('.btype_add').attr('data-val')),
-               preorder: $('.btype_preorder').attr('data-val'),
                total: (Number($('.cashbox_pay_btotol_c').attr('data-val')) || 0) + (pv.red || 0), // аралас төлемдегі RED үстемесі қосылады
                qr: pv.qr,
                transfer: pv.transfer,
@@ -830,7 +829,7 @@ $(document).ready(function() {
    // ---------- Төлем терезесінің деректері өшпеуі үшін: әр өзгерісте браузерге сақталады ----------
    var draft_key = 'cashbox_draft_' + ($('.cashbox_pay2').first().attr('data-id') || '0')
    var draft_busy = false
-   var draft_inputs = ['.btype_phone', '.btype_add', '.btype_preorder', '.btype_qr']
+   var draft_inputs = ['.btype_phone', '.btype_add', '.btype_qr']
    function draft_clear() { try { localStorage.removeItem(draft_key) } catch (e) {} }
    function draft_save() {
       if (draft_busy || !$('.cashbox_pay_block').length) return
@@ -852,7 +851,7 @@ $(document).ready(function() {
       if (!d) return
       draft_busy = true
       draft_click('.sel_branch', d.branch)
-      $.each(['.btype_phone', '.btype_add', '.btype_preorder'], function(i, sel){ draft_set(sel, d.f[sel]) })
+      $.each(['.btype_phone', '.btype_add'], function(i, sel){ draft_set(sel, d.f[sel]) })
       draft_click('.sel_promo', d.promo) // акция
       if (d.red && !$('.form_im_slo_red').hasClass('form_im_slo_act')) $('.form_im_slo_red').click()
       // Предоплата
@@ -905,107 +904,27 @@ $(document).ready(function() {
    }
 
 
-   // Қосымша өрістер (Қосымша ақпарат, Предзаказ): батырма басылғанда ғана ашылады
+   // Қосымша өрістер (Қосымша ақпарат): батырма басылғанда ғана ашылады
    function opt_sync() {
       $('.opt_btn').each(function(){
          var box = $($(this).attr('data-target')), inp = box.find('input')
          var on = !box.hasClass('opt_off')
-         // Предзаказ / Қосымша ақпарат ашық болса, батырмасы блоктың ішіндегі тақырыпқа ауысады (сыртта жасырылады)
-         $(this).toggleClass('opt_btn_act', on).toggleClass('dsp_n', box.hasClass('dsp_n') || (on && box.is('.tf_preorder, .tf_add')))
+         // Қосымша ақпарат ашық болса, батырмасы блоктың ішіндегі тақырыпқа ауысады (сыртта жасырылады)
+         $(this).toggleClass('opt_btn_act', on).toggleClass('dsp_n', box.hasClass('dsp_n') || (on && box.is('.tf_add')))
       })
    }
    $('html').on('click', '.opt_btn', function(){
       var box = $($(this).attr('data-target'))
       box.toggleClass('opt_off')
       if (!box.hasClass('opt_off')) box.find('input').first().focus()
-      // Предзаказ ашылғанда: бос слоты бар бірінші бөлік (мысалы Таңғы) автомат ашылып тұрады
-      if (box.is('.tf_preorder') && !box.hasClass('opt_off') && typeof pre_sync == 'function') { if (!$('.pre_time').val()) $('.pre_parts').attr('data-p', ''); pre_sync() }
       opt_sync()
    })
-   $('html').on('click', '.pre_close', function(){ $('.opt_btn[data-target=".tf_preorder"]').click() })
    $('html').on('click', '.add_close', function(){ $('.opt_btn[data-target=".tf_add"]').click() })
    setTimeout(function(){
       // мәні бар болса (сақталған жазбадан) — ашық тұрады
-      // Предзаказда күн өрісінде әрдайым бүгінгі күн тұрады, сондықтан тек дайын мәнге (btype_preorder) қараймыз
-      $('.tf_add, .tf_preorder').each(function(){ var v = $(this).is('.tf_preorder') ? $('.btype_preorder').val() : $(this).find('input').val(); if (v && v !== '0') $(this).removeClass('opt_off') })
+      $('.tf_add').each(function(){ var v = $(this).find('input').val(); if (v && v !== '0') $(this).removeClass('opt_off') })
       opt_sync()
    }, 120)
-
-
-   // Предзаказ: күн (Бүгін / Ертең / Басқа күн) + уақыт → btype_preorder = «YYYY-MM-DD HH:MM»
-   // Күн 06:00-де ауысады (заказ нөмірі сияқты): Бүгін = 06:00-ден ертеңгі 06:00-ге дейін
-   function pre_t2m(t){ return +t.substr(0, 2) * 60 + +t.substr(3, 2) }
-   function pre_bm(m){ return (m - 360 + 1440) % 1440 } // жұмыс күні басынан (06:00) бергі минут
-   function pre_add_day(d, n){ var x = new Date(d + 'T12:00:00Z'); x.setUTCDate(x.getUTCDate() + n); return x.toISOString().substr(0, 10) }
-   function pre_sync() {
-      var day = $('.sel_pre_day').attr('data-day') || $('.sel_pre_day .form_im_slo_act').attr('data-type')
-      if (day == 'other') {
-         // Предзаказ: ең көбі 1 апта алдыға
-         var pd = $('.pre_date'), mn = pd.attr('min'), mx = pd.attr('max')
-         if (pd.val() && mx && pd.val() > mx) pd.val(mx)
-         if (pd.val() && mn && pd.val() < mn) pd.val(mn)
-         day = pd.val()
-         $('.pre_day_i').removeClass('pre_day_act').filter('[data-date="' + day + '"]').addClass('pre_day_act')
-      }
-      var tm = $('.pre_time').val()
-      // Уақыт слоттары: бүгін болса өткен уақыт өшірулі, таңдалғаны белгіленеді
-      $('.pre_tm_val').text(tm || '--:--')
-      // Жұмыс күні 06:00-ден келесі 06:00-ге дейін: 00:00–05:30 слоттары сол күннің соңы (Түнгі)
-      var now = new Date(), now_m = pre_bm(now.getHours() * 60 + now.getMinutes())
-      var is_today = day == $('.sel_pre_day .form_im_slo_i').first().attr('data-type')
-      $('.pre_s').each(function(){ $(this).toggleClass('pre_off', is_today && pre_bm(pre_t2m($(this).attr('data-t'))) <= now_m).toggleClass('pre_act', $(this).attr('data-t') == tm) })
-      // Қай бөлік ашық тұрады: таңдалған уақыттікі, әйтпесе бос слоты бар алғашқы бөлік
-      var pp = $('.pre_parts'), p = pp.attr('data-p')
-      if (p === '' || p === undefined) {
-         var s_act = $('.pre_s.pre_act').first(), s_free = $('.pre_s:not(.pre_off)').first()
-         p = s_act.length ? s_act.attr('data-p') : (s_free.length ? s_free.attr('data-p') : '2')
-      }
-      $('.pre_pt').each(function(){
-         var free = $('.pre_s[data-p="' + $(this).attr('data-p') + '"]:not(.pre_off)').length
-         $(this).toggleClass('pre_act', $(this).attr('data-p') == p).toggleClass('pre_off', !free)
-      })
-      $('.pre_s').each(function(){ $(this).toggleClass('dsp_n', $(this).attr('data-p') != p) })
-      // 06:00-ге дейінгі уақыт келесі күнтізбе күніне жазылады (мыс. Бүгін 24.11, 01:00 → 2026-11-25 01:00)
-      var v = (day && tm) ? (pre_t2m(tm) < 360 ? pre_add_day(day, 1) : day) + ' ' + tm : ''
-      $('.btype_preorder').val(v).attr('data-val', v || 0)
-      var today = $('.sel_pre_day .form_im_slo_i').first().attr('data-type')
-      $('.pre_note').toggleClass('dsp_n', !(v && day > today))
-   }
-   $('.sel_pre_day .form_im_slo_i').click(function(){
-      $('.sel_pre_day .form_im_slo_i').removeClass('form_im_slo_act')
-      $(this).addClass('form_im_slo_act')
-      $('.sel_pre_day').attr('data-day', $(this).attr('data-type'))
-      $('.pre_date_im').toggleClass('dsp_n', $(this).attr('data-type') != 'other')
-      if (!$('.pre_time').val()) $('.pre_parts').attr('data-p', '')
-      pre_sync(); setTimeout(draft_save, 0)
-   })
-   $('html').on('input change', '.pre_date, .pre_time', function(){ pre_sync(); setTimeout(draft_save, 0) })
-   $('html').on('click', '.pre_pt', function(){
-      $('.pre_parts').attr('data-p', $(this).attr('data-p')); pre_sync()
-   })
-   $('html').on('click', '.pre_s', function(){
-      if ($(this).hasClass('pre_off')) return
-      $('.pre_parts').attr('data-p', $(this).attr('data-p'))
-      $('.pre_time').val($(this).attr('data-t')).trigger('change')
-   })
-   // Басқа күн: 6 күн батырмасы
-   $('html').on('click', '.pre_day_i', function(){
-      $('.pre_day_i').removeClass('pre_day_act'); $(this).addClass('pre_day_act')
-      $('.pre_date').val($(this).attr('data-date')).trigger('change')
-   })
-   // Сақталған жазбадан қалпына келтіру
-   function pre_restore() {
-      var v = $('.btype_preorder').val()
-      if (!v || v.length < 16) return
-      var day = v.substr(0, 10), tm = v.substr(11, 5)
-      if (pre_t2m(tm) < 360) day = pre_add_day(day, -1) // түнгі уақыт алдыңғы жұмыс күніне жатады
-      var chip = $('.sel_pre_day .form_im_slo_i[data-type="' + day + '"]')
-      if (chip.length) chip.click(); else { $('.pre_date').val(day); $('.sel_pre_day .sel_pre_other').click() }
-      $('.pre_time').val(tm); pre_sync()
-      $('.tf_preorder').removeClass('opt_off'); if (typeof opt_sync == 'function') opt_sync()
-   }
-   if (!$('.btype_preorder').val()) pre_sync() // бет ашылғанда бірден бөлік пен слоттар дұрыс тұрсын (сақталған мән болса, pre_restore өзі жасайды)
-   setTimeout(pre_restore, 100)
 
 }); // end jquery
 

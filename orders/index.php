@@ -40,17 +40,12 @@
 	}
 
 
-	// Предзаказ: ins_dt = предзаказ уақыты, сондықтан өз күнінде шығады. ?pre=1 — алдағы предзаказдар
 	$now_dt = date('Y-m-d H:i:s');
 	$dt_cond = "ins_dt BETWEEN '$start_cdate' and '$end_cdate'";
-	// Бүгінге қабылданған предзаказдар (сол күні орындалатын) негізгі тізімде қабылданған күні де шығады
-	if (mysqli_num_rows(db::query("SHOW TABLES LIKE 'retail_orders_log'"))) $dt_cond = "(ins_dt BETWEEN '$start_cdate' and '$end_cdate' or (preorder_dt is not null and preorder_dt != '' and id in (select l.order_id from retail_orders_log l join retail_orders o2 on o2.id = l.order_id where l.field = 'created' and l.ins_dt BETWEEN '$start_cdate' and '$end_cdate' and (date(l.ins_dt) = date(o2.ins_dt) or date(l.ins_dt - interval 6 hour) = date(o2.ins_dt - interval 6 hour)))))";
-	if (@$_GET['pre']) $dt_cond = "(ins_dt > '$now_dt' and preorder_dt is not null and preorder_dt != '')";
 	// Төленбеген: таңдалған күннің төленбеген тапсырыстары (?unpaid=1), отказдар есепке кірмейді
 	$unp_cond = "payment_method = 'unpaid' and (order_status is null or order_status not in (5, 6, 10))";
 	$unp_cnt = mysqli_num_rows(db::query("select id from retail_orders where company_id = '$company'".($branch_lock ? " and branch_id = '$own_branch'" : "")." and ins_dt BETWEEN '$start_cdate' and '$end_cdate' and $unp_cond"));
 	if (@$_GET['unpaid']) $dt_cond .= " and $unp_cond";
-	$pre_cnt = mysqli_num_rows(db::query("select id from retail_orders where company_id = '$company'".($branch_lock ? " and branch_id = '$own_branch'" : "")." and ins_dt > '$now_dt' and preorder_dt is not null and preorder_dt != ''"));
 
 	if (@$_GET['branch']) {
 		$sbranch = $_GET['branch'];
@@ -112,12 +107,9 @@
 					</div>
 
 					<? if (true): ?>
-						<div class="uc_uin_other">
-							<a class="pre_tab <?=(@$_GET['pre'] ? 'pre_tab_act' : '')?>" href="<?=(@$_GET['pre'] ? '/orders/' : '/orders/?pre=1')?>"><i class="fal fa-calendar-alt"></i> <?=t::w('Pre-orders', 'Предзаказдар')?><?=($pre_cnt ? ' <b>'.$pre_cnt.'</b>' : '')?></a>
-						</div>
 						<? if (!empty($cmp['coffee'])): // Төленбеген тек Кафесі бар компанияда (company.coffee) ?>
 						<div class="uc_uin_other">
-							<? $unp_q = $_GET; unset($unp_q['pre']); if (@$_GET['unpaid']) unset($unp_q['unpaid']); else $unp_q['unpaid'] = 1; ?>
+							<? $unp_q = $_GET; if (@$_GET['unpaid']) unset($unp_q['unpaid']); else $unp_q['unpaid'] = 1; ?>
 							<a class="pre_tab unp_tab <?=(@$_GET['unpaid'] ? 'pre_tab_act' : '')?>" href="/orders/<?=($unp_q ? '?'.http_build_query($unp_q) : '')?>"><i class="fal fa-wallet"></i> <?=t::w('Unpaid', 'Төленбеген')?><?=($unp_cnt ? ' <b>'.$unp_cnt.'</b>' : '')?></a>
 						</div>
 						<? endif ?>

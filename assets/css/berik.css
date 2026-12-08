@@ -759,18 +759,7 @@ body{ background: #f6f7f5; }
 .opt_btn_act{ background: #eef6f1; border-style: solid; border-color: var(--bp-blue); }
 .opt_btn_act i:before{ content: "\f068"; }
 
-/* Предзаказ: күн + уақыт */
-.sel_pre_day{ display: flex; flex-wrap: wrap; gap: 6px; }
-.sel_pre_day .form_span{ width: 100%; margin-bottom: 2px; }
-.sel_pre_day .form_im_slo{ margin: 0; width: auto; }
-.sel_pre_day .form_im_slo_i{ min-width: 64px; height: 54px; margin: 0; padding: 0 16px; display: flex; align-items: center; justify-content: center; background: var(--bp-pill); border: 1px solid var(--bp-line); border-radius: 10px; font-size: 15px; font-weight: 600; color: var(--bp-text); cursor: pointer; user-select: none; touch-action: manipulation; transition: background-color .2s, border-color .2s, color .2s, opacity .2s, transform .2s, visibility .2s; }
-.sel_pre_day .form_im_slo_i:hover{ border-color: var(--bp-blue); }
-.sel_pre_day .form_im_slo_act, .sel_pre_day .form_im_slo_act:hover{ background: var(--bp-blue); border-color: var(--bp-blue); color: #fff; }
-.pre_dt_row{ display: flex; gap: 8px; margin-top: 10px; }
-.pre_dt_row .form_im{ margin: 0; flex: 1; }
-.pre_dt_row .form_txt{ height: 48px; font-size: 16px; font-weight: 600; }
 .pre_note{ margin-top: 10px; padding: 10px 12px; border-radius: 10px; background: #fff7e6; color: #8a5a00; font-size: 13px; line-height: 1.4; }
-/* Тапсырыстар: Предзаказдар батырмасы */
 .pre_tab{ height: 54px; padding: 0 16px; display: inline-flex; align-items: center; gap: 8px; border: 1px solid var(--bp-line); border-radius: 10px; background: #fff; color: var(--bp-text); font-weight: 600; white-space: nowrap; }
 .pre_tab b{ min-width: 22px; height: 22px; padding: 0 6px; display: inline-flex; align-items: center; justify-content: center; border-radius: 11px; background: #e9b949; color: #fff; font-size: 12px; }
 .pre_tab_act{ background: var(--bp-blue); border-color: var(--bp-blue); color: #fff; }
@@ -823,7 +812,7 @@ body{ background: #f6f7f5; }
 @media(max-width:400px){ .menu_c.acc_menu{ width: calc(100vw - 24px); } }
 
 /* ---------- Формалар батырмалармен бірдей: батырма 54, форма 56 ---------- */
-input.form_txt, select.form_txt, .pre_dt_row .form_txt{ height: 56px; min-height: 56px; max-height: 56px; border-radius: 10px; }
+input.form_txt, select.form_txt{ height: 56px; min-height: 56px; max-height: 56px; border-radius: 10px; }
 .form_im .form_icon, .form_im .form_icon_pass, .form_im .form_icon_sel, .form_im .form_icon_camera{ bottom: 0; left: 4px; width: 50px; height: 56px; }
 input.form_txt{ padding-left: 54px; }
 /* Көк/жасыл батырмалар: 54px */
@@ -991,7 +980,6 @@ input.form_txt{ padding-left: 54px; }
 .or_dt{ display: flex; align-items: baseline; gap: 10px; min-width: 0; white-space: nowrap; overflow: hidden; }
 .or_time{ font-size: 22px; font-weight: 600; color: #1c1f1d;  }
 .or_date{ font-size: 14px; color: #767c78; font-weight: 600; }
-.or_pre{ font-size: 14px; font-weight: 600; color: #dc2626; }
 .or_card .uc_uil2_nmb{ min-width: 64px; height: 64px; font-size: 26px; }
 .or_card .uc_uil2_topc{ height: auto; min-height: 64px; gap: 4px; justify-content: flex-start; }
 
@@ -1196,64 +1184,10 @@ body:has(.cash_bl1) .tst_box{ right: auto; left: 16px; }
 /* Тізім көрінісі: статус сыртқа шығып кетпесін (тип блогы + статус 200px) */
 .or_list .or_card .or_sel{ flex: 0 0 auto !important; width: auto !important; max-width: 100%; }
 .or_list .or_card .or_sel > .or_status{ flex: 0 0 200px !important; width: 200px !important; min-width: 0; }
-/* Предзаказ: ашылғанда бөлек ерекшеленген блок */
-.cashbox_pay_block .tf_preorder:not(.opt_off):not(.dsp_n){ padding: 16px; background: #f3f8fc; border: 1px solid #cfe2f0; border-radius: 14px; box-shadow: inset 4px 0 0 var(--bp-blue, #0c8f59); }
-.tf_preorder .sel_pre_day .pre_head{ display: flex; align-items: center; gap: 10px; margin-bottom: 8px; padding-bottom: 12px; border-bottom: 1px dashed #cfe2f0; font-size: 17px; font-weight: 600; color: var(--bp-text); }
-.tf_preorder .pre_head i{ width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; border-radius: 50%; background: #fff; color: var(--bp-blue, #0c8f59); font-size: 15px; box-shadow: 0 1px 3px rgba(12,143,89,.15); }
-.tf_preorder .sel_pre_day .form_im_slo{ flex: 1 1 0; min-width: 0; }
-.tf_preorder .sel_pre_day .form_im_slo_i{ width: 100%; height: 60px; flex-direction: column; gap: 2px; background: #fff; border-color: #e6e8e4; line-height: 1.1; }
-.tf_preorder .sel_pre_day .form_im_slo_i b{ font-size: 15px; font-weight: 600; white-space: nowrap; }
-.tf_preorder .sel_pre_day .form_im_slo_i small{ font-size: 12px; font-weight: 600; color: #767c78; }
-.tf_preorder .sel_pre_day .form_im_slo_act small{ color: rgba(255,255,255,.8); }
-.tf_preorder .pre_dt_row .form_im{ position: relative; }
-.tf_preorder .pre_dt_row .form_txt{ background: #fff; border: 1px solid #e6e8e4; padding-left: 44px; font-size: 17px;  }
-.tf_preorder .pre_dt_row .form_txt:focus{ border-color: var(--bp-blue, #0c8f59); }
-.tf_preorder .pre_dt_row .form_icon{ color: var(--bp-blue, #0c8f59); }
-.tf_preorder .pre_dt_row .pre_date::-webkit-calendar-picker-indicator, .tf_preorder .pre_dt_row .pre_time::-webkit-calendar-picker-indicator{ opacity: .5; cursor: pointer; }
-.tf_preorder .pre_note{ background: #fff; border: 1px solid #f3dfb2; }
-.tf_preorder .sel_pre_day .form_im_slo_i.form_im_slo_act, .tf_preorder .sel_pre_day .form_im_slo_i.form_im_slo_act:hover{ background: var(--bp-blue, #0c8f59); border-color: var(--bp-blue, #0c8f59); color: #fff; }
-.tf_preorder .pre_dt_row .form_im .form_icon{ position: absolute; top: auto; bottom: 0; left: 4px; display: flex; align-items: center; justify-content: center; pointer-events: none; }
 
-/* Предзаказ «Басқа күн»: күндер батырмамен (браузер күнтізбесі орнына) */
-.tf_preorder .pre_dt_row{ flex-wrap: wrap; }
-.tf_preorder .pre_date_im:not(.dsp_n){ flex: 1 1 100%; }
-.pre_days{ display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; }
-.pre_day_i{ display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; height: 64px; background: #fff; border: 1px solid #e6e8e4; border-radius: 10px; cursor: pointer; user-select: none; transition: background-color .15s, border-color .15s, color .15s, opacity .15s, transform .15s, visibility .15s; }
-.pre_day_i b{ font-size: 18px; font-weight: 600; line-height: 1.1; color: var(--bp-text, #1c1f1d); }
-.pre_day_i small{ font-size: 11px; font-weight: 600; color: #767c78;  }
-.pre_day_i:hover{ border-color: var(--bp-blue, #0c8f59); }
-.pre_day_i.pre_day_act{ background: var(--bp-blue, #0c8f59); border-color: var(--bp-blue, #0c8f59); }
-.pre_day_i.pre_day_act b, .pre_day_i.pre_day_act small{ color: #fff; }
 
-/* Предзаказ блогы: сол жақ жолақ жоқ, тақырыпта атауы мен жабу батырмасы */
-.cashbox_pay_block .tf_preorder:not(.opt_off):not(.dsp_n){ box-shadow: none; border: 1px solid #cfe2f0; }
-.tf_preorder .pre_head span{ flex: 1; display: flex; flex-direction: column; gap: 2px; line-height: 1.15; }
-.tf_preorder .pre_head small{ font-size: 12px; font-weight: 600; color: #767c78; }
-.tf_preorder .pre_head .pre_close{ width: 36px; height: 36px; display: flex; align-items: center; justify-content: center; border-radius: 10px; background: #fff; border: 1px solid #e6e8e4; color: var(--bp-blue, #0c8f59); cursor: pointer; font-style: normal; transition: background-color .15s, border-color .15s, color .15s, opacity .15s, transform .15s, visibility .15s; }
-.tf_preorder .pre_head .pre_close i{ width: auto; height: auto; background: none; box-shadow: none; border-radius: 0; font-size: 14px; }
-.tf_preorder .pre_head .pre_close:hover{ border-color: var(--bp-blue, #0c8f59); }
 /* Басқа күн батырмалары: толық енде, бірдей өлшемде */
-.tf_preorder .pre_dt_row .pre_date_im:not(.dsp_n){ display: block !important; flex: 1 1 100% !important; width: 100% !important; min-width: 100%; }
-.tf_preorder .pre_days{ display: grid !important; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; width: 100%; }
-.tf_preorder .pre_day_i{ box-sizing: border-box; width: 100%; height: 64px; padding: 0; }
-.tf_preorder .pre_day_i b{ font-size: 20px; }
 
-/* Предзаказ уақыты: Таңғы / Түскі / Кешкі + 30 минуттық слоттар */
-.tf_preorder .pre_time_im{ flex: 1 1 100%; width: 100%; margin-top: 4px; padding: 12px; background: #fff; border: 1px solid #e6e8e4; border-radius: 12px; }
-.pre_tm_head{ display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; font-size: 14px; font-weight: 600; color: #545a56; }
-.pre_tm_val{ min-width: 84px; padding: 4px 12px; border-radius: 8px; background: #eef6f1; color: var(--bp-blue, #0c8f59); font-size: 20px; font-weight: 600; text-align: center;  }
-.pre_parts{ display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; padding: 4px; margin-bottom: 10px; border-radius: 10px; background: var(--bp-pill, #f1f3f0); }
-.pre_pt{ display: flex; flex-direction: column; align-items: center; gap: 1px; padding: 8px 4px; border-radius: 8px; cursor: pointer; user-select: none; transition: background-color .12s, border-color .12s, color .12s, opacity .12s, transform .12s, visibility .12s; }
-.pre_pt b{ font-size: 15px; font-weight: 600; color: var(--bp-text, #1c1f1d); }
-.pre_pt small{ font-size: 11px; font-weight: 600; color: #767c78; }
-.pre_pt.pre_act{ background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.08); }
-.pre_pt.pre_act b{ color: var(--bp-blue, #0c8f59); }
-.pre_pt.pre_off{ opacity: .45; }
-.pre_slots{ display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
-.pre_s{ height: 42px; display: flex; align-items: center; justify-content: center; border-radius: 8px; background: var(--bp-pill, #f1f3f0); font-size: 15px; font-weight: 600; color: var(--bp-text, #1c1f1d); cursor: pointer; user-select: none; transition: background-color .12s, border-color .12s, color .12s, opacity .12s, transform .12s, visibility .12s; }
-.pre_s:hover{ background: #e3edf5; }
-.pre_s.pre_act{ background: var(--bp-blue, #0c8f59); color: #fff; }
-.pre_s.pre_off{ opacity: .3; cursor: not-allowed; background: var(--bp-pill, #f1f3f0); }
 
 /* Қосымша ақпарат: ашылғанда предзаказ сияқты бір блок, тақырыбы мен жабу батырмасы ішінде */
 .cashbox_pay_block .tf_add:not(.opt_off):not(.dsp_n){ padding: 16px; background: #f3f8fc; border: 1px solid #cfe2f0; border-radius: 14px; }
@@ -1269,7 +1203,6 @@ body:has(.cash_bl1) .tst_box{ right: auto; left: 16px; }
 .tf_add .form_txt{ background: #fff; border: 1px solid #e6e8e4; }
 .tf_add .form_txt:focus{ border-color: var(--bp-blue, #0c8f59); }
 
-/* Предзаказ: күн мен уақыт бір рет, қызыл түспен */
 .or_dt_pre .or_time{ color: #dc2626 !important; }
 /* Төленбеген сүзгісі: санауышы қызыл */
 .unp_tab b{ background: #dc2626; }
@@ -1436,18 +1369,8 @@ html body .uc_ui69 > .uc_us{ width: auto; flex: 1 1 260px; min-width: 170px; max
 html body .cr_dd.cr_st .cr_list{ max-height: none !important; overflow: visible !important; }
 
 
-/* Предзаказ: қабылданған уақыттың жанында қызыл таймер + предзаказ уақыты */
 .or_tm_r{ display: flex; align-items: center; gap: 20px; }
-.or_pre_tm{ display: inline-flex; align-items: center; gap: 8px; height: 38px; padding: 0 16px; border-radius: 11px; background: #fdecec; color: #dc2626; font-size: 21px; font-weight: 600; line-height: 1; white-space: nowrap; }
-.or_pre_tm i{ font-size: 18px; }
-.or_pre_tm small{ font-size: 13px; font-weight: 600; opacity: .8; }
 
-/* Предзаказ: 10 минут қалғанда — жыпылықтайтын қызыл үсті және таймер */
-@keyframes orPreGlow{ 0%,100%{ border-top-color: #dc2626; box-shadow: 0 -2px 0 rgba(229,72,77,.0), 0 6px 20px rgba(229,72,77,.10); } 50%{ border-top-color: #ff9b9e; box-shadow: 0 -4px 14px rgba(229,72,77,.45), 0 6px 26px rgba(229,72,77,.22); } }
-@keyframes orPreChip{ 0%,100%{ transform: scale(1); box-shadow: 0 0 0 0 rgba(229,72,77,.5); } 50%{ transform: scale(1.06); box-shadow: 0 0 0 7px rgba(229,72,77,0); } }
-html body .uc_ui.or_card.or_pre_soon{ border-top: 4px solid #dc2626; animation: orPreGlow 1.2s ease-in-out infinite; }
-.or_pre_soon .or_pre_tm{ background: #dc2626; color: #fff; animation: orPreChip 1.2s ease-in-out infinite; }
-.or_pre_soon .or_dt_pre .or_time{ animation: orPreChip 1.2s ease-in-out infinite; display: inline-block; }
 
 /* Сұрау терезесі (Отказ себебі / Бізде қалған сома) — prompt орнына */
 .oask_bg{ position: fixed; inset: 0; z-index: 100001; display: flex; align-items: center; justify-content: center; padding: 16px; background: rgba(15,25,40,.45); opacity: 0; transition: opacity .18s; }
@@ -1489,9 +1412,6 @@ html body .uc_ui.or_card.or_pre_soon{ border-top: 4px solid #dc2626; animation: 
 .or_rf_k{ display: inline-flex; align-items: center; gap: 6px; margin-top: 6px; font-size: 13px; color: #4a5562; }
 .or_rf_k i{ color: #dc2626; }
 .or_rf_k b{ color: #dc2626; font-weight: 600; }
-/* Предзаказ: «Жаңа»-дан басқа статуста таймер ақ, пульсациясыз */
-.or_pre_tm.or_pre_calm{ background: #fff; color: #1c1f1d; box-shadow: inset 0 0 0 1px #e6e8e4; }
-.or_pre_tm.or_pre_calm i{ color: #767c78; }
 
 /* Тағам сипаттамасы (кассадағы карточканы ұзақ басқанда) */
 .pdesc_tip{ position: fixed; z-index: 9999; max-width: min(320px, calc(100vw - 20px)); padding: 10px 12px; background: #23262d; color: #fff; border-radius: 8px; font-size: 14px; line-height: 1.4; box-shadow: 0 6px 20px rgba(0,0,0,.25); pointer-events: none; opacity: 0; visibility: hidden; transition: opacity .12s, visibility .12s; white-space: pre-line; overflow-wrap: anywhere; }
