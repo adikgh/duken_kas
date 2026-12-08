@@ -87,6 +87,104 @@ class bc {
 		}
 		return '';
 	}
+
+	// ---------- Таразы жапсырмасы (салмақты штрихкод), 012_weight_barcode.sql ----------
+	// Компания баптауы: on, prefix ('20-29' не '21,22'), plu (PLU ұзындығы), type (weight = грамм | price = теңге), val (мән цифрлары). Баған жоқ болса null.
+	private static $wc = [];
+	public static function wcfg($cmp) {
+		$cmp = (int)$cmp;
+		if (!array_key_exists($cmp, self::$wc)) {
+			$r = null;
+			try { $q = mysqli_query(db::$connect, "SHOW COLUMNS FROM `company` LIKE 'wb_on'"); if ($q && mysqli_num_rows($q)) $r = stk::row("select wb_on, wb_prefix, wb_plu, wb_type, wb_val from company where id = ?", [$cmp]); }
+			catch (Throwable $e) { $r = null; }
+			self::$wc[$cmp] = $r ? ['on' => (int)$r['wb_on'] ? 1 : 0, 'prefix' => (string)$r['wb_prefix'], 'plu' => (int)$r['wb_plu'],
+				'type' => $r['wb_type'] === 'price' ? 'price' : 'weight', 'val' => (int)$r['wb_val']] : null;
+		}
+		return self::$wc[$cmp];
+	}
+	// Префикстер тізімі: '20-29' → ['20', …, '29'], '21, 27' → ['21', '27']. Қате болса null.
+	public static function prefixes($s) {
+		$out = [];
+		foreach (preg_split('/[\s,;]+/', trim((string)$s)) as $p) {
+			if ($p === '') continue;
+			if (preg_match('/^(\d{1,3})-(\d{1,3})$/', $p, $m) && strlen($m[1]) == strlen($m[2]) && (int)$m[1] <= (int)$m[2]) {
+				for ($i = (int)$m[1]; $i <= (int)$m[2]; $i++) $out[] = str_pad((string)$i, strlen($m[1]), '0', STR_PAD_LEFT);
+			} elseif (preg_match('/^\d{1,3}$/', $p)) $out[] = $p;
+			else return null;
+		}
+		return $out ? array_values(array_unique($out)) : null;
+	}
+	// Баптау дұрыс па: префикс + PLU + мән ≤ 12 (13-і бақылау саны). Қате мәтіні не ''.
+	public static function wcheck($prefix, $plu, $val) {
+		$ps = self::prefixes($prefix);
+		if (!$ps) return 'Префикс дұрыс емес: мысалы 20-29 не 21,22';
+		if ($plu < 1 || $plu > 6 || $val < 1 || $val > 6) return 'PLU мен мән ұзындығы 1–6 цифр';
+		foreach ($ps as $p) if (strlen($p) + $plu + $val > 12) return 'Префикс + PLU + мән 12 цифрдан аспауы керек';
+		return '';
+	}
+	// Таразы жапсырмасын оқу: ['plu', 'value', 'type', 'kg' (weight), 'sum' (price)] не null (баптау өшірулі, префикс не бақылау саны сәйкес емес)
+	public static function parse_weight($cmp, $code) {
+		$code = trim((string)$code);
+		if (!preg_match('/^\d{13}$/', $code)) return null;
+		$c = self::wcfg($cmp);
+		if (!$c || !$c['on'] || (int)$code[12] !== self::check13(substr($code, 0, 12))) return null;
+		foreach (self::prefixes($c['prefix']) ?: [] as $p) {
+			$l = strlen($p);
+			if (strncmp($code, $p, $l) !== 0 || $l + $c['plu'] + $c['val'] > 12) continue;
+			$plu = (int)substr($code, $l, $c['plu']); $v = (int)substr($code, $l + $c['plu'], $c['val']);
+			if ($plu <= 0 || $v <= 0) return null;
+			return ['plu' => $plu, 'value' => $v, 'type' => $c['type'], 'kg' => $c['type'] == 'weight' ? round($v / 1000, 3) : null, 'sum' => $c['type'] == 'price' ? $v : null];
+		}
+		return null;
+	}
+	private static $plu = null;
+	public static function has_plu() {
+		if (self::$plu === null) {
+			try { $q = mysqli_query(db::$connect, "SHOW COLUMNS FROM `product` LIKE 'plu'"); self::$plu = $q && mysqli_num_rows($q) > 0; }
+			catch (Throwable $e) { self::$plu = false; }
+		}
+		return self::$plu;
+	}
+	// PLU бойынша тауар: тек осы компания, архивте емес
+	public static function plu_find($cmp, $plu, $extra_sql = '') {
+		if (!self::has_plu() || (int)$plu <= 0) return null;
+		return stk::row("select p.* from product p where p.company_id = ? and p.plu = ? and ifnull(p.arh, 0) = 0$extra_sql limit 1", [(int)$cmp, (int)$plu]);
+	}
+
+	// ---------- EAN-13 сызығы ----------
+	// 95 модуль ('1' қара, '0' ақ) не '' (EAN-13 емес). 12 цифр болса UPC-A деп алдына 0 қосылады.
+	public static function ean13($code) {
+		$code = trim((string)$code);
+		if (preg_match('/^\d{12}$/', $code)) $code = '0'.$code;
+		if (!preg_match('/^\d{13}$/', $code) || (int)$code[12] !== self::check13(substr($code, 0, 12))) return '';
+		$L = ['0001101', '0011001', '0010011', '0111101', '0100011', '0110001', '0101111', '0111011', '0110111', '0001011'];
+		$par = ['LLLLLL', 'LLGLGG', 'LLGGLG', 'LLGGGL', 'LGLLGG', 'LGGLLG', 'LGGGLL', 'LGLGLL', 'LGLGGL', 'LGGLGL'][(int)$code[0]];
+		$s = '101';
+		for ($i = 1; $i <= 6; $i++) { $l = $L[(int)$code[$i]]; $s .= $par[$i - 1] == 'L' ? $l : strrev(strtr($l, '01', '10')); } // G = R-дің айнасы
+		$s .= '01010';
+		for ($i = 7; $i <= 12; $i++) $s .= strtr($L[(int)$code[$i]], '01', '10'); // R = L-дің керісі
+		return $s.'101';
+	}
+	// SVG: модуль ені 1, биіктігі $h (күзет сызықтары 5 модуль ұзын), сандар астында. Ені 95 + 2×$q бос орын.
+	public static function svg($code, $h = 50, $q = 9) {
+		$b = self::ean13($code);
+		if ($b === '') return '';
+		$code = strlen(trim($code)) == 12 ? '0'.trim($code) : trim($code);
+		$w = 95 + 2 * $q; $fs = 9; $H = $h + $fs + 1;
+		$r = '';
+		for ($i = 0, $n = strlen($b); $i < $n; $i++) {
+			if ($b[$i] !== '1') continue;
+			$j = $i; while ($j + 1 < $n && $b[$j + 1] === '1') $j++;
+			$long = $i < 3 || ($i >= 45 && $i < 50) || $i >= 92;
+			$r .= '<rect x="'.($q + $i).'" y="0" width="'.($j - $i + 1).'" height="'.($long ? $h + 5 : $h).'"/>';
+			$i = $j;
+		}
+		$t = '<text x="'.($q - 2).'" y="'.($h + $fs).'" text-anchor="end">'.$code[0].'</text>'
+			.'<text x="'.($q + 3 + 21).'" y="'.($h + $fs).'" text-anchor="middle" textLength="40">'.substr($code, 1, 6).'</text>'
+			.'<text x="'.($q + 50 + 21).'" y="'.($h + $fs).'" text-anchor="middle" textLength="40">'.substr($code, 7, 6).'</text>';
+		return '<svg class="bc_svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '.$w.' '.$H.'" shape-rendering="crispEdges" role="img" aria-label="'.$code.'" data-code="'.$code.'">'
+			.'<rect width="'.$w.'" height="'.$H.'" fill="#fff"/><g fill="#000">'.$r.'</g><g font-family="Arial,sans-serif" font-size="'.$fs.'" fill="#000">'.$t.'</g></svg>';
+	}
 }
 
 }

@@ -44,6 +44,17 @@
       $oid = strip_tags((string)@$_POST['oid']);
       if ($g = cart_guard($oid)) exit($g);
       $sp = bc::find($company, @$_POST['code'], bmenu::sql('p.'));
+      // Дәл штрихкод жоқ болса — таразы жапсырмасы (префикс + PLU + салмақ/баға): кг тауар салмақ сұралмай бірден жол болып қосылады
+      if (!$sp && ($wb = bc::parse_weight($company, @$_POST['code'])) && ($sp = bc::plu_find($company, $wb['plu'], bmenu::sql('p.'))) && @$sp['unit'] === 'kg') {
+         if ($g = bmenu::guard_add($oid, $sp['id'])) exit($g);
+         $per = (int)$sp['price'];
+         if ($wb['type'] == 'weight') { $kg = $wb['kg']; $sum = (int)round($kg * $per); }
+         else { $sum = (int)$wb['sum']; $kg = $per > 0 ? round($sum / $per, 3) : 0; }
+         // бағасы 0 (салмақ белгісіз) не шектен тыс: бұрынғы салмақ терезесі
+         if ($kg <= 0 || $kg > 100000) exit('kg:'.json_encode(['id' => (int)$sp['id'], 'price' => $per, 'nm' => strip_tags((string)$sp['name_kz'])], JSON_UNESCAPED_UNICODE));
+         stk::q("INSERT INTO `retail_orders_products` (`order_id`, `product_id`, `quantity`, `price`, `weight`) VALUES (?, ?, 1, ?, ?)", [(int)$oid, (int)$sp['id'], $sum, (string)$kg]);
+         exit('yes');
+      }
       if (!$sp) exit('nf');
       if (@$sp['unit'] === 'kg') exit('kg:'.json_encode(['id' => (int)$sp['id'], 'price' => (int)$sp['price'], 'nm' => strip_tags((string)$sp['name_kz'])], JSON_UNESCAPED_UNICODE));
       $_POST['id'] = (string)(int)$sp['id']; $_POST['oid'] = $oid; $_GET['cashbox_add'] = 1;

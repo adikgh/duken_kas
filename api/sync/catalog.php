@@ -17,6 +17,11 @@
 	$c = row("SELECT * FROM company WHERE id = '$company'");
 	$br = row("SELECT * FROM company_branch WHERE id = '$branch'");
 	$company_out = ['id' => $company, 'name' => $c['name'], 'bin' => $c['bin'] ?? null, 'phone' => $c['phone'] ?? null, 'address' => $c['address'] ?? null];
+	// Таразы жапсырмасы (012): касса сол ережемен оқиды (bc::parse_weight). Баған жоқ болса null
+	require_once __DIR__.'/../../config/barcode.php';
+	$wc = bc::wcfg($company);
+	$company_out['weight_barcode'] = $wc ? ['enabled' => (bool)$wc['on'], 'prefix' => $wc['prefix'], 'prefixes' => bc::prefixes($wc['prefix']) ?: [],
+		'plu_len' => $wc['plu'], 'value' => $wc['type'], 'value_len' => $wc['val']] : null;
 	$branch_out = ['id' => $branch, 'name' => $br['name'], 'address' => $br['address'] ?? null, 'pay_types' => $br['pay_types'] ?? null,
 		'pay_default' => $br['pay_default'] ?? null, 'print_width' => isset($br['print_width']) ? (int)$br['print_width'] : null, 'print_title' => $br['print_title'] ?? null];
 
@@ -41,12 +46,13 @@
 			'number' => $r['number'] === null ? null : (int)$r['number'], 'color' => $r['color'], 'arh' => (int)$r['arh']];
 
 	$products = []; $ids = [];
-	foreach (stk::all("SELECT id, catalog_id, name_kz, name_ru, price, cost_price, unit, article, change_price, sale, arh, number, img, is_set, upd_dt
+	$plu = bc::has_plu() ? 'plu' : 'NULL plu';
+	foreach (stk::all("SELECT id, catalog_id, name_kz, name_ru, price, cost_price, unit, article, $plu, change_price, sale, arh, number, img, is_set, upd_dt
 		FROM product WHERE company_id = ?$bw$sw ORDER BY id", $p) as $r) {
 		$ids[] = (int)$r['id'];
 		$products[] = ['id' => (int)$r['id'], 'catalog_id' => $r['catalog_id'] === null ? null : (int)$r['catalog_id'],
 			'name_kz' => $r['name_kz'], 'name_ru' => $r['name_ru'], 'price' => (int)round((float)$r['price']), 'cost_price' => (int)round((float)$r['cost_price']),
-			'unit' => $r['unit'], 'article' => $r['article'], 'change_price' => (int)$r['change_price'], 'sale' => (int)$r['sale'], 'arh' => (int)$r['arh'],
+			'unit' => $r['unit'], 'article' => $r['article'], 'plu' => $r['plu'] === null ? null : (int)$r['plu'], 'change_price' => (int)$r['change_price'], 'sale' => (int)$r['sale'], 'arh' => (int)$r['arh'],
 			'number' => $r['number'] === null ? null : (int)$r['number'], 'img' => $r['img'], 'is_set' => $r['is_set'] === null ? null : (int)$r['is_set'], 'upd_dt' => $r['upd_dt']];
 	}
 
