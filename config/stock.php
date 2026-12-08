@@ -120,11 +120,12 @@ class stk {
 	}
 
 	// ---- сатылым ----
+	// Әмбебап тауар (product.arh = 2, кассада қолмен жазылған) складта есепке алынбайды.
 	// Тапсырыс складтан не алу керек: салмақты тауар — кг (weight × саны), жиынтық (is_set) — құрамындағы тауарлар
 	public static function order_lines($oid) {
 		$r = [];
 		foreach (self::all("select op.product_id, op.quantity, ifnull(op.weight, 0) weight, ifnull(p.is_set, 0) is_set
-			from retail_orders_products op left join product p on p.id = op.product_id where op.order_id = ?", [(int)$oid]) as $x) {
+			from retail_orders_products op left join product p on p.id = op.product_id where op.order_id = ? and ifnull(p.arh, 0) <> 2", [(int)$oid]) as $x) {
 			$q = (float)$x['weight'] > 0 ? (float)$x['weight'] * max(1, (float)$x['quantity']) : (float)$x['quantity'];
 			if ($q <= 0) continue;
 			$set = (int)$x['is_set'] ? self::all("select product_id, quantity from product_set_item where set_id = ? and product_id is not null", [(int)$x['product_id']]) : [];
