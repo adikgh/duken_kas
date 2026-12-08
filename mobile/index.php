@@ -10,7 +10,7 @@
 	<meta name="viewport" content="width=device-width, initial-scale=1">
 	<meta name="robots" content="noindex, nofollow">
 	<meta name="theme-color" content="#f6f6f6">
-	<title>Тек компьютер | Berik POS</title>
+	<title>Тек компьютер | Berik Duken</title>
 	<link rel="icon" href="/assets/img/logo/icon.png" type="image/x-icon">
 	<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap" />
 	<link rel="stylesheet" href="/assets/pl/fontawesome/css/all.min.css" />
