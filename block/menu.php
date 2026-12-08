@@ -20,7 +20,6 @@
 								if ($mc_au && count($mc_list) < 2) $mc_mx = 0;
 							?>
 							<a class="mp_topi <?=($menu_name=='cashbox'?'mp_topi_act':'')?> <?=($mc_mx?'mc_dd_btn':'')?>" href="/cashbox/"><i class="fal fa-plus-circle"></i><span><?=t::w('New order', 'Жаңадан қосу')?></span><? if ($mc_mx): ?><i class="fal fa-angle-down mc_car"></i><? endif ?></a>
-							<? require_once __DIR__.'/../config/tables.php'; if (!empty($user_id) && tbl::on($company)): // Зал схемасы (iiko сияқты) ?><a class="mp_topi <?=($menu_name=='hall'?'mp_topi_act':'')?>" href="/hall/"><i class="fal fa-chair"></i><span><?=t::w('hl:Hall', 'Зал')?></span></a><? endif ?>
 							<? if (!empty($user_id) && bt::$type && bt_has('debt')): // Опт: клиенттердің қарызы ?><a class="mp_topi <?=($menu_name=='debts'?'mp_topi_act':'')?>" href="/debts/"><i class="fal fa-hand-holding-usd"></i><span><?=t::w('Debts', 'Қарыздар')?></span></a><? endif ?>
 							<a class="mp_topi <?=($menu_name=='orders'?'mp_topi_act':'')?>" href="/orders/?branch=<?=$branch?>"><i class="fal fa-receipt"></i><span><?=t::w('Orders', 'Тапсырыстар')?></span><b class="onn_cnt"></b></a>
 							<!-- <a class="mp_topi <?=($menu_name=='orders'?'mp_topi_act':'')?>" href="/orders/all.php">Тапсырыстар</a> -->

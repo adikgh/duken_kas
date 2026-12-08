@@ -428,27 +428,6 @@
 						<? endforeach ?>
 					</div>
 
-					<? // Үстел (Кафе/Залда түрі, company.table_mode = 1, iiko сияқты): ашық тапсырысы бар үстел «бос емес», басса сол тапсырыс ашылады
-						require_once "../config/tables.php";
-						if ($cmp['coffee'] && tbl::on($company)):
-							$tb_cur = (int)@$cashbox_d['table_id']; $tb_busy = tbl::busy($company, $cashbox_id); ?>
-					<div class="form_im form_imss tf_table dsp_n" data-val="<?=$tb_cur?>">
-						<div class="form_span"><?=htmlspecialchars(tbl::w('tb:Table'))?>:</div>
-						<div class="tb_grid">
-							<button type="button" class="tb_btn tb_none<?=(!$tb_cur ? ' tb_act' : '')?>" data-id="0"><?=htmlspecialchars(tbl::w('tb:No table'))?></button>
-							<? foreach (tbl::zones(tbl::all($company)) as $zn => $zl): ?>
-								<? if ($zn !== ''): ?><div class="tb_zn"><?=htmlspecialchars($zn)?></div><? endif ?>
-								<? foreach ($zl as $tb): $tid = (int)$tb['id']; $bz = @$tb_busy[$tid]; ?>
-								<button type="button" class="tb_btn<?=($tb_cur == $tid ? ' tb_act' : '')?><?=($bz ? ' tb_busy' : '')?>" data-id="<?=$tid?>" data-name="<?=htmlspecialchars($tb['name'])?>" data-branch="<?=(int)$tb['branch_id']?>"<?=($bz ? ' data-oid="'.(int)$bz['id'].'" data-n="'.htmlspecialchars(fun::onum($bz)).'" data-s="'.(int)$bz['total'].'"' : '')?>>
-									<b><?=htmlspecialchars($tb['name'])?></b><?=($bz ? '<small>#'.htmlspecialchars(fun::onum($bz)).' · '.number_format((int)$bz['total'], 0, '.', ' ').'</small>' : ($tb['seats'] ? '<small>'.(int)$tb['seats'].' <i class="fal fa-user"></i></small>' : ''))?>
-								</button>
-								<? endforeach ?>
-							<? endforeach ?>
-						</div>
-						<span class="dsp_n tb_msg" data-busy="<?=htmlspecialchars(tbl::w('tb:Busy open'))?>"></span>
-					</div>
-					<? endif ?>
-
 					<div class="tf_phone">
 						<div class="form_im ">
 							<div class="form_span"><?=t::w('Phone:', 'Нөмір:')?></div>

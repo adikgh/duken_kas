@@ -343,36 +343,6 @@ $(document).ready(function() {
       $('.tp_seg').css('--i', $('.tp_seg .form_im_slo').index($(this).parent())) // таңдалған фон жылжиды
 	})
 
-   // Үстел (Залда, iiko сияқты): точкасына сай үстелдер; бос емесін басса — сол тапсырыс ашылады
-   function tb_filter() {
-      var br = String($('.sel_branch').attr('data-val') || '0')
-      $('.tf_table .tb_btn[data-branch]').each(function(){
-         var b = String($(this).attr('data-branch'))
-         $(this).toggleClass('tb_off', b != '0' && br != '0' && b != br)
-      })
-      if ($('.tf_table .tb_act').hasClass('tb_off')) $('.tf_table .tb_none').click()
-   }
-   $('.tf_table').on('click', '.tb_btn', function(){
-      var b = $(this)
-      if (b.hasClass('tb_busy') && !b.hasClass('tb_act')) {
-         var m = String($('.tb_msg').data('busy') || '').replace('{t}', b.data('name')).replace('{n}', b.data('n')).replace('{s}', b.data('s'))
-         if (confirm(m)) { location.href = '/cashbox/?id=' + b.data('oid') + '&type=ubd'; return }
-      }
-      $('.tf_table .tb_btn').removeClass('tb_act'); b.addClass('tb_act')
-      $('.tf_table').attr('data-val', b.data('id') || 0)
-   })
-   $('.sel_branch .form_im_slo_i').on('click', function(){ setTimeout(tb_filter, 0) })
-   // Зал схемасынан (/hall/, 2026-12-08): ?table=ID — «Залда», сол үстел, «Төленбеген» (iiko сияқты төлем соңында); сақтаған соң залға оралады
-   var hall_q = location.search.match(/[?&]table=(\d+)/)
-   if (hall_q || /[?&]hall=1/.test(location.search)) sessionStorage.setItem('from_hall', '1')
-   if (hall_q) setTimeout(function(){
-      $('.sel_type .form_im_slo_i[data-type="4"]').click()
-      setTimeout(function(){
-         $('.tf_table .tb_btn[data-id="' + hall_q[1] + '"]').not('.tb_busy').click()
-         var up = $('.sel_pay .form_im_slo_i[data-type="unpaid"]'); if (up.length && !up.parent().hasClass('dsp_n')) up.click()
-      }, 50)
-   }, 60)
-
    // Заказ түріне қарай өрістер: 1 Жеткізу — бәрі, 2 Собой — адрес/жеткізу жоқ, 4 Кафе — нөмір/адрес/жеткізу жоқ, 3 Сервис — жеткізу жоқ
    function sel_type_fields() {
       var t = Number($('.sel_type').attr('data-val')) || 1
@@ -380,8 +350,6 @@ $(document).ready(function() {
       $('.tf_address').toggleClass('dsp_n', t == 2 || t == 4 || t == 3)
       $('.tf_dlv').toggleClass('dsp_n', t != 1)
       $('.sel_srv').toggleClass('dsp_n', t != 3)
-      $('.tf_table').toggleClass('dsp_n', t != 4)
-      tb_filter()
       $('.tf_preorder').toggleClass('dsp_n', t == 4 || t == 3)
       $('.tf_add').toggleClass('dsp_n', t == 4) // Кафеде «Қосымша ақпарат» керек емес
       if (t == 3 && $('.form_im_slo_red').hasClass('form_im_slo_act')) $('.form_im_slo_red').click()
@@ -988,7 +956,6 @@ $(document).ready(function() {
                order_type: $('.sel_type').attr('data-val'),
                order_branch: $('.sel_branch').attr('data-val'),
                service: $('.sel_srv').attr('data-val') || '',
-               table_id: $('.sel_type').attr('data-val') == 4 ? ($('.tf_table').attr('data-val') || 0) : 0,
                type: btn.attr('data-type'),
             }),
             success: function(data){
@@ -1003,8 +970,7 @@ $(document).ready(function() {
                         window.open("/orders/order_print.php?orderID=" + btn.attr('data-id') + "&kind=" + k, k == 'kitchen' ? "mywin_kc" : "mywin", "width=570,height=570,left=250,top=50");
                      })
                   }
-                  if (sessionStorage.getItem('from_hall')) { sessionStorage.removeItem('from_hall'); location.href = '/hall/' } // залдан келсе — залға
-                  else if (btn.attr('data-type') == 'ubd') location.href = '/orders/';
+                  if (btn.attr('data-type') == 'ubd') location.href = '/orders/';
                   else location.reload();
                } else if (data == 'locked') mess(w('Closed order cannot be edited', 'Жабық тапсырысты өзгертуге болмайды'))
                else if (data == 'kaspi_only') mess(w('Catering prepayment: Kaspi only', 'Кейтеринг предоплатасы тек Kaspi арқылы'))

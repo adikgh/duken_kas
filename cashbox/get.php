@@ -325,20 +325,6 @@
       $svc = (int)$order_type == 4 ? max(0, (int)@$_POST['svc']) : 0;
       if (mysqli_num_rows(db::query("SHOW COLUMNS FROM `retail_orders` LIKE 'pay_service'"))) db::query("UPDATE `retail_orders` SET `pay_service` = '$svc' WHERE `id`='$id'");
 
-      // Үстел (тек Залда түрі): компанияның белсенді үстелі болса жазылады, атауы тапсырыста сақталады
-      require_once __DIR__.'/../config/tables.php';
-      $tb_name = '';
-      if (tbl::ok() && ($order_type != 4 || isset($_POST['table_id']))) {
-         $tb = ($order_type == 4 && (int)@$_POST['table_id']) ? tbl::get($company, (int)$_POST['table_id']) : null;
-         if ($tb && (int)$tb['arh']) $tb = null;
-         $tb_id = $tb ? (int)$tb['id'] : null; $tb_name = $tb ? $tb['name'] : null;
-         $st = mysqli_prepare(db::$connect, "UPDATE `retail_orders` SET `table_id` = ?, `table_name` = ? WHERE `id` = ?");
-         $oid = (int)$id;
-         mysqli_stmt_bind_param($st, 'isi', $tb_id, $tb_name, $oid);
-         mysqli_stmt_execute($st);
-         $tb_name = (string)$tb_name;
-      }
-
       // Сервис (Яндекс / Глово / Волт / басқа): retail_orders.service бағаны бар болса ғана жазылады
       if (mysqli_num_rows(db::query("SHOW COLUMNS FROM `retail_orders` LIKE 'service'"))) {
          $service_val = ($order_type == 3 && $service !== '') ? "'$service'" : 'NULL';
@@ -485,7 +471,6 @@
          $info = [
             'Точка'      => ($branch_d && $branch_cnt > 1) ? $branch_d['name'] : '',
             'Формат'     => ($type_names[(int)$order_type] ?? '').($order_type == 3 && $service !== '' ? ' ('.$service.')' : ''),
-            'Үстел'      => $tb_name,
             'Телефон'    => (strlen(preg_replace('/\D+/', '', (string)$phone)) > 4 ? $phone : ''),
             'Адрес'      => $address,
             'Этаж, кв'   => $floor_apt,

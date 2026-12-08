@@ -2042,20 +2042,6 @@ input.uc_uin_calc_q:focus{border:1px solid var(--bl	)}
 	font-size: 14px;
 }
 
-/* Үстел таңдау (Залда, iiko сияқты) */
-.tf_table{flex-direction:column;align-items:stretch}
-.tb_grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:6px;max-height:220px;overflow:auto}
-.tb_zn{grid-column:1/-1;font-size:12px;font-weight:600;color:#7a807c;margin-top:4px}
-.tb_btn{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:48px;padding:4px;border:1px solid #dfe3e0;border-radius:10px;background:#fff;font:inherit;cursor:pointer}
-.tb_btn b{font-size:15px}
-.tb_btn small{font-size:11px;color:#7a807c}
-.tb_none{grid-column:span 2;font-size:13px}
-.tb_btn.tb_busy{background:#fff4e5;border-color:#f0c27a}
-.tb_btn.tb_act{background:#1f7a4d;border-color:#1f7a4d;color:#fff}
-.tb_btn.tb_act small{color:#e6f2ec}
-.tb_btn.tb_off{display:none}
-.tb_badge{display:inline-block;margin-left:6px;padding:1px 8px;border-radius:8px;background:#eef6f1;color:#1f7a4d;font-size:12px;font-weight:600}
-
 /* Опт: кг тағамның салмағы (cashbox.js kg_ask) */
 .kg_pop { position: fixed; inset: 0; z-index: 10050; background: rgba(15, 20, 18, .45); display: flex; align-items: center; justify-content: center; padding: 16px; }
 .kg_box { background: #fff; border-radius: 16px; padding: 20px; width: 100%; max-width: 340px; box-shadow: 0 12px 40px rgba(0,0,0,.2); }
