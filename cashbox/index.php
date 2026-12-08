@@ -103,7 +103,7 @@
 	$pr_list = promo::active($company, (int)@$user_right['branch_id']); // 2+ точка: точканың акциялары
 	$pr_cur = promo::on() ? (int)@$cashbox_d['promo_id'] : 0;
 	if ($pr_cur && !in_array($pr_cur, array_map('intval', array_column($pr_list, 'id')))) $pr_list[] = ['id' => $pr_cur, 'name' => $cashbox_d['promo_name'], 'percent' => $cashbox_d['promo_percent']];
-	// Чекке қолмен жеңілдік (% не тг): акция бағандарында сақталады, promo_id = NULL (promo_id = -1 кассада)
+	// Чекке қолмен жеңілдік (% не ₸): акция бағандарында сақталады, promo_id = NULL (promo_id = -1 кассада)
 	$rd_on = promo::on();
 	$rd_cur = $rd_on && !$pr_cur && (int)@$cashbox_d['promo_discount'] > 0 ? ['pct' => promo::pct($cashbox_d['promo_percent']), 'sum' => (int)$cashbox_d['promo_discount']] : null;
 	if ($rd_cur) $pr_cur = -1;
@@ -134,7 +134,8 @@
 						<? $catalog = db::query("select * from product_catalog where company_id = '$company' and type = 'main' and arh is null".bmenu::sql()." order by ".bmenu::cat_order()); ?>
 						<? while ($catalog_d = mysqli_fetch_assoc($catalog)): ?>
 							<? if ($catalog_d['id'] == $catalog_id) $cc_act = $catalog_d['color']; ?>
-							<div class="hup_rcti catalog_ubd <?=($catalog_d['id']==$catalog_id?'hup_rcti_act':'')?>" data-cashbox-id="<?=$cashbox_id?>" data-id="<?=$catalog_d['id']?>"  style="background:<?=$catalog_d['color']?>"><?=$catalog_d['name_'.$lang]?></div>
+							<? $pc = preg_match('/^#([0-9a-f]{3}|[0-9a-f]{6})$/i', (string)$catalog_d['color']) ? $catalog_d['color'] : '#698cc8'; if (strlen($pc) == 4) $pc = '#'.$pc[1].$pc[1].$pc[2].$pc[2].$pc[3].$pc[3]; $pcr = implode(',', array_map('hexdec', str_split(substr($pc, 1), 2))); ?>
+							<div class="hup_rcti catalog_ubd <?=($catalog_d['id']==$catalog_id?'hup_rcti_act':'')?>" data-cashbox-id="<?=$cashbox_id?>" data-id="<?=$catalog_d['id']?>" style="--pc:<?=$pc?>;--pcr:<?=$pcr?>"><?=htmlspecialchars((string)$catalog_d['name_'.$lang])?></div>
 						<? endwhile ?>
 					</div>
 				</div>
@@ -145,7 +146,7 @@
 						<? while ($product_d = mysqli_fetch_assoc($product)): ?>
 							<? $kgp = @$product_d['unit'] === 'kg'; ?><div class="hup_rcbi cashbox_add" data-oid="<?=$cashbox_id?>" data-id="<?=$product_d['id']?>"<?=($kgp ? ' data-kg="'.(int)$product_d['price'].'" data-nm="'.htmlspecialchars(strip_tags((string)$product_d['name_kz'])).'"' : '')?><?=(!empty($product_d['description']) ? ' data-desc="'.htmlspecialchars($product_d['description']).'"' : '')?>>
 								<div class=""><?=(!empty($product_d['img']) ? '<img class="kph_img" loading="lazy" alt="" src="'.(preg_match('~^https?://~', $product_d['img']) ? htmlspecialchars($product_d['img']) : $pr_img_url.rawurlencode($product_d['img'])).'" onerror="this.remove()">' : '')?><?=$product_d['name_kz']?></div>
-								<div class=""><?=$product_d['price']?> тг<?=($kgp ? '/'.t::w('kg', 'кг') : '')?></div>
+								<div class=""><?=$product_d['price']?> ₸<?=($kgp ? '/'.t::w('kg', 'кг') : '')?></div>
 							</div>
 						<? endwhile ?>
 					</div>
@@ -388,10 +389,10 @@
 						</div>
 					</div>
 					<? endif ?>
-					<? if ($pr_list || $rd_on): // Акция: тағам сомасынан % жеңілдік; «Жеңілдік» — кассир өзі (% не тг, рұқсат «discount») ?>
+					<? if ($pr_list || $rd_on): // Акция: тағам сомасынан % жеңілдік; «Жеңілдік» — кассир өзі (% не ₸, рұқсат «discount») ?>
 					<div class="form_im form_imss sel_promo" data-val="<?=$pr_cur?>">
 						<div class="form_span"><?=($pr_list ? t::w('Promotion / discount:', 'Акция / жеңілдік:') : t::w('Discount:', 'Жеңілдік:'))?></div>
-						<? $rd_amt = $rd_cur && (float)$rd_cur['pct'] <= 0; // қолмен жеңілдік тг-мен ?>
+						<? $rd_amt = $rd_cur && (float)$rd_cur['pct'] <= 0; // қолмен жеңілдік ₸-мен ?>
 						<div class="rd_seg">
 						<div class="form_im_slo_i rd_s <?=(!$pr_cur ? 'form_im_slo_act' : '')?>" data-type="0" data-pct="0"><?=t::w('No promotion', 'Жоқ')?></div>
 						<? foreach ($pr_list as $pr): ?>
@@ -399,12 +400,12 @@
 						<? endforeach ?>
 						<? if ($rd_on): ?>
 							<div class="form_im_slo_i rd_s rd_chip <?=($pr_cur == -1 && !$rd_amt ? 'form_im_slo_act' : '')?>" data-type="-1" data-pct="0" data-m="pct" title="<?=t::w('Discount, %', 'Жеңілдік, %')?>">%</div>
-							<div class="form_im_slo_i rd_s rd_chip <?=($pr_cur == -1 && $rd_amt ? 'form_im_slo_act' : '')?>" data-type="-1" data-pct="0" data-m="amt" title="<?=t::w('Discount, tg', 'Жеңілдік, тг')?>">₸</div>
+							<div class="form_im_slo_i rd_s rd_chip <?=($pr_cur == -1 && $rd_amt ? 'form_im_slo_act' : '')?>" data-type="-1" data-pct="0" data-m="amt" title="<?=t::w('Discount, tg', 'Жеңілдік, ₸')?>">₸</div>
 						<? endif ?>
 						</div>
 						<? if ($rd_on): ?>
 						<div class="rd_box <?=($pr_cur == -1 ? '' : 'dsp_n')?>">
-							<input type="text" inputmode="decimal" class="form_txt rd_val" autocomplete="off" placeholder="<?=($rd_amt ? t::w('Discount, tg', 'Жеңілдік, тг') : t::w('Discount, %', 'Жеңілдік, %'))?>" value="<?=($rd_cur ? ((float)$rd_cur['pct'] > 0 ? $rd_cur['pct'] : $rd_cur['sum']) : '')?>">
+							<input type="text" inputmode="decimal" class="form_txt rd_val" autocomplete="off" placeholder="<?=($rd_amt ? t::w('Discount, tg', 'Жеңілдік, ₸') : t::w('Discount, %', 'Жеңілдік, %'))?>" value="<?=($rd_cur ? ((float)$rd_cur['pct'] > 0 ? $rd_cur['pct'] : $rd_cur['sum']) : '')?>">
 							<span class="rd_unit"><?=($rd_amt ? '₸' : '%')?></span>
 							<div class="rd_mode dsp_n" data-val="<?=($rd_amt ? 'amt' : 'pct')?>"></div>
 						</div>
@@ -459,14 +460,14 @@
 						];
 						$mix_box = function ($cls, $red = true) use ($mix_rows) { ?>
 							<div class="mixp">
-								<div class="mixp_t"><span><?=t::w('Split', 'Бөлінді')?> <b class="mixp_s">0</b> / <span class="mixp_n">0</span> тг</span><span class="mixp_r"></span></div>
+								<div class="mixp_t"><span><?=t::w('Split', 'Бөлінді')?> <b class="mixp_s">0</b> / <span class="mixp_n">0</span> ₸</span><span class="mixp_r"></span></div>
 								<div class="mixp_bar"><i></i></div>
 							</div>
 							<? foreach ($mix_rows as $mk => $mr): if (!$red && $mk == 'red') continue; ?>
 								<div class="form_im pay_mix_i mix_row" data-k="<?=$mk?>">
 									<span class="mix_ic"><i class="far <?=$mr[1]?>"></i></span>
 									<span class="mix_nm"><?=$mr[0]?><? if ($mk == 'red'): ?><small class="mix_sur"></small><? endif ?></span>
-									<input type="tel" class="form_txt fr_price <?=$cls?>" data-name="<?=$mk?>" placeholder="0 тг" data-val="0">
+									<input type="tel" class="form_txt fr_price <?=$cls?>" data-name="<?=$mk?>" placeholder="0 ₸" data-val="0">
 									<div class="mix_fill"><i class="far fa-arrow-left"></i> <?=t::w('Rest', 'Қалғаны')?> <b></b></div>
 								</div>
 							<? endforeach ?>
@@ -483,7 +484,7 @@
 								<span class="pm_q" data-v="exact"><?=t::w('Exact', 'Дәл')?></span>
 								<? foreach ([1000, 2000, 5000, 10000, 20000] as $qv): ?><span class="pm_q" data-v="<?=$qv?>"><?=number_format($qv, 0, '', ' ')?></span><? endforeach ?>
 							</div>
-							<div class="pm_chg"><span><?=t::w('Change:', 'Қайтару (сдача):')?></span><b>0 тг</b></div>
+							<div class="pm_chg"><span><?=t::w('Change:', 'Қайтару (сдача):')?></span><b>0 ₸</b></div>
 						</div>
 						<div class="pm_mix mix_box <?=($pm0 == 'mixed' ? '' : 'dsp_n')?>">
 							<? $mix_box('btype_pmmix', false) ?>
@@ -495,11 +496,11 @@
 							<div class="form_span"><?=t::w('Prepayment:', 'Алдын ала төлем (предоплата):')?></div>
 							<? foreach ($qr_list as $qr): ?>
 								<div class="form_im_slo ">
-									<div class="form_im_slo_i <?=(!$qr_custom && $qr_cur == $qr ? 'form_im_slo_act' : '')?>" data-type="<?=$qr?>"><?=number_format($qr, 0, '', ' ')?> тг</div>
+									<div class="form_im_slo_i <?=(!$qr_custom && $qr_cur == $qr ? 'form_im_slo_act' : '')?>" data-type="<?=$qr?>"><?=number_format($qr, 0, '', ' ')?> ₸</div>
 								</div>
 							<? endforeach ?>
 							<div class="form_im_slo ">
-								<div class="form_im_slo_i sel_qr_full" data-type="full"><?=number_format($total, 0, '', ' ')?> тг</div>
+								<div class="form_im_slo_i sel_qr_full" data-type="full"><?=number_format($total, 0, '', ' ')?> ₸</div>
 							</div>
 							<div class="form_im_slo ">
 								<div class="form_im_slo_i sel_qr_add <?=($qr_custom ? 'form_im_slo_act' : '')?>" data-type="add"><i class="fal fa-plus"></i>&nbsp; <?=t::w('Other', 'Басқа')?></div>

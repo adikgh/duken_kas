@@ -1539,3 +1539,8 @@ body .pmenu_c .pmenu_i:not(.pmenu_i_act) span{ color: #1c1f1d; font-weight: 500;
 .sh_diff.sh_d_pos{ background: var(--bp-green-bg); } .sh_diff.sh_d_pos b{ color: var(--bp-green-ink); }
 .sh_diff.sh_d_neg{ background: var(--bp-red-bg); } .sh_diff.sh_d_neg b{ color: var(--bp-red); }
 @media (max-width: 520px){ .sh_cnt_g{ grid-template-columns: 1fr; } }
+
+/* Санат батырмалары: өз түсінің ашық реңкі + сол түсті жиек, белсендісі — толық түс, ақ мәтін (санат түсі: --pc, --pcr = r,g,b) */
+.hup_rcti.catalog_ubd{ background: rgba(var(--pcr, 105,140,200), .16); border: 2px solid rgba(var(--pcr, 105,140,200), .55); color: #1d2320; box-shadow: none; }
+.hup_rcti.catalog_ubd:hover{ background: rgba(var(--pcr, 105,140,200), .26); filter: none; }
+.hup_rcti.catalog_ubd.hup_rcti_act{ background: var(--pc, #698cc8); border-color: var(--pc, #698cc8); color: #fff; text-shadow: 0 1px 1px rgba(0,0,0,.25); box-shadow: 0 2px 8px rgba(var(--pcr, 105,140,200), .45); }
