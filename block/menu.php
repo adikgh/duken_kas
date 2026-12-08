@@ -3,7 +3,7 @@
 		<div class="bl_c">
 			<div class="aheader_c">
 				<div class="alogo" href="/">
-					<a href="/cashbox/" class="bp_brand" title="Berik Duken" style="display:flex;align-items:center;gap:8px;margin-right:12px;text-decoration:none;color:inherit;white-space:nowrap"><img src="/assets/img/logo/berik-icon.svg" alt="Berik Duken" width="34" height="34" style="display:block;width:34px;height:34px"><span style="font-family:'Nunito',sans-serif;font-style:italic;font-weight:900;font-size:19px;letter-spacing:.3px;line-height:1">BERIK <b style="color:#0EA768;font-weight:800">POS</b></span></a>
+					<a href="/cashbox/" class="bp_brand" title="Berik Duken" style="display:flex;align-items:center;gap:8px;margin-right:12px;text-decoration:none;color:inherit;white-space:nowrap"><img src="/assets/img/logo/berik-icon.svg" alt="Berik Duken" width="34" height="34" style="display:block;width:34px;height:34px"><span style="font-family:'Nunito',sans-serif;font-style:italic;font-weight:900;font-size:19px;letter-spacing:.3px;line-height:1">Berik <b style="color:#0EA768;font-weight:800">Duken</b></span></a>
 					<!-- <div><?=$site['name']?></div> -->
 					<!-- <p title="Касса"><i class="fal fa-cash-register"></i> 1</p> -->
 					<!-- <p>Кассир: <?=$user['name']?> <?=$user['surname']?></p> -->
@@ -20,7 +20,6 @@
 								if ($mc_au && count($mc_list) < 2) $mc_mx = 0;
 							?>
 							<a class="mp_topi <?=($menu_name=='cashbox'?'mp_topi_act':'')?> <?=($mc_mx?'mc_dd_btn':'')?>" href="/cashbox/"><i class="fal fa-plus-circle"></i><span><?=t::w('New order', 'Жаңадан қосу')?></span><? if ($mc_mx): ?><i class="fal fa-angle-down mc_car"></i><? endif ?></a>
-							<? if (!empty($user_id)): // клиенттердің қарызы ?><a class="mp_topi <?=($menu_name=='debts'?'mp_topi_act':'')?>" href="/debts/"><i class="fal fa-hand-holding-usd"></i><span><?=t::w('Debts', 'Қарыздар')?></span></a><? endif ?>
 							<a class="mp_topi <?=($menu_name=='orders'?'mp_topi_act':'')?>" href="/orders/?branch=<?=$branch?>"><i class="fal fa-receipt"></i><span><?=t::w('Orders', 'Тапсырыстар')?></span></a>
 							<!-- <a class="mp_topi <?=($menu_name=='main'?'mp_topi_act':'')?>" href="/kassa/">Касса</a> -->
 							<!-- <a class="mp_topi <?=($menu_name=='products'?'mp_topi_act':'')?>" href="/products/">Тауар</a> -->
@@ -80,6 +79,10 @@
 									<div class="menu_cih"><?=t::w('Show photos', 'Фотоларды көрсету')?></div>
 									<input type="checkbox" class="kph_cb"><span class="kph_sw"></span>
 								</label>
+								<a class="menu_ci" href="/debts/"><? // Қарыздар: жоғарғы қатардан осы қосымша мәзірге көшті (2026-12-09, иесі) ?>
+									<div class="menu_cin"><i class="fal fa-hand-holding-usd"></i></div>
+									<div class="menu_cih"><?=t::w('Debts', 'Қарыздар')?></div>
+								</a>
 								<a class="menu_ci" href="/shift/">
 									<div class="menu_cin"><i class="fal fa-cash-register"></i></div>
 									<div class="menu_cih"><?=t::w('Close shift', 'Сменді жабу')?></div>

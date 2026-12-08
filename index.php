@@ -83,7 +83,7 @@
 		<aside class="ps_side">
 			<div class="ps_brand">
 				<div class="ps_logo"><img src="/assets/img/logo/berik-icon.svg" alt="Berik Duken"></div>
-				<div class="ps_name"><span>BERIK <b>POS</b></span><small><?=t::w('Cash desk', 'Касса')?></small></div>
+				<div class="ps_name"><span>Berik <b>Duken</b></span><small><?=t::w('Cash desk', 'Касса')?></small></div>
 			</div>
 
 			<div class="ps_clock">
