@@ -2,7 +2,6 @@
    if (!$user_id) { echo 'none'; exit(); } // тек кірген қызметкер
    include_once "../orders/log.php";
    require_once "../config/loyalty.php";
-   require_once "../config/stop_list.php";
 
    // Себетке тағам қосу/өзгерту тек ашық себетке (төленбеген тапсырыс, paid = 0) жүреді.
    // Төленген тапсырыс тек «Өзгерту» бетінде (?id=..&type=ubd, JS cb_edit=1 жібереді) және жабық болмаса өзгереді.
@@ -42,7 +41,6 @@
       $pid = strip_tags($_POST['id']);
 		$oid = strip_tags($_POST['oid']);
       if ($g = cart_guard($oid)) exit($g);
-      if (stopl::is($company, (int)$pid)) exit('stop'); // стоп-листте
       if ($g = bmenu::guard_add($oid, $pid)) exit($g); // бір тапсырыс = бір точка
       $pitem_d = product::product($pid);
       if ($pitem_d['price']) $price = $pitem_d['price']; else $price = 0;

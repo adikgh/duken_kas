@@ -14,10 +14,9 @@
 		'product_item_color', 'product_item_size', 'product_ch_brand', 'product_ch_style', 'product_ch_country', 'product_ch_collection',
 		'retail_orders_status', 'retail_orders_type', 'site', 'site_word', 'site_menu', 'word_block', 'info',
 		// 2026-11-15: акциялар (кассадағы % жеңілдік), чек баптауы (админдегі «Чек»), клиент кабинеті баптауы
-		'company_promo', 'company_receipt', 'company_menu',
-		// 2026-11-24: толық касса — жеткізу аймақтары, стоп-лист, сет құрамы, себес/шикізат, тариф
-		'company_delivery_zone', 'company_stop_list', 'company_stop_setting', 'product_set_item',
-		'product_comp', 'product_comp_part', 'product_raw', 'product_raw_stock',
+		'company_promo', 'company_receipt',
+		// 2026-11-24: сет құрамы, тариф (Дүкен: жеткізу, стоп-лист, шикізат алынды)
+		'product_set_item',
 		'company_sub', 'company_tariff', 'company_tariff_module', 'company_plan_conf'];
 
 	// Бұл кестелерде пароль сияқты құпия бағандар кассаға жіберілмейді
