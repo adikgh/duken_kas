@@ -62,7 +62,7 @@
 							<button type="button" data-m="cash"><?=t::w('Cash', 'Қолма-қол')?></button>
 							<button type="button" data-m="qr">Kaspi QR</button>
 							<button type="button" data-m="transfer"><?=t::w('Transfer', 'Аударым')?></button>
-							<a class="db_pr" href="/orders/order_print.php?orderID=<?=(int)$o['id']?>&kind=client" target="_blank" rel="noopener"><i class="far fa-print"></i></a>
+							<a class="db_pr" href="/orders/order_print.php?orderID=<?=(int)$o['id']?>" target="_blank" rel="noopener"><i class="far fa-print"></i></a>
 						</span>
 					</div>
 				<? endforeach ?>

@@ -49,15 +49,6 @@ body {
 }
 
 
-/*  */
-.soboi{
-    width: 100%;
-    text-align: center;
-    border-bottom: 3px solid #000;
-    padding: 3px 0;
-    font-size: 36px;
-    overflow: hidden;
-}
 
 /*  */
 .head2{
@@ -164,10 +155,10 @@ table{
 /* 58 мм чек (company.print_width = 58) */
 body.b58{ width: 50mm; padding: 2px; font-size: 12px; }
 .p58 { margin-bottom: 120px; }
-.p58 .branch_name, .p58 .soboi { font-size: 22px; }
+.p58 .branch_name { font-size: 22px; }
 .p58 .pred_order div { font-size: 16px; }
 .p58 .pred_order p { font-size: 14px; }
-.p58 .head, .p58 .soboi, .p58 table { border-width: 2px; }
+.p58 .head, .p58 table { border-width: 2px; }
 .p58 .head2 { margin-top: 14px; margin-bottom: 8px; }
 .p58 .number { font-size: 22px; }
 .p58 table { padding: 8px 0; font-size: 12px; } /* бетте doctype жоқ: кесте body өлшемін алмайды */
@@ -195,10 +186,3 @@ body.b58{ width: 50mm; padding: 2px; font-size: 12px; }
 .p58.ts_l .branch_name { font-size: 28px; }
 .p58 .rc_htxt { font-size: 11px; }
 .p58 .rc_foot { font-size: 12px; margin-top: 12px; }
-
-
-/* Кухня чегі (order_print.php, .kc): бағасыз, ірі, бөлек параққа */
-.kc_brk { page-break-before: always; break-before: page; }
-.kc .tr td { padding: 5px 0; border-bottom: 1px dashed #000; }
-.kc .san { font-size: 1.4em; }
-.kc .kc_note { font-weight: 700; border: 2px solid #000; padding: 4px 6px; }

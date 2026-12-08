@@ -1,9 +1,8 @@
 <? include "../config/core.php";
 
     // Басу саны: бірінші (негізгі) чекте белгі жоқ, қайта басқанда «РАСПЕЧАТАНО · 2», 3, 4...
-    // Клиент чегі retail_orders.print, кухня чегі retail_orders.print_kc бойынша бөлек саналады
+    // Басу саны retail_orders.print бағанында
     $print = 0;
-    $kind = @$_GET['kind'] == 'kitchen' ? 'kitchen' : 'client'; // ?kind=client | kitchen
 
     if (@$_GET['orderID']) {
         $orderID = $_GET['orderID'];
@@ -11,16 +10,8 @@
         $cashbox = db::query("select * from retail_orders where id = '$orderID'");
         if (mysqli_num_rows($cashbox)) {
             $cashbox_d = mysqli_fetch_assoc($cashbox);
-            if ($kind == 'kitchen') {
-                // print_kc бағаны жоқ болса (SQL әлі іске қосылмаған) — кухня чегі белгісіз шығады
-                if (array_key_exists('print_kc', $cashbox_d)) {
-                    $upd = db::query("UPDATE `retail_orders` SET `print_kc` = `print_kc` + 1 WHERE `id`='".(int)$cashbox_d['id']."'");
-                    $print = (int)$cashbox_d['print_kc'] + 1;
-                } else $print = 1;
-            } else {
-                $upd = db::query("UPDATE `retail_orders` SET `print` = `print` + 1 WHERE `id`='$orderID'");
-                $print = (int)$cashbox_d['print'] + 1; // осы басудың реті (1 = негізгі чек)
-            }
+            $upd = db::query("UPDATE `retail_orders` SET `print` = `print` + 1 WHERE `id`='$orderID'");
+            $print = (int)$cashbox_d['print'] + 1; // осы басудың реті (1 = негізгі чек)
 
             $branch_d = fun::branch($cashbox_d['branch_id']);
 
@@ -60,7 +51,7 @@
 
     $number = 1;
 
-    // Тағамдар (екі чекке ортақ)
+    // Тағамдар
     $items = [];
     if (@$cashbox_d) {
         $cashboxp = db::query("select * from retail_orders_products where order_id = '".(int)$cashbox_d['id']."' order by ins_dt asc");
@@ -71,7 +62,7 @@
         }
     }
 
-    // Басу белгісі (екі чекке ортақ): негізгі чекте жоқ, қайта басқанда «РАСПЕЧАТАНО · N»
+    // Басу белгісі: негізгі чекте жоқ, қайта басқанда «РАСПЕЧАТАНО · N»
     $status_h = '';
     if (!empty($_GET['pre'])) $status_h = '<div class="pred_order"><div>ПРЕЧЕК · '.t::w('Not paid yet', 'әлі төленбеген').'</div></div>'; // Зал схемасынан (hall)
     else
@@ -86,7 +77,6 @@
 
 <link rel="stylesheet" href="/assets/css/print.css?v=<?=@filemtime('../assets/css/print.css')?>" />
 
-<? if ($kind != 'kitchen'): // ===== Клиент чегі ===== ?>
 <div class="app p<?=$pw?> fs_<?=$rc['font']?> ts_<?=$rc['title_size']?>">
     <div class="head">
         <? if ($on('logo_on') && $rc['logo'] !== ''): ?>
@@ -205,44 +195,6 @@
     <? endif ?>
 
 </div>
-<? endif ?>
-
-<? if ($kind == 'kitchen' && @$cashbox_d): // ===== Кухня чегі: бағасыз, клиентсіз, ірі ===== ?>
-<div class="app kc p<?=$pw?> fs_<?=$rc['k_font']?>">
-    <div class="head">
-        <div class="branch_name"><?=htmlspecialchars(trim((string)$rc['k_title']) !== '' ? $rc['k_title'] : 'КУХНЯ')?></div>
-        <?=$status_h?>
-    </div>
-    <? if ($on('k_show_type')): ?>
-        <? $type = fun::order_type($cashbox_d['order_type']) ?>
-        <? if (!empty($type['name'])): ?><div class="soboi"><?=$type['name']?></div><? endif ?>
-    <? endif ?>
-
-    <div class="head2">
-        <div class="number"><?=$branch_d['code']?><?=$cashbox_d['number']?></div>
-        <? if ($on('k_show_date')): ?>
-        <div class="head_bd"><b><?=date('d-m-Y, H:i', strtotime($cashbox_d['upd_dt']))?></b></div>
-        <? endif ?>
-        <? if ($on('k_show_additional') && $cashbox_d['additional']): ?>
-            <div class="additional kc_note"><?=$cashbox_d['additional']?></div>
-        <? endif ?>
-    </div>
-
-    <table>
-        <tr class="tr_border">
-            <td><b><?=$L('l_name')?></b></td>
-            <td width="50" align="center"><b><?=$L('l_qty')?></b></td>
-        </tr>
-        <? $number = 1; foreach ($items as $sel_d): ?>
-            <tr class="tr" valign="top">
-                <td align="left"><?=($on('item_num') ? $number.'. ' : '')?><?=$sel_d['pname']?></td>
-                <td class="san" align="center"><?=((float)@$sel_d['weight'] > 0 ? fun::kg($sel_d['weight']) : $sel_d['quantity'])?></td>
-            </tr>
-            <? $number++ ?>
-        <? endforeach ?>
-    </table>
-</div>
-<? endif ?>
 
 
 <script type="text/javascript">
