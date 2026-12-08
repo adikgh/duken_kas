@@ -30,11 +30,14 @@
 		if (class_exists('stk', false) && $start && $end) {
 			$u = (int)$user_id; $cp = (int)$company; $br = (int)$branch;
 			$none_set = array_map('strval', $st_none);
+			// Қайтару құжаты (retail_return) бар тапсырыстың қолма-қол қайтарымы құжаттан есептеледі — статус бойынша қайта санамаймыз
+			$has_rr = mysqli_num_rows(db::query("SHOW TABLES LIKE 'retail_return'")) > 0;
+			$no_rr = $has_rr ? " and not exists (select 1 from retail_return rr where rr.order_id = o.id)" : '';
 			if ($st_off) {
 				$in = implode(',', array_map('intval', $st_off));
 				foreach (stk::all("select o.order_status, o.ins_dt, o.user_id, o.pay_cash, o.pay_qr, o.kept_sum".($has_tr ? ', o.pay_transfer' : ', 0 pay_transfer')." from retail_orders_log l join retail_orders o on o.id = l.order_id
 					where l.field = 'status' and l.new_value in ($in) and (l.old_value is null or l.old_value not in ($in)) and l.user_id = ? and l.ins_dt >= ? and l.ins_dt <= ?
-					and o.company_id = ? and o.branch_id = ? and o.paid = 1 and o.order_status in ($in)", [$u, $start, $end, $cp, $br]) as $r) {
+					and o.company_id = ? and o.branch_id = ? and o.paid = 1 and o.order_status in ($in)$no_rr", [$u, $start, $end, $cp, $br]) as $r) {
 					if (in_array((string)$r['order_status'], $none_set, true)) {
 						if ($r['ins_dt'] < $start || (int)$r['user_id'] !== $u) $res['cash_ret'] += (int)$r['pay_cash'];
 					} else {
@@ -58,6 +61,15 @@
 					if ($r['method'] == 'cash') { $res['cash'] += $a; $res['debt_cash'] += $a; }
 					elseif ($r['method'] == 'qr') $res['qr'] += $a;
 					elseif ($r['method'] == 'transfer') $res['transfer'] += $a;
+				}
+			// Қайтару құжаттары: қолма-қол қайтарылған сома кассадан шығады (QR/аударыммен қайтарылғаны — тек көрсетіледі)
+			$res['ret_qr'] = 0; $res['ret_transfer'] = 0;
+			if ($has_rr)
+				foreach (stk::all("select method, sum(refund_sum) a from retail_return where company_id = ? and branch_id = ? and user_id = ? and ins_dt >= ? and ins_dt <= ? group by method", [$cp, $br, $u, $start, $end]) as $r) {
+					$a = (int)$r['a'];
+					if ($r['method'] == 'cash') $res['cash_ret'] += $a;
+					elseif ($r['method'] == 'qr') $res['ret_qr'] += $a;
+					elseif ($r['method'] == 'transfer') $res['ret_transfer'] += $a;
 				}
 		}
 		$res['my'] = $res['cash'] + $res['qr'] + $res['transfer'];

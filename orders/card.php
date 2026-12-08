@@ -1,6 +1,6 @@
 <? // Тапсырыс карточкасы: тізім (index.php) мен іздеу (search.php) екеуі де осыны қолданады. Керек: $buy_d, $cmp, $company ?>
 <? if (!isset($buy_d)) exit(); // бөлек ашылмайды ?>
-<? require_once __DIR__.'/../config/debt.php'; ?>
+<? require_once __DIR__.'/../config/retail_return.php'; require_once __DIR__.'/../config/debt.php'; ?>
 							<? // if ($buy_d['branch_id']) $branch_d = fun::branch($buy_d['branch_id']); ?>
 							<? $order_sts = fun::order_sts($buy_d['order_status']); ?>
 							<? // Статус түсі (атауы бойынша), тізімде жоқ болса базадағы түс
@@ -135,6 +135,15 @@
 											</div>
 										</div>
 										<? endif ?>
+										<? $rt_sum = rtn::ok() ? (int)@stk::row("select ifnull(sum(total), 0) t from retail_return where order_id = ?", [(int)$buy_d['id']])['t'] : 0; if ($rt_sum > 0): // қайтарылған сома ?>
+										<div class="uc_uil2_trc">
+											<div class="uc_uil2_trt or_paym">
+												<div class="uc_uil2_trt1"><?=t::w('Returned', 'Қайтарылды')?></div>
+												<div class="uc_uil2_trt2"></div>
+												<div class="uc_uil2_trt3">−<?=number_format($rt_sum, 0, '', ' ')?> тг</div>
+											</div>
+										</div>
+										<? endif ?>
 										<? if ($pay_lbl !== ''): ?>
 										<div class="uc_uil2_trc">
 											<div class="uc_uil2_trt or_paym">
@@ -171,6 +180,7 @@
 										<div class="uc_uil2_mib">
 											<? if (in_array((int)$buy_d['order_status'], [4, 5, 6, 10])): // Аяқталды / Отказ: өзгертуге болмайды ?><span class="btn btn_cl on_ubd btn_lock" title="<?=t::w('Closed order', 'Жабық тапсырыс')?>"><?=t::w('Edit', 'Өзгерту')?></span><? else: ?><a class="btn btn_cl on_ubd" data-id="<?=$buy_d['id']?>" href="/cashbox/?id=<?=$buy_d['id']?>&type=ubd"><?=t::w('Edit', 'Өзгерту')?></a><? endif ?>
 											<div class="btn  on_print" data-id="<?=$buy_d['id']?>"><?=t::w('Print', 'Печать')?></div>
+											<? if (rtn::can($buy_d)): // ішінара қайтару ?><a class="btn btn_cl on_return" href="/orders/return.php?id=<?=(int)$buy_d['id']?>"><i class="far fa-undo"></i> <?=t::w('Return', 'Қайтару')?></a><? endif ?>
 										</div>
 									</div>
 								</div>

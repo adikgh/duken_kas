@@ -111,6 +111,12 @@
 						<a class="pre_tab unp_tab <?=(@$_GET['unpaid'] ? 'pre_tab_act' : '')?>" href="/orders/<?=($unp_q ? '?'.http_build_query($unp_q) : '')?>"><i class="fal fa-wallet"></i> <?=t::w('Unpaid', 'Төленбеген')?><?=($unp_cnt ? ' <b>'.$unp_cnt.'</b>' : '')?></a>
 					</div>
 
+					<? require_once __DIR__.'/../config/retail_return.php'; if (rtn::ok()): // Қайтарулар: қайтару құжаттарының тізімі ?>
+					<div class="uc_uin_other">
+						<a class="pre_tab" href="/orders/returns.php"><i class="fal fa-undo"></i> <?=t::w('Returns', 'Қайтарулар')?></a>
+					</div>
+					<? endif ?>
+
 					<? if (!$branch_lock && $branch_cnt > 1): // точка сүзгісі: Барлығы | Точка 1 | Точка 2 (басқа сүзгілер сақталады) ?>
 					<div class="uc_uin_other or_brs">
 						<? $bq_all = $_GET; unset($bq_all['branch']); $cur_br = (int)@$_GET['branch']; ?>

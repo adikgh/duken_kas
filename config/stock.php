@@ -36,6 +36,15 @@ class stk {
 		}
 		return self::$ok;
 	}
+	// stock_move.ret_id бағаны бар ма (006_debt_return.sql): қайтару құжатының қозғалысы
+	private static $ret = null;
+	public static function ret_ok() {
+		if (self::$ret === null) {
+			try { $q = mysqli_query(db::$connect, "SHOW COLUMNS FROM `stock_move` LIKE 'ret_id'"); self::$ret = $q && mysqli_num_rows($q) > 0; }
+			catch (Throwable $e) { self::$ret = false; }
+		}
+		return self::$ret;
+	}
 	// Дайындалған сұраныс: stk::q("... where id = ?", [5]) → mysqli_result | true
 	public static function q($sql, array $p = []) {
 		if (!$p) return mysqli_query(db::$connect, $sql);
@@ -79,12 +88,16 @@ class stk {
 
 	// ---- қозғалыс ----
 	// Бір жол журналға + кэш. Кіріс (receive, oprih) орташа сатып алу бағасын жаңартады.
-	public static function move($cid, $wh, $pid, $qty, $type, $price = 0, $doc = null, $order = null, $uid = null) {
+	public static function move($cid, $wh, $pid, $qty, $type, $price = 0, $doc = null, $order = null, $uid = null, $ret = null) {
 		$qty = round((float)$qty, 3);
 		if (abs($qty) < 0.0005) return;
 		$cid = (int)$cid; $wh = (int)$wh; $pid = (int)$pid; $price = round((float)$price, 2);
-		self::q("insert into stock_move (company_id, warehouse_id, product_id, qty, price, type, doc_id, order_id, user_id) values (?, ?, ?, ?, ?, ?, ?, ?, ?)",
-			[$cid, $wh, $pid, $qty, $price, (string)$type, $doc ? (int)$doc : null, $order ? (int)$order : null, $uid ? (int)$uid : null]);
+		if ($ret && self::ret_ok())
+			self::q("insert into stock_move (company_id, warehouse_id, product_id, qty, price, type, doc_id, order_id, user_id, ret_id) values (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+				[$cid, $wh, $pid, $qty, $price, (string)$type, $doc ? (int)$doc : null, $order ? (int)$order : null, $uid ? (int)$uid : null, (int)$ret]);
+		else
+			self::q("insert into stock_move (company_id, warehouse_id, product_id, qty, price, type, doc_id, order_id, user_id) values (?, ?, ?, ?, ?, ?, ?, ?, ?)",
+				[$cid, $wh, $pid, $qty, $price, (string)$type, $doc ? (int)$doc : null, $order ? (int)$order : null, $uid ? (int)$uid : null]);
 		$b = self::row("select qty, cost from stock_balance where warehouse_id = ? and product_id = ?", [$wh, $pid]);
 		$cost = $b ? (float)$b['cost'] : 0;
 		if (in_array($type, ['receive', 'oprih', 'transfer_in'], true) && $qty > 0 && $price > 0) {
@@ -134,6 +147,11 @@ class stk {
 		if (!$cid) return;
 		$out = $o && ((int)$o['paid'] == 1 || (int)$o['order_status'] == 4) && !in_array((int)$o['order_status'], self::OUT_STATUS, true);
 		$want = $out ? self::order_lines($oid) : [];
+		// Қайтару құжаттары (retail_return) қоймаға өздері қайтарған: олар тапсырыс күйінен бөлек, сондықтан қайта қайтарылмайды
+		// (have — барлық қозғалыстың таза шығысы, want — тапсырыс жолдары минус құжатпен қайтарылғаны)
+		if ($want && self::ret_ok())
+			foreach (self::all("select product_id, sum(qty) q from stock_move where order_id = ? and ret_id is not null group by product_id", [$oid]) as $m)
+				if (isset($want[(int)$m['product_id']])) $want[(int)$m['product_id']] = max(0, $want[(int)$m['product_id']] - (float)$m['q']);
 		if (!$want && !$have) return;
 		$wh = $wh ?: self::wh_default($cid, $o ? (int)$o['branch_id'] : 0);
 		mysqli_begin_transaction(db::$connect);
