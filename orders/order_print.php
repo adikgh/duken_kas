@@ -6,7 +6,8 @@
 
     // ?last=1 — осы кассирдің соңғы төленген чегі (кассадағы «Соңғы чек» батырмасы)
     if (@$_GET['last'] && $user_id) {
-        $lo = stk::row("select id from retail_orders where company_id = ? and user_id = ? and paid = 1 and number is not null order by ins_dt desc, id desc limit 1", [(int)$company, (int)$user_id]);
+        $lo_off = mysqli_num_rows(db::query("SHOW COLUMNS FROM `retail_orders` LIKE 'offline_uuid'")) ? ' and offline_uuid is null' : ''; // Windows касса чектері емес
+        $lo = stk::row("select id from retail_orders where company_id = ? and user_id = ? and paid = 1 and number is not null$lo_off order by upd_dt desc, id desc limit 1", [(int)$company, (int)$user_id]);
         $_GET['orderID'] = $lo ? (int)$lo['id'] : 0;
         if (!$lo) { echo '<p style="font-family:sans-serif;padding:20px">'.t::w('No receipts yet', 'Әлі чек жоқ').'</p>'; exit(); }
     }
@@ -210,11 +211,11 @@
         <? endif ?>
     </table>
 
-    <? if ($on('show_client')): ?>
+    <? if ($on('show_client') && (trim((string)$cashbox_d['phone']) !== '' || ($on('show_cashback') && $lc_p && $lc_p['bal'] !== null))): // клиент жоқ болса блок шықпайды ?>
     <div class="clens">
         <div class="clens1"><?=$L('l_client')?></div>
         <div class="clens2">
-            <? if ($on('show_phone')): ?>
+            <? if ($on('show_phone') && trim((string)$cashbox_d['phone']) !== ''): ?>
             <p><?=$L('l_ph')?>: <b>8<?=$cashbox_d['phone']?></b></p>
             <? endif ?>
             <? if ($on('show_cashback') && $lc_p && $lc_p['bal'] !== null): ?>
