@@ -214,6 +214,7 @@
       if (!$old) { echo 'none'; exit(); }
       if (@$old['payment_method'] != 'unpaid') { echo 'already'; exit(); }
       if (in_array((int)@$old['order_status'], [5, 6, 10])) { echo 'locked'; exit(); }
+      require_once "../shift/lib.php"; if (shl::ok() && !shl::cur($company, $branch, $user_id)) { echo 'noshift'; exit(); } // төлем қабылдау = сатылым сияқты: смена ашық болуы керек
       $total = (int)$old['total'];
       $has_tr = (bool)mysqli_num_rows(db::query("SHOW COLUMNS FROM `retail_orders` LIKE 'pay_transfer'"));
       $red = 0;
@@ -258,6 +259,7 @@
       $total = (int)$old['total'];
       $cols = []; $st_new = 8;
       if (@$old['payment_method'] == 'unpaid') {
+         require_once "../shift/lib.php"; if (shl::ok() && !shl::cur($company, $branch, $user_id)) { echo 'noshift'; exit(); } // төлем (қолма-қол) қабылданады: смена керек
          $amt = max(0, (int)@$_POST['amount']);
          $m = @trim($_POST['method']);
          if ($amt > 0 && !in_array($m, ['qr', 'transfer', 'cash', 'red', 'mix'], true)) { echo 'none'; exit(); }

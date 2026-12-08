@@ -1,5 +1,6 @@
 <? // Тапсырыс карточкасы: тізім (index.php) мен іздеу (search.php) екеуі де осыны қолданады. Керек: $buy_d, $cmp, $company ?>
 <? if (!isset($buy_d)) exit(); // бөлек ашылмайды ?>
+<? require_once __DIR__.'/../config/debt.php'; ?>
 							<? // if ($buy_d['branch_id']) $branch_d = fun::branch($buy_d['branch_id']); ?>
 							<? $order_sts = fun::order_sts($buy_d['order_status']); ?>
 							<? // Статус түсі (атауы бойынша), тізімде жоқ болса базадағы түс
@@ -26,6 +27,7 @@
 								}
 								if ($rest_sum > 0) $pay_parts[] = t::w('on pickup', 'алғанда').' '.t::w('cash', 'қолма-қол');
 								if ($cb_sum > 0) $pay_parts[] = t::w('Cashback', 'Кэшбэк');
+								if ((int)@$buy_d['debt_sum'] > 0) $rest_sum = 0; // қарызға сатылған: «алғанда төлейді» жоқ, қарыз бөлек көрсетіледі
 								$pay_lbl = implode(' + ', $pay_parts);
 								if ($pay_lbl !== '') $pay_lbl = mb_strtoupper(mb_substr($pay_lbl, 0, 1)).mb_substr($pay_lbl, 1); ?>
 
@@ -121,6 +123,15 @@
 												<div class="uc_uil2_trt1"><?=t::w('Cashback used', 'Кэшбэкпен')?></div>
 												<div class="uc_uil2_trt2">-</div>
 												<div class="uc_uil2_trt3 fr_price"><?=$cb_sum?></div>
+											</div>
+										</div>
+										<? endif ?>
+										<? if ((int)@$buy_d['debt_sum'] > 0): // қарызға сатылған: бастапқы қарыз және қазіргі қалдығы ?>
+										<div class="uc_uil2_trc">
+											<div class="uc_uil2_trt or_paym or_debt_r">
+												<div class="uc_uil2_trt1"><?=t::w('On credit', 'Қарызға')?></div>
+												<div class="uc_uil2_trt2"></div>
+												<div class="uc_uil2_trt3"><?=number_format((int)$buy_d['debt_sum'], 0, '', ' ')?> тг · <?=t::w('left', 'қалды')?> <b><?=number_format(dbt::order_rest($buy_d['id']), 0, '', ' ')?> тг</b></div>
 											</div>
 										</div>
 										<? endif ?>

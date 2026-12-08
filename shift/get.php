@@ -41,6 +41,12 @@
 				$amt = $num(@$_POST['amount']);
 				if (!$amt) $out(false, ['msg' => 'Соманы жазыңыз']);
 				$com = mb_substr(trim(strip_tags((string)@$_POST['comment'])), 0, 255);
+				// Алынатын сома кассадағы болуы тиіс қолма-қолдан көп: бұғаттамаймыз, ескертеміз — confirm=1 келсе ғана қабылданады
+				if ($type === 'out' && (string)@$_POST['confirm'] !== '1') {
+					$sn = shl::snap($cur, $datetime);
+					if ($amt > (int)$sn['expected']) $out(false, ['warn' => true, 'expected' => (int)$sn['expected'], 'amount' => (int)$amt,
+						'msg' => 'Кассада болуы тиіс: '.shl::money($sn['expected']).', ал '.shl::money($amt).' алғыңыз келеді. Растайсыз ба?']);
+				}
 				stk::q("insert into retail_shift_cash (shift_id, company_id, branch_id, user_id, type, category, amount, comment, ins_dt) values (?, ?, ?, ?, ?, ?, ?, ?, ?)",
 					[(int)$cur['id'], (int)$company, (int)$branch, (int)$user_id, $type, $cat, $amt, $com, $datetime]);
 				$out(true, ['id' => stk::id()]);

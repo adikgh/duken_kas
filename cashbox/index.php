@@ -287,7 +287,7 @@
 <? include "../block/footer.php"; ?>
 
 	<!--  -->
-	<div class="pop_bl pop_bl2 cashbox_pay_block">
+	<div class="pop_bl pop_bl2 cashbox_pay_block" data-csrf="<?=htmlspecialchars(shl::csrf())?>">
 		<div class="pop_bl_a cashbox_pay_back"></div>
 
 		<div class="pop_usr_info " >
@@ -386,6 +386,19 @@
 					
 					<div class="pay_box">
 					<div class="pay_box_h"><?=t::w('Payment', 'Төлем')?></div>
+					<? require_once "../config/debt.php"; if (!@$_GET['id'] && shl::ok() && dbt::ok()): // Қарызға сату: төленгені предоплата өрісінде, қалғаны қарыз ?>
+					<div class="form_im form_imss sel_debt_w">
+						<div class="form_im_slo "><div class="form_im_slo_i sel_debt" data-type="debt"><i class="far fa-hand-holding-usd pay_ic"></i><?=t::w('On credit', 'Қарызға')?></div></div>
+					</div>
+					<div class="debt_box dsp_n">
+						<div class="form_im">
+							<div class="form_span"><?=t::w('Client name:', 'Клиент аты:')?></div>
+							<input type="text" class="form_txt btype_dname" maxlength="100" autocomplete="off" placeholder="<?=t::w('Name', 'Аты-жөні')?>">
+							<i class="fal fa-user form_icon"></i>
+						</div>
+						<div class="debt_note"><?=t::w('Phone is required (above). Enter the amount paid now in Prepayment, the rest goes to debt.', 'Нөмір міндетті (жоғарыда). Қазір төленетін соманы предоплатаға жазыңыз, қалғаны қарызға жазылады.')?></div>
+					</div>
+					<? endif ?>
 					<? // Предоплата: дайын сомалар, «Толық» — жалпы сома, «+» — басқа сома
 						$qr_list = [0, 1000, 2000, 3000, 5000, 10000];
 						// pay_prepay — предоплата кез келген түрмен (аударым, QR, RED, аралас); ескі тапсырыстарда — pay_qr

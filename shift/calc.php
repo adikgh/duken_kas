@@ -50,6 +50,15 @@
 				$res['debt_cash'] += (int)$r['pay_cash']; $res['cash'] += (int)$r['pay_cash'];
 				$res['qr'] += (int)$r['pay_qr']; $res['transfer'] += (int)$r['pay_transfer'];
 			}
+			// Жаңа қарыз өтеулері (client_debt_pay: қарызға сатылған тапсырыстар) — құжаттан, лог арқылы емес: бір рет қана кіреді
+			$res['debt_pay'] = 0;
+			if (mysqli_num_rows(db::query("SHOW TABLES LIKE 'client_debt_pay'")) > 0)
+				foreach (stk::all("select method, sum(amount) a from client_debt_pay where company_id = ? and branch_id = ? and user_id = ? and ins_dt >= ? and ins_dt <= ? group by method", [$cp, $br, $u, $start, $end]) as $r) {
+					$a = (int)$r['a']; $res['debt_pay'] += $a;
+					if ($r['method'] == 'cash') { $res['cash'] += $a; $res['debt_cash'] += $a; }
+					elseif ($r['method'] == 'qr') $res['qr'] += $a;
+					elseif ($r['method'] == 'transfer') $res['transfer'] += $a;
+				}
 		}
 		$res['my'] = $res['cash'] + $res['qr'] + $res['transfer'];
 		return $res;

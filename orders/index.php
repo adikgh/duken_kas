@@ -224,6 +224,7 @@
 <? include "../block/footer.php"; ?>
 
 	<? include __DIR__."/accept_pop.php"; // сайттан келген тапсырысты қабылдау терезесі ?>
+	<? include_once "../shift/lib.php"; include "../shift/ov.php"; // смена ашық емес болса төлем қабылдағанда «Сменаны ашу» терезесі ?>
 
 	<!--  -->
 	<div class="pop_bl pop_bl2 cashbox_pay_block">

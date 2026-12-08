@@ -227,11 +227,11 @@
 		function shMsg(m){ (window.mess || alert)(m) }
 		function shNum(v){ return parseInt(String(v).replace(/\D/g, ''), 10) || 0 }
 		function shFmt(n){ return (n < 0 ? '−' : '') + String(Math.abs(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ' ') + ' тг' }
-		function shPost(url, data, ok, btn){
+		function shPost(url, data, ok, btn, warn){
 			var f = new FormData(); for (var k in data) f.append(k, data[k])
 			if (btn) btn.classList.add('sh_busy')
 			fetch(url, { method: 'POST', body: f, credentials: 'same-origin' }).then(function(r){ return r.json() }).then(function(j){
-				if (j.ok) ok(j); else { if (btn) btn.classList.remove('sh_busy'); shMsg(j.msg || 'Қате шықты') }
+				if (j.ok) ok(j); else if (j.warn && warn) { if (btn) btn.classList.remove('sh_busy'); warn(j) } else { if (btn) btn.classList.remove('sh_busy'); shMsg(j.msg || 'Қате шықты') }
 			}).catch(function(){ if (btn) btn.classList.remove('sh_busy'); shMsg('Қате шықты') })
 		}
 <? if ($cash_mode && $cur): ?>
@@ -259,9 +259,12 @@
 			// ақша енгізу / алу
 			document.querySelector('.sh_c_btn').addEventListener('click', function(){
 				var b = this, box = document.getElementById('sh_mv'); if (b.classList.contains('sh_busy')) return
-				shPost('/shift/get.php?cash', { csrf: csrf, type: box.querySelector('input[name=sh_t]:checked').value, category: box.querySelector('.sh_c_cat').value,
-					amount: box.querySelector('.sh_c_amt').value, comment: box.querySelector('.sh_c_com').value },
-					function(){ location.reload() }, b)
+				var d = { csrf: csrf, type: box.querySelector('input[name=sh_t]:checked').value, category: box.querySelector('.sh_c_cat').value,
+					amount: box.querySelector('.sh_c_amt').value, comment: box.querySelector('.sh_c_com').value }
+				// кассадағыдан көп алынса сервер ескертеді (warn), растаса confirm=1 қосып қайта жібереміз
+				shPost('/shift/get.php?cash', d, function(){ location.reload() }, b, function(j){
+					if (confirm(j.msg)) { d.confirm = '1'; shPost('/shift/get.php?cash', d, function(){ location.reload() }, b) }
+				})
 			})
 
 			// жабу

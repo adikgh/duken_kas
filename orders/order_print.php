@@ -73,6 +73,7 @@
 
 ?>
 
+<link rel="icon" href="/assets/img/logo/favicon-32.png?v=2" />
 <link rel="stylesheet" href="/assets/css/print.css?v=<?=@filemtime('../assets/css/print.css')?>" />
 
 <div class="app p<?=$pw?> fs_<?=$rc['font']?> ts_<?=$rc['title_size']?>">
@@ -169,6 +170,14 @@
             <td align="left"><b><?=$L('l_topay')?></b></td>
             <td></td>
             <td align="right"><b><?=$cashbox_d['pay_cash']?></b></td>
+        </tr>
+        <? endif ?>
+        <? if ((int)@$cashbox_d['debt_sum'] > 0): // қарызға сатылған: қарыз сомасы ?>
+        <tr class="tr_sep2"><td colspan="3"></td></tr>
+        <tr class="tr">
+            <td align="left"><b>В ДОЛГ / ҚАРЫЗҒА</b></td>
+            <td></td>
+            <td align="right"><b><?=(int)$cashbox_d['debt_sum']?></b></td>
         </tr>
         <? endif ?>
     </table>

@@ -237,6 +237,25 @@
 		$phone = @strip_tags($_POST['phone']);
       $phone2 = substr($phone, 1);
 
+      // Қарызға сату (006_debt_return.sql): төленгені (cash/qr/transfer) pay_* бағандарына, қалғаны retail_orders.debt_sum-ға.
+      // Тексерулердің бәрі тапсырыс өзгермей тұрып жасалады. Клиент (телефон) міндетті, жаңа клиентке аты міндетті.
+      $debt_on = !empty($_POST['debt']); $dname = '';
+      if ($debt_on) {
+         require_once "../config/debt.php";
+         if ($type == 'ubd' || !dbt::ok()) exit('debt_bad');
+         if (!shl::csrf_ok()) exit('csrf');
+         if ($prepay_method == 'red' || (int)$red > 0) exit('debt_red');
+         $dph = preg_replace('/\D+/', '', (string)$phone);
+         if (strlen($dph) == 11 && ($dph[0] == '8' || $dph[0] == '7')) $dph = substr($dph, 1);
+         if (strlen($dph) != 10 || $dph[0] != '7') exit('no_client');
+         $dname = mb_substr(trim(strip_tags((string)@$_POST['dname'])), 0, 100);
+         $dcl = stk::row("select name from company_client where company_id = ? and phone = ?", [(int)$company, $dph]);
+         if ($dname === '' && (!$dcl || trim((string)$dcl['name']) === '')) exit('need_name');
+         $d_paid = (int)$qr + (int)$cash + $transfer;
+         if ($d_paid < 0 || $d_paid > (int)$total) exit('sum');
+         if ((int)$total - $d_paid < 1) exit('debt_bad');
+      }
+
       $ins_dt = $datetime; $n_start = $start_cdate; $n_end = $end_cdate;
       $cashbox_number = product::next_number_order($n_start, $n_end, $company, $order_branch);
       if (order_log_on()) {
@@ -322,6 +341,7 @@
             if (mysqli_num_rows(db::query("SHOW COLUMNS FROM `retail_orders` LIKE 'client_id'"))) {
                db::query("UPDATE `retail_orders` SET `client_id` = '".(int)$cl['id']."' WHERE `id` = '".(int)$id."'");
             }
+            if ($debt_on && $dname !== '') stk::q("UPDATE `company_client` SET `name` = ? WHERE `id` = ?", [$dname, (int)$cl['id']]);
          }
       }
 
@@ -350,12 +370,19 @@
          $lc_gift = (string)@$lc_o['gift_name'];
       }
 
+      // Қарыз: акция/кэшбэктен кейінгі соңғы сомадан төленгенін шегереміз
+      if ($debt_on) {
+         $debt = max(0, (int)$total - (int)$qr - (int)$cash - $transfer);
+         stk::q("UPDATE `retail_orders` SET `debt_sum` = ? WHERE `id` = ? AND `client_id` IS NOT NULL", [$debt, (int)$id]);
+      }
+
       // Тарих: жаңа тапсырыс не өзгертілген өрістер (ескі → жаңа), тағамдар тізімі
       if (order_log_on()) {
          $log_after = order_row($id);
          if ($type != 'ubd') {
             order_log($id, 'created', '', '#'.$cashbox_number);
             order_log($id, 'status', '', @$log_after['order_status']);
+            if ($debt_on) order_log($id, 'debt', '', $debt);
          } else {
             foreach (['order_type','branch_id','phone','additional','total','pay_qr','pay_cash','pay_prepay','prepay_method','payment_method','pay_transfer','pay_red','promo_name','promo_discount','order_status'] as $lf) {
                if (array_key_exists($lf, (array)$log_after)) order_log($id, $lf == 'order_status' ? 'status' : $lf, @$log_before[$lf], @$log_after[$lf]);

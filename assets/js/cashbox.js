@@ -610,7 +610,7 @@ $(document).ready(function() {
    function fmt_tg(n) { return String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ' ') + ' тг' }
    // Сақтауға жіберілетін төлем мәндері: предоплата (Аударым → pay_transfer, Kaspi QR → pay_qr), қалғаны қолма-қол
    function pay_vals() {
-      var v = { qr: 0, cash: 0, transfer: 0, prepay: 0, prepay_method: '', red: 0 }
+      var v = { qr: 0, cash: 0, transfer: 0, prepay: 0, prepay_method: '', red: 0, debt: 0 }
       // RED (Kaspi Red) сомасы pay_qr-ға қосылады
       var col = function(k){ return k == 'red' ? 'qr' : k }
       var pre = Number($('.btype_qr').attr('data-val')) || 0
@@ -623,7 +623,7 @@ $(document).ready(function() {
       }
       // Қалған сома қолма-қол
       var rest = pay_rest()
-      if (rest > 0) v.cash += rest
+      if (rest > 0) { if (debt_on()) v.debt = rest; else v.cash += rest } // қарызға: қалғаны қолма-қол емес, қарыз
       // Аралас предоплатадағы RED бөлігінің үстемесі: Kaspi арқылы түседі (pay_qr), бөлек pay_red-ке, предоплатаға да қосылады
       var sur = mix_red_sur()
       if (sur > 0) { v.qr += sur; v.red = sur; if (v.prepay_method == 'mix' || v.prepay_method == 'red') v.prepay += sur }
@@ -631,6 +631,18 @@ $(document).ready(function() {
       v.method = kinds.length > 1 ? 'mixed' : (kinds[0] || 'cash')
       return v
    }
+   // Қарызға сату: батырма қосылса клиент аты өрісі шығады, қалған сома қолма-қол емес қарызға жазылады
+   function debt_on() { return $('.sel_debt').hasClass('form_im_slo_act') }
+   $('html').on('click', '.sel_debt', function(){
+      var on = !$(this).hasClass('form_im_slo_act')
+      $(this).toggleClass('form_im_slo_act', on)
+      $('.debt_box').toggleClass('dsp_n', !on)
+      if (on && $('.form_im_slo_red').hasClass('form_im_slo_act')) $('.form_im_slo_red').click() // RED қарызға жұмыс істемейді
+      $('.mix_row[data-k="red"]').toggleClass('dsp_n', on)
+      $('.sel_qrm .form_im_slo_i[data-type="red"]').closest('.form_im_slo').toggleClass('dsp_n', on)
+      $('.cashbox_pay_bsem .form_span').text(on ? w('Goes to debt:', 'Қарызға қалады:') : w('Remaining:', 'Қалған сома:'))
+      if (on && Number($('.btype_qr').attr('data-val')) === 0) $('.sel_qr .form_im_slo_i[data-type="0"]').first().click()
+   })
    // «Толық» батырмасында жалпы сома тұрады, сома өзгерсе жаңарады
    function qr_full_label() {
       var t = Number($('.cashbox_pay_btotol_c').attr('data-val')) || 0
@@ -708,7 +720,11 @@ $(document).ready(function() {
    clc = 1;
 	$('.cashbox_pay2').on('click', function () {
       if (Number($('.btype_qr').attr('data-val')) > 0 && $('.sel_qrm').attr('data-val') == 'mix' && qrm_mix_sum() != Number($('.btype_qr').attr('data-val'))) { mess(w('Prepay mix mismatch', 'Предоплата аралас сомасы предоплатаға тең болуы керек')); return }
-      var pv = pay_vals()
+      var pv = pay_vals(), dbt = debt_on()
+      if (dbt) { // Қарыз: нөмір (10 сан) және қарыз сомасы міндетті
+         if (String($('.btype_phone').attr('data-val') || '').replace(/\D+/g, '').length < 10) { mess(w('Phone is required for debt', 'Қарызға сату үшін клиент нөмірін жазыңыз')); return }
+         if (pv.debt < 1) { mess(w('Nothing left for debt: sell without debt', 'Қарызға қалатын сома жоқ — қарызсыз сатыңыз')); return }
+      }
       if (clc == 1) {
          btn = $(this)
          $.ajax({
@@ -729,6 +745,9 @@ $(document).ready(function() {
                cash: pv.cash,
                order_branch: $('.sel_branch').attr('data-val'),
                type: btn.attr('data-type'),
+               debt: dbt ? 1 : 0,
+               dname: dbt ? $('.btype_dname').val() : '',
+               csrf: $('.cashbox_pay_block').attr('data-csrf'),
             }),
             success: function(data){
                if (data == 'yes') {
@@ -740,6 +759,10 @@ $(document).ready(function() {
                   else location.reload();
                } else if (data == 'locked') mess(w('Closed order cannot be edited', 'Жабық тапсырысты өзгертуге болмайды'))
                else if (data == 'noshift') { clc = 1; $('.cashbox_pay_block').removeClass('pop_bl_act'); $('#html').removeClass('ovr_h'); $('#sh_ov').removeClass('dsp_n'); mess(w('Open shift to sell', 'Сату үшін алдымен сменаны ашыңыз')) }
+               else if (data == 'need_name') { clc = 1; mess(w('Enter the new client name', 'Жаңа клиенттің атын жазыңыз')); $('.btype_dname').focus() }
+               else if (data == 'no_client') { clc = 1; mess(w('Phone is required for debt', 'Қарызға сату үшін клиент нөмірін жазыңыз')) }
+               else if (data == 'debt_red') { clc = 1; mess(w('RED is not available for debt', 'Қарызға сатуда RED болмайды')) }
+               else if (data == 'debt_bad' || data == 'sum' || data == 'csrf') { clc = 1; mess(w('Debt amount is invalid, reload the page', 'Қарыз сомасы дұрыс емес, бетті жаңартыңыз')) }
                else if (data == 0) mess(w('Fill all fields', 'Барлық өрісті толтырыңыз'))
                console.log(data);
             },

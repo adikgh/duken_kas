@@ -2056,3 +2056,7 @@ input.uc_uin_calc_q:focus{border:1px solid var(--bl	)}
 .kg_btns .btn { justify-content: center; min-height: 44px; }
 .kg_ok.btn_dis { opacity: .45; pointer-events: none; }
 .cashbox_kg { cursor: pointer; text-decoration: underline dotted; text-underline-offset: 3px; }
+
+/* Қарызға сату (pay popup) */
+.debt_box { margin: 4px 0 12px } .debt_note { font-size: 13px; color: #6b716d; margin-top: 4px }
+.sel_debt.form_im_slo_act { background: #b42318; border-color: #b42318; color: #fff }

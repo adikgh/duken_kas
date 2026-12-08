@@ -105,6 +105,7 @@ $(document).ready(function() {
             }
             if (win) win.close()
             if (data == 'not_new') { close(); mess(t('The order is already accepted', 'Тапсырыс бұрын қабылданған')); if (window.or_card_refresh) window.or_card_refresh(oid) }
+            else if (data == 'noshift') { close(); if (window.sh_noshift) window.sh_noshift() }
             else if (data == 'sum') err.text(t('Parts must add up to the amount', 'Сомалардың қосындысы предоплатаға тең болуы керек'))
             else if (data == 'red_full') err.text(t('Only the full amount', 'Тек толық сомамен'))
             else err.text(t('Error, try again', 'Қате, қайта көріңіз'))

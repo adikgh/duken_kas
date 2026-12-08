@@ -20,6 +20,20 @@
 	}
 	uasort($cl, function ($a, $b) { return $b['sum'] <=> $a['sum']; });
 	$days = function ($dt) { return max(0, (int)floor((time() - strtotime($dt)) / 86400)); };
+
+	// Жаңа қарыздар: сатылымда (кассадан) қарызға қалған сома, ішінара төлеммен (config/debt.php). Клиентке бір өтеу, ескіден бастап бөлінеді
+	require_once "../config/debt.php"; require_once "../shift/lib.php";
+	foreach (dbt::rows($cmp, 0, $own_br) as $d) {
+		$k = (int)$d['client_id'];
+		if (!isset($cl[$k])) {
+			$c = stk::row("select name, phone from company_client where id = ?", [$k]);
+			$cl[$k] = ['name' => trim((string)@$c['name']), 'phone' => (string)(@$c['phone'] ?: $d['phone']), 'sum' => 0, 'from' => $d['ins_dt'], 'orders' => []];
+		}
+		if (strtotime($d['ins_dt']) < strtotime($cl[$k]['from'])) $cl[$k]['from'] = $d['ins_dt'];
+		$cl[$k]['new'][] = $d; $cl[$k]['new_sum'] = (int)@$cl[$k]['new_sum'] + (int)$d['rest'];
+		$cl[$k]['sum'] += (int)$d['rest']; $all += (int)$d['rest'];
+	}
+	uasort($cl, function ($a, $b) { return $b['sum'] <=> $a['sum']; });
 ?>
 <? include "../block/header.php"; ?>
 	<style>
@@ -38,6 +52,10 @@
 		.db_pay { display: flex; gap: 6px; flex-wrap: wrap }
 		.db_pay button { border: 1px solid #d6dbd8; background: #fff; border-radius: 10px; padding: 8px 12px; min-height: 40px; font: inherit; font-size: 14px; cursor: pointer }
 		.db_pay button:hover { border-color: #0c8f59; color: #0c8f59 } .db_pay button:disabled { opacity: .5; pointer-events: none }
+		.db_rp { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; padding: 10px 16px; border-top: 1px solid #eef0ed; background: #fafbfa }
+		.db_rp input { width: 130px; min-height: 40px; border: 1px solid #d6dbd8; border-radius: 10px; padding: 0 10px; font: inherit }
+		.db_rp .db_pay button { background: #0c8f59; color: #fff; border-color: #0c8f59 } .db_rp .db_full { background: #fff; color: #0c8f59 }
+		.db_h { font-size: 13px; color: #6b716d; padding: 6px 16px 10px }
 		.db_empty { background: #fff; border: 1px solid #e6e8e4; border-radius: 14px; padding: 22px; color: #6b716d }
 	</style>
 	<div class="bl_c">
@@ -49,12 +67,28 @@
 			<div><b><?=count($cl)?></b><span><?=t::w('Clients', 'Клиент')?></span></div>
 		</div>
 		<? if (!$cl): ?><div class="db_empty"><?=t::w('debts_none', 'Қарыз жоқ. Тапсырыстар бетінде «Төледі» ▸ «Қарызға» деп берсеңіз, осында шығады.')?></div><? endif ?>
-		<? foreach ($cl as $c): ?>
+		<? foreach ($cl as $k => $c): ?>
 			<details class="db_c">
 				<summary>
 					<span class="db_n"><?=$h($c['name'] !== '' ? $c['name'] : t::w('No client', 'Клиентсіз'))?></span><span class="db_s"><?=$m($c['sum'])?></span>
-					<span class="db_d"><?=$h($c['phone'])?> · <?=count($c['orders'])?> <?=t::w('orders', 'тапсырыс')?></span><span class="db_d2"><?=$days($c['from'])?> <?=t::w('days', 'күн')?></span>
+					<span class="db_d"><?=$h($c['phone'])?> · <?=count($c['orders']) + count(@$c['new'] ?: [])?> <?=t::w('orders', 'тапсырыс')?></span><span class="db_d2"><?=$days($c['from'])?> <?=t::w('days', 'күн')?></span>
 				</summary>
+				<? if (!empty($c['new'])): ?>
+					<? foreach ($c['new'] as $o): ?>
+						<div class="db_o"><span class="db_oi">#<?=$h(fun::onum($o))?> · <?=$h(date('d.m.Y', strtotime($o['ins_dt'])))?> · <?=$m($o['total'])?> · <?=t::w('debt', 'қарыз')?> <b><?=$m($o['rest'])?></b></span>
+						<a class="db_pr" href="/orders/order_print.php?orderID=<?=(int)$o['id']?>" target="_blank" rel="noopener"><i class="far fa-print"></i></a></div>
+					<? endforeach ?>
+					<div class="db_rp" data-client="<?=(int)$k?>" data-rest="<?=(int)$c['new_sum']?>">
+						<input type="text" inputmode="numeric" class="db_amt" placeholder="<?=t::w('Amount', 'Сома')?>" autocomplete="off">
+						<button type="button" class="db_full" style="border:1px solid #0c8f59;background:#fff;color:#0c8f59;border-radius:10px;padding:8px 12px;min-height:40px;cursor:pointer;font:inherit;font-size:14px"><?=t::w('Full', 'Толық')?> <?=$m($c['new_sum'])?></button>
+						<span class="db_pay db_rpm">
+							<button type="button" data-rm="cash"><?=t::w('Cash', 'Қолма-қол')?></button>
+							<button type="button" data-rm="qr">Kaspi QR</button>
+							<button type="button" data-rm="transfer"><?=t::w('Transfer', 'Аударым')?></button>
+						</span>
+					</div>
+					<? $hist = dbt::history($cmp, $k, 5); if ($hist): ?><div class="db_h"><?=t::w('Repayments', 'Төлемдер')?>: <? foreach ($hist as $x): ?><?=$h(date('d.m H:i', strtotime($x['ins_dt'])))?> <?=$m($x['amount'])?> (<?=$h($x['method'])?>); <? endforeach ?></div><? endif ?>
+				<? endif ?>
 				<? foreach ($c['orders'] as $o): ?>
 					<div class="db_o" data-id="<?=(int)$o['id']?>">
 						<span class="db_oi">#<?=$h(fun::onum($o))?> · <?=$h(date('d.m.Y', strtotime($o['ins_dt'])))?> · <b><?=$m($o['total'])?></b></span>
@@ -70,16 +104,37 @@
 		<? endforeach ?>
 	</div>
 	<script>
+	var dbCsrf = <?=json_encode(shl::csrf())?>;
+	function dbNoShift() { var ov = document.getElementById('sh_ov'); if (ov) ov.classList.remove('dsp_n'); (window.mess || alert)(<?=json_encode(t::w('Open shift to take payment', 'Төлем қабылдау үшін алдымен сменаны ашыңыз'), JSON_UNESCAPED_UNICODE)?>) }
+	// Клиент қарызын өтеу (толық не ішінара): сома + төлем түрі
 	document.addEventListener('click', function (e) {
-		var b = e.target.closest('.db_pay button'); if (!b) return
+		var full = e.target.closest('.db_full')
+		if (full) { var rp = full.closest('.db_rp'); rp.querySelector('.db_amt').value = rp.getAttribute('data-rest'); return }
+		var rb = e.target.closest('.db_rpm button'); if (!rb) return
+		var rp = rb.closest('.db_rp'), amt = parseInt(rp.querySelector('.db_amt').value.replace(/\D/g, ''), 10) || 0
+		if (amt < 1) { (window.mess || alert)(<?=json_encode(t::w('Enter amount', 'Соманы жазыңыз'), JSON_UNESCAPED_UNICODE)?>); return }
+		if (amt > parseInt(rp.getAttribute('data-rest'), 10)) { (window.mess || alert)(<?=json_encode(t::w('More than debt', 'Сома қарыздан артық'), JSON_UNESCAPED_UNICODE)?>); return }
+		if (!confirm(<?=json_encode(t::w('Accept payment?', 'Төлемді қабылдаймыз ба?'), JSON_UNESCAPED_UNICODE)?> + ' ' + amt + ' тг (' + rb.textContent + ')')) return
+		rp.querySelectorAll('button').forEach(function (x) { x.disabled = true })
+		var f = new FormData(); f.append('csrf', dbCsrf); f.append('client_id', rp.getAttribute('data-client')); f.append('amount', amt); f.append('method', rb.getAttribute('data-rm'))
+		fetch('/debts/get.php?repay', { method: 'POST', body: f, credentials: 'same-origin' }).then(function (r) { return r.json() }).then(function (j) {
+			if (j.ok) { location.reload(); return }
+			rp.querySelectorAll('button').forEach(function (x) { x.disabled = false })
+			if (j.code === 'noshift') dbNoShift(); else (window.mess || alert)(j.msg || 'Қате')
+		}).catch(function () { rp.querySelectorAll('button').forEach(function (x) { x.disabled = false }); (window.mess || alert)('Байланыс қатесі') })
+	})
+	document.addEventListener('click', function (e) {
+		var b = e.target.closest('.db_o .db_pay button'); if (!b) return
 		var row = b.closest('.db_o'), oid = row.getAttribute('data-id')
 		if (!confirm(<?=json_encode(t::w('Mark as paid?', 'Төленді деп белгілейміз бе?'), JSON_UNESCAPED_UNICODE)?> + ' (' + b.textContent + ')')) return
 		row.querySelectorAll('button').forEach(function (x) { x.disabled = true })
 		var f = new URLSearchParams(); f.append('order_id', oid); f.append('method', b.getAttribute('data-m'))
 		fetch('/orders/get.php?mark_paid', { method: 'POST', body: f, credentials: 'same-origin' }).then(function (r) { return r.text() }).then(function (t) {
 			if (/^yes/.test(t.trim())) location.reload()
+			else if (t.trim() == 'noshift') { row.querySelectorAll('button').forEach(function (x) { x.disabled = false }); dbNoShift() }
 			else { row.querySelectorAll('button').forEach(function (x) { x.disabled = false }); (window.mess || alert)(<?=json_encode(t::w('Error, try again', 'Қате, қайта көріңіз'), JSON_UNESCAPED_UNICODE)?>) }
 		})
 	})
 	</script>
 <? include "../block/footer.php"; ?>
+<? include "../shift/ov.php"; ?>

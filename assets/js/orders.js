@@ -445,6 +445,12 @@ $(document).ready(function () {
    $(document).on('keydown', function (e) { if (e.key == 'Escape') close_all() })
 })
 
+// Смена ашық емес: төлем қабылданбайды, кассадағыдай «Сменаны ашу» терезесі (shift/ov.php) шығады
+window.sh_noshift = function () {
+   $('.or_paid').removeClass('or_paid_on or_paid_mxon or_paid_cson')
+   $('#sh_ov').removeClass('dsp_n')
+   mess('Төлем қабылдау үшін алдымен сменаны ашыңыз')
+}
 // Төленбеген тапсырыс: «Төледі» → төлем түрі → тапсырыс аяқталады
 $(document).ready(function() {
    $('html').on('click', '.or_paid_btn', function (e) {
@@ -469,6 +475,7 @@ $(document).ready(function() {
             else if (data == 'already') { mess('Бұл тапсырыс төленген'); window.or_card_refresh(oid) }
             else if (data == 'locked') { mess('Жабық тапсырысты өзгертуге болмайды'); window.or_card_refresh(oid) }
             else if (data == 'sum') { card.removeClass('or_busy'); mess('Сомалардың қосындысы жалпы сомаға тең болуы керек') }
+            else if (data == 'noshift') { card.removeClass('or_busy'); window.sh_noshift() }
             else { card.removeClass('or_busy'); mess('Қате, қайта көріңіз') }
          },
          error: function(){ card.removeClass('or_busy'); mess('Байланыс қатесі') }
