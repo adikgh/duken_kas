@@ -9,7 +9,8 @@
 	header('Content-Type: application/json; charset=utf-8');
 	header('Cache-Control: no-store');
 
-	const SYNC_API_VER = 2; // 2: state.php (соңғы заказдар мен сменалар), клиенттер тартылмайды
+	const SYNC_API_VER = 3; // 2: state.php (соңғы заказдар мен сменалар), клиенттер тартылмайды
+	// 3 (2026-12-09, kassa-win): catalog.php, staff.php, stock.php, push.php-те shift_cash/returns/debt_pays, жол uuid-і
 
 	function out($data, $code = 200) {
 		http_response_code($code);
@@ -45,6 +46,19 @@
 		$raw = file_get_contents('php://input');
 		$d = json_decode($raw, true);
 		return is_array($d) ? $d : [];
+	}
+
+	function uuid_ok($u) { return is_string($u) && preg_match('/^[a-f0-9-]{36}$/', $u); }
+	// Уақыт 'Y-m-d H:i:s' болмаса — null
+	function dt_ok($v) { return is_string($v) && preg_match('/^\d{4}-\d\d-\d\d \d\d:\d\d:\d\d$/', $v) && strtotime($v) ? $v : null; }
+
+	// Құрылғы тұзы (PIN хэші үшін): жоқ болса жасалады (007-ге дейін тіркелген құрылғылар)
+	function device_salt($d) {
+		if (!array_key_exists('salt', $d)) return null;
+		if (!empty($d['salt'])) return $d['salt'];
+		$s = bin2hex(random_bytes(16));
+		db::query("UPDATE company_device SET salt = '$s' WHERE id = '".(int)$d['id']."' AND salt IS NULL");
+		return (string)row("SELECT salt FROM company_device WHERE id = '".(int)$d['id']."'")['salt'];
 	}
 
 	// Құрылғы токенін тексеру. Қайтарады: company_device жолы

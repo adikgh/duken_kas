@@ -38,5 +38,7 @@
 	$did = (int)mysqli_insert_id(db::$connect);
 	if (!$did) fail('db_error', 500);
 	@unlink($tmp);
+	// Құрылғы тұзы: кассир PIN-нің хэші (staff.php pin_hash = sha256(salt + ":" + code)), 007 миграциясынан кейін
+	$salt = device_salt(row("SELECT * FROM company_device WHERE id = '$did'"));
 
-	out(['ok' => true, 'token' => $token, 'device_id' => $did, 'company_id' => $company, 'branch_id' => $branch_id, 'api' => SYNC_API_VER]);
+	out(['ok' => true, 'token' => $token, 'device_id' => $did, 'company_id' => $company, 'branch_id' => $branch_id, 'salt' => $salt, 'api' => SYNC_API_VER]);
