@@ -1,6 +1,5 @@
 <?
-// Тариф бойынша рұқсат (2026-11-18, жабу 2026-12-08). Бұл файл pos, adm, dlv сайттарында бірдей, тек PLAN_SITE өзгеше
-// (ktc мен dist — adm алиасы, PLAN_SITE-ті config/alias.php қояды; dlv-да core.php хостқа қарай dlv/dst қояды).
+// Тариф бойынша рұқсат (2026-11-18, жабу 2026-12-08). Бұл файл pos пен adm сайттарында бірдей, тек PLAN_SITE өзгеше.
 // plan::load($company) — company_sub + тариф + модульдер. plan::state(): active / warn (≤5 күн) / grace (өткеніне ≤3 күн) / expired / none.
 // plan::can('stock') — модуль тарифте бар ма. plan::lim('dish') — лимит, 0 = шексіз.
 //
@@ -11,7 +10,6 @@
 //   - бөлім модулі жоқ (Закуп/Себес — stock, ОПиУ/РНП — fin, Клиенттер/Акция — mkt, QR/Kaspi — online, ЖИ — ai) — сол бөлім жабық;
 //   - лимит: тағам саны (plan::lim_full('dish', $n)), точка саны (company беті). Айлық тапсырыс лимиті тек ескертеді, сатуды тоқтатпайды.
 // Жазылымы жоқ компания ('none', company_sub.paid_until бос) ешқашан жабылмайды — ескі клиенттер бұрынғыдай.
-// Курьер (dlv) ешқашан жабылмайды.
 
 if (!class_exists('plan', false)) {
 
@@ -101,8 +99,8 @@ class plan {
 		return $l > 0 && (int)$n >= $l;
 	}
 
-	// Курьер (dlv) әрқашан кіріп жұмыс істейді: касса төленбесе тапсырыс оған бәрібір келмейді. Жолақ та, жабу да жоқ.
-	public static $free = ['dlv'];
+	// тариф жабуынан тыс сайттар (дүкенде жоқ; курьер сайты алынды)
+	public static $free = [];
 	public static function is_free() { return in_array(PLAN_SITE, self::$free, true); }
 
 	public static function blocked($m = PLAN_SITE) {
