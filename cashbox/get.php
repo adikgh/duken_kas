@@ -322,20 +322,20 @@
       }
 
       $ins_dt = $datetime; $n_start = $start_cdate; $n_end = $end_cdate;
-      $cashbox_number = product::next_number_order($n_start, $n_end, $company, $order_branch);
-      if (order_log_on()) {
-         $nq = mysqli_fetch_assoc(db::query("select max(o.number) m from retail_orders o
-            where o.company_id = '$company'".(fun::onum_mode($company) == 1 ? '' : " and o.branch_id = '".(int)$order_branch."'")." and o.id != '".(int)$id."'
-            and o.ins_dt BETWEEN '$n_start' and '$n_end'"));
-         $cashbox_number = (int)@$nq['m'] + 1;
-      }
+      // Нөмір: api/sync/push.php-мен бір құлып пен бір ереже (config/onum.php), құлып нөмірді жазғанша ұсталады
+      require_once "../config/onum.php";
+      $num_lock = false;
+      if ($type != 'ubd') { $num_lock = onum::lock($company); if (!$num_lock) error_log('onum lock timeout, company '.$company); }
+      $cashbox_number = onum::next_in($company, $order_branch, $n_start, $n_end, $id);
       $log_before = order_row($id); // тарих үшін: өзгеріске дейінгі күйі
       if ($type == 'ubd' && in_array((int)@$log_before['order_status'], [4, 5, 6, 10])) { echo 'locked'; exit(); } // жабық тапсырыс өзгертілмейді
 
       if ($type != 'ubd') {
          $upd = db::query("UPDATE `retail_orders` SET `number` = '$cashbox_number', `branch_id` = '$order_branch', `paid` = 1, `order_status` = 4, `total` = '$total', `ins_dt` = '$ins_dt', `upd_dt` = '$datetime' WHERE `id`='$id' and `paid` = 0");
+         $num_aff = $upd ? mysqli_affected_rows(db::$connect) : 0;
+         if ($num_lock) onum::unlock($company);
          // Екі сұраныс қатар келсе (екі рет басу): тек біреуі өтеді, екіншісі нөмір, тарих, чат хабарын қайталамайды
-         if (!$upd || mysqli_affected_rows(db::$connect) < 1) exit('paid');
+         if (!$upd || $num_aff < 1) exit('paid');
       } else {
          $upd = db::query("UPDATE `retail_orders` SET `paid` = 1, `total` = '$total', `ubd` = `ubd` + 1, `upd_dt` = '$datetime' WHERE `id`='$id'");
       }

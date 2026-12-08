@@ -3,6 +3,7 @@
 	// Әр жазбаның offline_uuid-і бар, сондықтан қайта жіберілсе, қосарланбайды, жаңартылады.
 	// 2026-12-09 (api 3, kassa-win): тауар жолы uuid бойынша жаңартылады (id өзгермейді, қайтару сілтемесі үзілмейді),
 	// shift_cash (ақша енгізу/алу), returns (rtn::create), debt_pays (dbt::repay), смена нөмірі мен Z нөмірін сервер береді.
+// 2026-12-09: ЗАКАЗ нөмірін де сервер береді (config/onum.php: веб-кассамен бір құлып пен бір ереже). Кассаның өз нөмірі — local_number.
 	// Бәрі uuid бойынша: қайта жіберсе, склад/қарыз/кэшбэк қайта жазылмайды.
 	require __DIR__.'/lib.php';
 
@@ -13,9 +14,10 @@
 	require_once __DIR__.'/../../config/stock.php';
 	require_once __DIR__.'/../../config/debt.php';
 	require_once __DIR__.'/../../config/retail_return.php';
+	require_once __DIR__.'/../../config/onum.php';
 	$b = body();
 
-	$res = ['ok' => true, 'orders' => [], 'shifts' => [], 'shift_cash' => [], 'returns' => [], 'debt_pays' => [], 'nums' => [], 'shift_nums' => [], 'errors' => []];
+	$res = ['ok' => true, 'orders' => [], 'order_list' => [], 'shifts' => [], 'shift_cash' => [], 'returns' => [], 'debt_pays' => [], 'nums' => [], 'shift_nums' => [], 'errors' => []];
 	$err = function ($type, $u, $e) use (&$res) { $res['errors'][] = ['uuid' => is_string($u) ? $u : null, 'type' => $type, 'error' => $e]; };
 	$tg_new = []; // серверге алғаш келген төленген заказдар: Telegram хабары (sid => ескерту)
 	$pushed = []; // осы push-тағы заказдар: склад пен кэшбэк әрқайсысы бойынша түзеледі (күніне қарамай)
@@ -85,6 +87,8 @@
 	foreach ((array)@$b['orders'] as $o) {
 		$u = @$o['uuid'];
 		if (!uuid_ok($u) || !is_array(@$o['order'])) { $err('order', $u, 'bad_order'); continue; }
+		// Нөмір құлпы транзакциядан БҰРЫН алынады (START TRANSACTION-нан кейінгі snapshot басқа push-тың COMMIT-ін көрмей қалмасын)
+		if (!onum::lock($company)) { $err('order', $u, 'num_lock'); continue; }
 		db::query("START TRANSACTION");
 		try {
 			$ord = $o['order'];
@@ -97,7 +101,11 @@
 			if (is_array(@$o['client'])) $ord['client_id'] = client_id($o['client'], $company);
 			elseif (array_key_exists('client_id', $ord)) $ord['client_id'] = null;
 
-			$ex = row("SELECT id FROM retail_orders WHERE offline_uuid = '".esc($u)."' LIMIT 1");
+			$ex = row("SELECT id, number FROM retail_orders WHERE offline_uuid = '".esc($u)."' LIMIT 1");
+			// Нөмірді сервер береді: кассаның нөмірі тек local_number-ге (жаңа заказда). Бар заказдың нөмірі өзгермейді (қайта push — сол нөмір)
+			$local = (int)@$ord['number']; unset($ord['number'], $ord['local_number']);
+			if (!$ex && $local > 0 && has_col('retail_orders', 'local_number')) $ord['local_number'] = $local;
+			if ((!$ex || !(int)$ex['number']) && ($local > 0 || !empty($ord['paid']))) $ord['number'] = onum::next($company, $branch, @$ord['ins_dt']);
 			$sid = save_row('retail_orders', $ord, $ex ? (int)$ex['id'] : null);
 			if (!$sid) throw new Exception('order_insert');
 
@@ -113,18 +121,11 @@
 				unset($l['uuid']); $l['offline_uuid'] = $lu; $l['order_id'] = $sid;
 				save_row('retail_orders_log', $l);
 			}
-			// Ортақ нөмір (order_num_mode = 1): офлайн касса берген нөмір сол күні басқа точкада бар болса — жаңа нөмір, касса өз базасын түзетеді
-			if (!$ex && (int)@$ord['number'] && has_col('company', 'order_num_mode') && (int)@row("SELECT order_num_mode m FROM company WHERE id = '$company'")['m'] == 1) {
-				$odt = (string)(@$ord['ins_dt'] ?: date('Y-m-d H:i:s'));
-				$ns = date('Y-m-d 06:00:00', strtotime($odt.' -6 hours')); $ne = date('Y-m-d 06:00:00', strtotime($ns.' +1 day'));
-				if (row("SELECT id FROM retail_orders WHERE company_id = '$company' AND number = '".(int)$ord['number']."' AND id <> '$sid' AND ins_dt >= '$ns' AND ins_dt < '$ne' LIMIT 1")) {
-					$nn = (int)@row("SELECT max(number) n FROM retail_orders WHERE company_id = '$company' AND ins_dt >= '$ns' AND ins_dt < '$ne'")['n'] + 1;
-					db::query("UPDATE retail_orders SET number = '$nn' WHERE id = '$sid'");
-					$res['nums'][$u] = $nn;
-				}
-			}
 			db::query("COMMIT");
 			$res['orders'][$u] = $sid;
+			$num = (int)row("SELECT number FROM retail_orders WHERE id = '$sid'")['number'];
+			$res['order_list'][] = ['uuid' => $u, 'server_id' => $sid, 'number' => $num ?: null];
+			if ($num && $local > 0 && $num !== $local) $res['nums'][$u] = $num; // касса өз базасындағы нөмірді түзейді
 			$pushed[$sid] = 1;
 
 			// Telegram: программада токен жоқ, хабарды сервер жібереді. Тек заказ серверге алғаш келгенде
@@ -141,6 +142,7 @@
 			db::query("ROLLBACK");
 			$err('order', $u, $e->getMessage());
 		}
+		onum::unlock($company);
 	}
 
 	// Склад: әр келген заказ өз бойынша түзеледі (бұрынғы 3 күндік reconcile орнына). order_sync тек айырмасын жазады,
