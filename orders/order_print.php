@@ -44,9 +44,9 @@
     $L = function ($k) use ($rc) { return htmlspecialchars((string)$rc[$k]); };
 
     // Чек ені: баптаудан, болмаса филиалдан (print_width: 80 немесе 58). Тексеру үшін ?w=58
-    // Тақырып: баптаудан, болмаса филиалдың print_title, болмаса SUSHI - PIZZA
+    // Тақырып: баптаудан, болмаса филиалдың print_title, болмаса Berik Duken
     $pw = (int)(@$_GET['w'] ?: ($rc['width'] ?: @$branch_d['print_width']));
-    $ptitle = trim((string)$rc['rtitle']) ?: (trim((string)@$branch_d['print_title']) ?: 'SUSHI - PIZZA');
+    $ptitle = trim((string)$rc['rtitle']) ?: (trim((string)@$branch_d['print_title']) ?: 'Berik Duken');
     if ($pw != 58) $pw = 80;
 
     $number = 1;
