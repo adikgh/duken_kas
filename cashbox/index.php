@@ -283,6 +283,7 @@
 
 	</div>
 
+<? include_once "../shift/lib.php"; include "../shift/ov.php"; // смена ашылмаған болса «Сменаны ашу» терезесі ?>
 <? include "../block/footer.php"; ?>
 
 	<!--  -->

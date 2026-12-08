@@ -207,6 +207,8 @@
 		$cash = @strip_tags($_POST['cash']);
 		$add = @strip_tags($_POST['add']);
 		$type = @strip_tags($_POST['type']);
+      // Смена ашылмаған болса жаңа сатылым сақталмайды (shift/lib.php: 005_shift_cash.sql жоқ базада тексерілмейді)
+      if ($type != 'ubd') { require_once "../shift/lib.php"; if (shl::ok() && !shl::cur($company, $branch, $user_id)) exit('noshift'); }
       // Бір себет екі рет сақталмайды (жауап кешігіп қайта басылса не ескі бетте қалса): нөмір қайта берілмейді, тарих екі рет жазылмайды
       if ($type != 'ubd' && (int)@mysqli_fetch_assoc(db::query("select paid from retail_orders where id = '".(int)$id."' limit 1"))['paid'] == 1) exit('paid');
 		$order_branch = @strip_tags($_POST['order_branch']);

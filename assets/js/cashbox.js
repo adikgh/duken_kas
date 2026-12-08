@@ -739,6 +739,7 @@ $(document).ready(function() {
                   if (btn.attr('data-type') == 'ubd') location.href = '/orders/';
                   else location.reload();
                } else if (data == 'locked') mess(w('Closed order cannot be edited', 'Жабық тапсырысты өзгертуге болмайды'))
+               else if (data == 'noshift') { clc = 1; $('.cashbox_pay_block').removeClass('pop_bl_act'); $('#html').removeClass('ovr_h'); $('#sh_ov').removeClass('dsp_n'); mess(w('Open shift to sell', 'Сату үшін алдымен сменаны ашыңыз')) }
                else if (data == 0) mess(w('Fill all fields', 'Барлық өрісті толтырыңыз'))
                console.log(data);
             },

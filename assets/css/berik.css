@@ -1502,3 +1502,40 @@ body .pmenu_c .pmenu_i:not(.pmenu_i_act) span{ color: #1c1f1d; font-weight: 500;
 	.tst_x:hover, .tst_x:active{ background: #f1f3f0; color: #1c1f1d; }
 	.tst_bar{ top: 0; bottom: auto; border-radius: 12px 12px 0 0; }
 }
+
+/* Смена: ашу, ақша енгізу/алу, жабу (shift/, кассадағы «Сменаны ашу» терезесі) */
+.sh_ov{ position: fixed; inset: 0; z-index: 9000; background: rgba(28,31,29,.55); display: flex; align-items: center; justify-content: center; padding: 16px; }
+.sh_ov_c{ width: 100%; max-width: 440px; padding: 24px; background: #fff; border-radius: 16px; box-shadow: var(--bp-pop); }
+.sh_ov_c h4{ margin: 0; font-size: 20px; font-weight: 600; }
+.sh_ov_c h4 i{ margin-right: 6px; color: var(--bp-muted); }
+.sh_ov_c p{ margin: 6px 0 16px; color: var(--bp-muted); font-size: 14px; }
+.sh_ov_skip{ display: block; margin-top: 12px; text-align: center; color: var(--bp-muted); font-size: 14px; }
+.sh_open .btn, .sh_mv_f .btn{ width: 100%; margin-top: 14px; background: var(--bp-green); color: #fff; font-weight: 600; }
+.sh_open .btn.sh_busy, .sh_mv_f .btn.sh_busy{ opacity: .6; pointer-events: none; }
+.sh_note{ margin-top: 8px; color: var(--bp-muted); font-size: 13px; line-height: 1.4; }
+.sh_hd_b{ display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+.sh_hd_b a{ height: 40px; padding: 0 16px; display: inline-flex; align-items: center; gap: 8px; border-radius: 10px; background: var(--bp-pill); color: var(--bp-text); font-weight: 600; font-size: 14px; }
+.sh_hd_b a:hover{ background: var(--bp-pill-h); }
+.sh_row_t{ font-weight: 700; }
+.sh_row_t span:first-child{ font-weight: 700; }
+.sh_pos{ color: var(--bp-green-ink); } .sh_neg{ color: var(--bp-red); }
+.sh_mv_t{ display: flex; gap: 8px; margin-bottom: 10px; }
+.sh_mv_t label{ flex: 1; text-align: center; padding: 12px 8px; border: 1px solid var(--bp-line); border-radius: 10px; background: #fafafa; font-weight: 600; font-size: 14px; cursor: pointer; }
+.sh_mv_t input{ display: none; }
+.sh_mv_t label:has(input:checked){ background: var(--bp-green-bg); border-color: var(--bp-green); color: var(--bp-green-ink); }
+.sh_mv_t label.sh_out:has(input:checked){ background: var(--bp-red-bg); border-color: var(--bp-red); color: var(--bp-red); }
+.sh_mv_f select.form_txt{ padding-left: 14px; }
+.sh_mv_f .form_im{ margin-top: 10px; }
+.sh_cnt{ margin-top: 12px; border: 1px solid var(--bp-line); border-radius: 12px; }
+.sh_cnt summary{ padding: 12px 14px; cursor: pointer; font-weight: 600; font-size: 14px; }
+.sh_cnt_g{ display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px 14px; padding: 0 14px 14px; }
+.sh_cnt_i{ display: flex; align-items: center; gap: 8px; font-size: 14px; }
+.sh_cnt_i b{ width: 62px; text-align: right; font-variant-numeric: tabular-nums; }
+.sh_cnt_i input{ flex: 1; min-width: 0; height: 38px; padding: 0 8px; border: 1px solid var(--bp-line); border-radius: 8px; font: inherit; text-align: right; }
+.sh_cnt_i em{ width: 78px; text-align: right; font-style: normal; color: var(--bp-muted); font-size: 13px; font-variant-numeric: tabular-nums; }
+.sh_cnt_s{ grid-column: 1 / -1; padding-top: 8px; border-top: 1px dashed var(--bp-line); text-align: right; font-weight: 700; }
+.sh_diff{ margin-top: 12px; padding: 14px 16px; border-radius: 12px; background: #fafafa; border: 1px solid var(--bp-line); display: flex; justify-content: space-between; align-items: center; font-weight: 600; }
+.sh_diff b{ font-size: 20px; }
+.sh_diff.sh_d_pos{ background: var(--bp-green-bg); } .sh_diff.sh_d_pos b{ color: var(--bp-green-ink); }
+.sh_diff.sh_d_neg{ background: var(--bp-red-bg); } .sh_diff.sh_d_neg b{ color: var(--bp-red); }
+@media (max-width: 520px){ .sh_cnt_g{ grid-template-columns: 1fr; } }
