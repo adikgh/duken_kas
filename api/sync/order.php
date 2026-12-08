@@ -54,7 +54,7 @@
 		$x = $ret[(int)$p['id']] ?? null;
 		$lines[] = ['uuid' => $p['offline_uuid'] ?? null, 'server_id' => (int)$p['id'], 'product_id' => (int)$p['product_id'], 'name' => $x['name'] ?? null,
 			'quantity' => (int)$p['quantity'], 'price' => (int)$p['price'], 'weight' => $p['weight'] === null ? null : (float)$p['weight'],
-			'returned' => $x ? (int)$x['ret'] : 0, 'left' => $x ? (int)$x['left'] : (int)$p['quantity'], 'unit' => $x ? (int)round($x['unit']) : (int)$p['price']];
+			'returned' => $x ? $x['ret'] + 0 : 0, 'left' => $x ? $x['left'] + 0 : (int)$p['quantity'], 'unit' => $x ? (int)round($x['unit']) : (int)$p['price']];
 	}
 
 	// Бұрынғы қайтару құжаттары (жолдарымен)
@@ -64,7 +64,7 @@
 		$has_u = has_col('retail_return', 'offline_uuid');
 		foreach (stk::all("SELECT * FROM retail_return WHERE order_id = ? ORDER BY id", [$oid]) as $r) {
 			$items = [];
-			foreach (rtn::items((int)$r['id']) as $i) $items[] = ['order_product_uuid' => $luu[(int)$i['order_product_id']] ?? null, 'product_id' => (int)$i['product_id'], 'qty' => (int)$i['qty'], 'price' => (int)$i['price'], 'sum' => (int)$i['sum']];
+			foreach (rtn::items((int)$r['id']) as $i) $items[] = ['order_product_uuid' => $luu[(int)$i['order_product_id']] ?? null, 'product_id' => (int)$i['product_id'], 'qty' => (float)$i['qty'] == (int)$i['qty'] ? (int)$i['qty'] : round((float)$i['qty'], 4), 'price' => (int)$i['price'], 'sum' => (int)$i['sum']];
 			$returns[] = ['uuid' => $has_u ? $r['offline_uuid'] : null, 'server_id' => (int)$r['id'], 'number' => (int)$r['number'], 'method' => $r['method'], 'total' => (int)$r['total'],
 				'refund_sum' => (int)$r['refund_sum'], 'debt_off' => (int)$r['debt_off'], 'reason' => $r['reason'], 'user_id' => $r['user_id'] === null ? null : (int)$r['user_id'],
 				'ins_dt' => $r['ins_dt'], 'items' => $items];

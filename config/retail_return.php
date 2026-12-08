@@ -25,7 +25,10 @@
 			$gross = 0; foreach ($rows as $r) $gross += (int)$r['quantity'] * (int)$r['price'];
 			$ratio = $gross > 0 && $o ? min(1, (int)$o['total'] / $gross) : 1; // акция/кэшбэк жеңілдігі қайтарым сомасына пропорционал
 			foreach ($rows as &$r) {
-				$r['sold'] = (int)$r['quantity']; $r['ret'] = (int)$r['ret']; $r['left'] = max(0, $r['sold'] - $r['ret']);
+				// Салмақты жол (weight > 0): қайтару үлеспен (0,5 = жолдың жартысы), дана жолы — бүтін сан (019_return_qty_decimal.sql)
+				$r['kg'] = (float)$r['weight'] > 0;
+				$r['sold'] = (float)$r['quantity']; $r['ret'] = round((float)$r['ret'], 4); $r['left'] = max(0, round($r['sold'] - $r['ret'], 4));
+				if (!$r['kg']) { $r['sold'] = (int)$r['sold']; $r['ret'] = (int)round($r['ret']); $r['left'] = (int)round($r['left']); }
 				$r['unit'] = $ratio * (int)$r['price'];
 				$r['name'] = trim((string)($r['name_kz'] ?: $r['name_ru'])) ?: '#'.(int)$r['product_id'];
 			}
@@ -51,7 +54,9 @@
 			return stk::row("select r.*, o.number onum, o.phone, o.client_id from retail_return r left join retail_orders o on o.id = r.order_id where r.id = ? and r.company_id = ?", [(int)$id, (int)$company]);
 		}
 		public static function items($rid) {
-			return stk::all("select i.*, p.name_ru, p.name_kz from retail_return_item i left join product p on p.id = i.product_id where i.return_id = ? order by i.id", [(int)$rid]);
+			// kg — салмақты жолда қайтарылған кг (qty үлесі × сатылған кг), дана жолында null
+			return stk::all("select i.*, p.name_ru, p.name_kz, if(ifnull(op.weight, 0) > 0, round(i.qty * op.weight, 3), null) kg
+				from retail_return_item i left join product p on p.id = i.product_id left join retail_orders_products op on op.id = i.order_product_id where i.return_id = ? order by i.id", [(int)$rid]);
 		}
 
 		// $qty: [order_product_id => қайтарылатын саны]. Қайтарады ['ok' => bool, 'id' => .., 'err' => код]
@@ -69,10 +74,12 @@
 				if (!$o || (int)$o['paid'] !== 1 || in_array((int)$o['order_status'], [5, 6, 10], true)) return ['ok' => false, 'err' => 'order'];
 				$lines = self::lines($oid); $pick = []; $tot = 0; $all_back = true;
 				foreach ($lines as $l) {
-					$q = max(0, (int)($qty[$l['id']] ?? 0));
-					if ($q > $l['left']) return ['ok' => false, 'err' => 'over'];
+					$q = max(0, round((float)($qty[$l['id']] ?? 0), 4));
+					if (!$l['kg'] && $q != floor($q)) return ['ok' => false, 'err' => 'over'];
+					if ($q > $l['left'] + 0.00005) return ['ok' => false, 'err' => 'over'];
+					$q = min($q, $l['left']);
 					if ($q > 0) { $s = (int)round($l['unit'] * $q); $pick[] = [$l, $q, $s]; $tot += $s; }
-					if ($l['left'] - $q > 0) $all_back = false;
+					if ($l['left'] - $q > 0.00005) $all_back = false;
 				}
 				if (!$pick) return ['ok' => false, 'err' => 'empty'];
 				$prev = stk::row("select ifnull(sum(total), 0) t, ifnull(sum(refund_sum), 0) rf from retail_return where order_id = ?", [$oid]);

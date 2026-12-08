@@ -33,7 +33,7 @@
 	<table>
 		<tr class="tr_border"><td><b><?=$e($rc['l_name'])?></b></td><td width="40" align="center"><b><?=$e($rc['l_qty'])?></b></td><td width="50" align="right"><b><?=$e($rc['l_sum'])?></b></td></tr>
 		<? foreach ($items as $i): ?>
-		<tr class="tr" valign="top"><td align="left"><?=$e(trim((string)($i['name_ru'] ?: $i['name_kz'])))?></td><td class="san" align="center"><?=(int)$i['qty']?></td><td align="right">-<?=(int)$i['sum']?></td></tr>
+		<tr class="tr" valign="top"><td align="left"><?=$e(trim((string)($i['name_ru'] ?: $i['name_kz'])))?></td><td class="san" align="center"><?=($i['kg'] !== null ? $e(rtrim(rtrim(number_format((float)$i['kg'], 3, ',', ''), '0'), ',').' кг') : (int)round((float)$i['qty']))?></td><td align="right">-<?=(int)$i['sum']?></td></tr>
 		<? endforeach ?>
 		<tr class="tr_sep2"><td colspan="3"></td></tr><tr class="tr_sep1"><td colspan="3"></td></tr><tr class="tr_sep2"><td colspan="3"></td></tr>
 		<tr class="tr"><td align="left"><b>ИТОГО ВОЗВРАТ</b></td><td></td><td align="right"><b>-<?=(int)$r['total']?></b></td></tr>
