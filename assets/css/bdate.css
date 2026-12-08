@@ -1,0 +1,57 @@
+/* Berik күнтізбесі (bdate.js). БҰЛ ФАЙЛ adm.duken.c және pos.duken.c assets/css/ ішінде БІРДЕЙ. Түрі — Berik-тің bcal / bdt (berik_admin.css) */
+.bdr, .bdp { position: relative; display: inline-flex; min-width: 0; }
+.bdr_btn, .bdp_btn { display: flex; align-items: center; gap: 10px; width: 100%; height: 48px; padding: 0 14px; margin: 0; background: #fff; border: 1px solid var(--bp-line, #e3e6e2); border-radius: 12px; font: inherit; font-size: 15px; font-weight: 600; color: var(--bp-text, #1c1f1d); text-align: left; white-space: nowrap; cursor: pointer; transition: border-color .15s, background-color .15s; -webkit-tap-highlight-color: transparent; }
+.bdr_btn:hover, .bdp_btn:hover { border-color: #d5d9d5; }
+.bdr_btn i, .bdp_btn i { color: var(--bp-green, #0EA768); font-size: 17px; flex: 0 0 auto; }
+.bdr_txt, .bdp_txt { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.bdr_btn .bdr_ch { color: var(--bp-muted, #767c78); font-size: 15px; transition: transform .2s; }
+.bdt_open .bdr_btn, .bdt_open .bdp_btn { border-color: var(--bp-green, #0EA768); box-shadow: 0 0 0 3px rgba(14,167,104,.16); }
+.bdt_open .bdr_ch { transform: rotate(180deg); }
+.bdp_empty .bdp_txt { color: #9aa09c; font-weight: 500; }
+.bdp_dis .bdp_btn { background: #f6f7f5; color: #9aa09c; cursor: default; }
+.bdp > input[type=date], .bdr > input { position: absolute; left: 0; top: 0; width: 1px !important; height: 1px !important; min-height: 0 !important; padding: 0 !important; border: 0 !important; opacity: 0; pointer-events: none; }
+.bdp_blk { display: flex; width: 100%; }
+
+.bcal_x { position: fixed; z-index: 100050; width: 320px; padding: 16px; background: #fff; border: 1px solid var(--bp-line, #e3e6e2); border-radius: 16px; box-shadow: var(--bp-pop, 0 20px 50px rgba(16,24,40,.16)); opacity: 0; visibility: hidden; transform: translateY(-4px); transition: opacity .15s, transform .15s, visibility .15s; box-sizing: border-box; }
+.bcal_x.pop_on { opacity: 1; visibility: visible; transform: none; }
+.bcal_x.bcal_rng { width: 520px; display: flex; gap: 14px; }
+.bcal_x .bcal_m { flex: 1 1 auto; min-width: 0; }
+.bcal_x .bcal_pre { flex: 0 0 160px; display: flex; flex-direction: column; gap: 4px; padding-right: 14px; border-right: 1px solid var(--bp-line, #e3e6e2); }
+.bcal_x .bcal_pi { min-height: 40px; padding: 0 12px; border-radius: 10px; display: flex; align-items: center; font-size: 14px; font-weight: 600; color: var(--bp-text, #1c1f1d); cursor: pointer; user-select: none; }
+.bcal_x .bcal_pi:hover { background: var(--bp-pill, #f1f3f0); }
+.bcal_x .bcal_pi_on, .bcal_x .bcal_pi_on:hover { background: #e3f5ec; color: var(--bp-green, #0EA768); }
+.bcal_x .bcal_head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+.bcal_x .bcal_head b { font-size: 16px; font-weight: 600; color: var(--bp-text, #1c1f1d); }
+.bcal_x .bcal_nav { width: 36px; height: 36px; border-radius: 8px; display: flex; align-items: center; justify-content: center; cursor: pointer; color: var(--bp-text, #1c1f1d); font-size: 17px; }
+.bcal_x .bcal_nav:hover { background: var(--bp-pill, #f1f3f0); }
+.bcal_x .bcal_grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px 0; }
+.bcal_x .bcal_wd { height: 28px; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 600; color: #767c78; }
+.bcal_x .bcal_we { color: #dc2626; opacity: .8; }
+.bcal_x .bcal_d { height: 38px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 15px; font-weight: 600; color: var(--bp-text, #1c1f1d); cursor: pointer; user-select: none; transition: background .12s; }
+.bcal_x .bcal_d:hover { background: var(--bp-pill, #f1f3f0); }
+.bcal_x .bcal_out { color: #a5aba7; }
+.bcal_x .bcal_off { color: #c9cdca; cursor: default; background: none !important; }
+.bcal_x .bcal_tod { box-shadow: inset 0 0 0 2px var(--bp-green, #0EA768); color: var(--bp-green, #0EA768); }
+.bcal_x .bcal_in { background: #e3f5ec; border-radius: 0; }
+.bcal_x .bcal_sel, .bcal_x .bcal_sel:hover { background: var(--bp-green, #0EA768); color: #fff; box-shadow: none; border-radius: 8px; }
+.bcal_x .bcal_foot { display: flex; align-items: center; justify-content: flex-end; gap: 8px; margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--bp-line, #e3e6e2); }
+.bcal_x .bcal_hint { flex: 1; min-width: 0; font-size: 13px; color: var(--bp-muted, #767c78); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bcal_x .bcal_today, .bcal_x .bcal_btn { height: 36px; padding: 0 16px; border-radius: 8px; display: flex; align-items: center; font-weight: 600; font-size: 14px; cursor: pointer; user-select: none; }
+.bcal_x .bcal_today, .bcal_x .bcal_ok { background: var(--bp-green, #0EA768); color: #fff; }
+.bcal_x .bcal_today { background: #e3f5ec; color: var(--bp-green, #0EA768); }
+.bcal_x .bcal_no, .bcal_x .bcal_clr { background: var(--bp-pill, #f1f3f0); color: var(--bp-text, #1c1f1d); }
+.bcal_x .bcal_dis { opacity: .4; cursor: default; }
+/* сенсорлы экран (касса): үлкенірек */
+@media (any-pointer: coarse) {
+	.bcal_x { width: 360px; } .bcal_x.bcal_rng { width: 580px; }
+	.bcal_x .bcal_d { height: 46px; font-size: 16px; }
+	.bcal_x .bcal_pi { min-height: 48px; font-size: 15px; }
+	.bcal_x .bcal_nav { width: 48px; height: 48px; }
+	.bcal_x .bcal_today, .bcal_x .bcal_btn { height: 48px; padding: 0 20px; font-size: 15px; }
+	.bdr_btn, .bdp_btn { height: 52px; }
+}
+/* тар экран: төменнен шығатын парақ */
+.bcal_x.bcal_sheet { left: 0 !important; right: 0; top: auto !important; bottom: 0; width: auto; max-height: 92vh; overflow-y: auto; flex-direction: column; border-radius: 16px 16px 0 0; }
+.bcal_x.bcal_sheet .bcal_pre { flex: none; flex-direction: row; flex-wrap: wrap; padding: 0 0 10px; border-right: 0; border-bottom: 1px solid var(--bp-line, #e3e6e2); }
+.bcal_x.bcal_sheet .bcal_pi { flex: 1 1 30%; justify-content: center; background: var(--bp-pill, #f1f3f0); }
+@media (prefers-reduced-motion: reduce) { .bcal_x, .bdr_ch { transition: none; } }

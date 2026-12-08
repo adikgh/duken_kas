@@ -53,3 +53,6 @@
 		}).catch(function () { w.querySelectorAll('button').forEach(function (b) { b.disabled = false }); if (window.mess) mess('Байланыс қатесі') })
 	}
 })()
+
+/* Сүзгі: кассир / төлем / күй таңдалғанда бірден көрсетеді (Berik тізімдеріндегідей) */
+$(document).on('change', '.sl_f select', function () { if (this.form) this.form.submit() }); // jQuery: bsel-дің .trigger('change')-ын да ұстайды

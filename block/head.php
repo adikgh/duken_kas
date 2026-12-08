@@ -112,5 +112,9 @@
 <? if (@$site_set['aos'] == true): ?> <script src="/assets/pl/aos.js"></script> <? endif ?>
 <? if (@$site_set['autosize'] == true): ?> <script src="/assets/pl/autosize.min.js"></script> <? endif ?>
 <script src="/assets/js/fun.js?v=<?=$ver?>.<?=@filemtime($_SERVER['DOCUMENT_ROOT'].'/assets/js/fun.js')?>"></script>
+<script src="/assets/js/inp.js?v=<?=$ver?>.<?=@filemtime($_SERVER['DOCUMENT_ROOT'].'/assets/js/inp.js')?>" defer></script>
+<script src="/assets/js/bdate.js?v=<?=$ver?>.<?=@filemtime($_SERVER['DOCUMENT_ROOT'].'/assets/js/bdate.js')?>" defer></script>
+<link rel="stylesheet" type="text/css" href="/assets/css/bdate.css?v=<?=@filemtime($_SERVER['DOCUMENT_ROOT'].'/assets/css/bdate.css')?>" />
+<script src="/assets/js/numpad.js?v=<?=$ver?>.<?=@filemtime($_SERVER['DOCUMENT_ROOT'].'/assets/js/numpad.js')?>" defer></script>
 <script>var W = <?=json_encode(t::all(), JSON_UNESCAPED_UNICODE)?>; function w(k, d){ return (W && W[k]) ? W[k] : (d || k) }</script>
 

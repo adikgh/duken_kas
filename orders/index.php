@@ -59,7 +59,7 @@
 		<div class="bl_c">
 			<div class="uc_u sl_list">
 				<? if ($d_all['rows']): echo sl::table($d_all, $cashiers); else: ?>
-					<div class="ds_nr"><i class="fal fa-inbox"></i><p>Бұл күні сатылым жоқ</p></div>
+					<div class="ds_nr"><i class="fal fa-inbox"></i><p><?=($f['d1'] === $f['d2'] ? 'Бұл күні сатылым жоқ' : 'Бұл кезеңде сатылым жоқ')?></p></div>
 				<? endif ?>
 			</div>
 		</div>

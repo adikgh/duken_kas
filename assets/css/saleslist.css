@@ -1,11 +1,30 @@
 /* Сату тізімі мен ақпарат панелі. БҰЛ ФАЙЛ adm.duken.c және pos.duken.c assets/css/ ішінде БІРДЕЙ (cmp) */
-.sl_f { display: flex; flex-direction: column; gap: 8px; padding: 12px; margin-bottom: 10px; background: #fff; border: 1px solid #e6e8e4; border-radius: 12px; }
-.sl_row { display: flex; gap: 8px; }
-.sl_row > * { flex: 1; min-width: 0; }
-.sl_row label { display: flex; flex-direction: column; gap: 2px; font-size: 12px; color: #767c78; }
-.sl_f input, .sl_f select { height: 40px; padding: 0 10px; border: 1px solid #e6e8e4; border-radius: 10px; background: #f6f7f5; font-size: 14px; width: 100%; }
-.sl_f .btn { height: 40px; justify-content: center; }
-.sl_f select, .sl_f input { font-family: inherit; font-weight: 400; color: #1c1f1d; }
+/* Сүзгі жолағы: бір жол (тар экранда таза оралады), бәрі 48px, ақ өріс, Berik bsel / bdt түрінде */
+.sl_f { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 10px; margin-bottom: 12px; background: #fff; border: 1px solid #e6e8e4; border-radius: 14px; }
+.sl_f .sl_per { flex: 1 1 230px; max-width: 300px; }
+.sl_f .sl_sel, .sl_f .bsel { flex: 1 1 160px; min-width: 150px; max-width: 240px; }
+.sl_sel { height: 48px; min-height: 0; width: 100%; padding: 0 40px 0 14px; margin: 0; border: 1px solid #e3e6e2; border-radius: 12px; background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%23767c78' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 16px center; font: inherit; font-size: 15px; font-weight: 500; color: #1c1f1d; -webkit-appearance: none; appearance: none; cursor: pointer; }
+.sl_sel:hover { border-color: #d5d9d5; }
+.sl_sel:focus { outline: none; border-color: #0EA768; box-shadow: 0 0 0 3px rgba(14,167,104,.16); }
+.sl_f .bsel { display: block; }
+.sl_f .bsel_btn { height: 48px; min-width: 0; width: 100%; border-radius: 12px; font-size: 15px; }
+.sl_q { position: relative; flex: 1 1 200px; min-width: 170px; margin: 0; }
+.sl_q i { position: absolute; left: 15px; top: 50%; transform: translateY(-50%); color: #767c78; font-size: 15px; pointer-events: none; }
+.sl_f .sl_q input { display: block; width: 100%; height: 48px; min-height: 0; padding: 0 12px 0 40px; margin: 0; border: 1px solid #e3e6e2; border-radius: 12px; background: #fff; font: inherit; font-size: 15px; color: #1c1f1d; box-shadow: none; }
+.sl_q input::placeholder { color: #9aa09c; }
+.sl_q input:focus { outline: none; border-color: #0EA768; box-shadow: 0 0 0 3px rgba(14,167,104,.16); }
+.sl_go, .sl_rs { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 48px; padding: 0 18px; margin: 0; border-radius: 12px; font: inherit; font-size: 15px; font-weight: 600; white-space: nowrap; cursor: pointer; text-decoration: none; flex: 0 0 auto; }
+.sl_go { background: #0EA768; color: #fff; border: 0; }
+.sl_go:hover { background: #0c8f59; }
+.sl_rs { background: #f1f3f0; color: #1c1f1d; border: 0; }
+.sl_rs:hover { background: #e6e8e4; color: #1c1f1d; }
+@media (max-width: 1180px) { .sl_go span, .sl_rs span { display: none; } .sl_go, .sl_rs { width: 48px; padding: 0; } }
+@media (max-width: 700px) { .sl_f .sl_per, .sl_q { flex: 1 1 100%; } .sl_f .sl_sel, .sl_f .bsel { flex: 1 1 140px; } }
+@media (any-pointer: coarse) { .sl_sel, .sl_f .sl_q input, .sl_go, .sl_rs, .sl_f .bsel_btn { height: 52px; } .sl_go, .sl_rs { min-width: 52px; } }
+/* Кесте бағандары: қысқа бағандар тар, ақша оңға, бос аралық Кассир / Клиент / Төлем арасында бөлінеді */
+.sl_t th:nth-child(1) { width: 110px; } .sl_t th:nth-child(2) { width: 150px; }
+.sl_t th:nth-child(6) { width: 70px; } .sl_t th:nth-child(7) { width: 120px; } .sl_t th:nth-child(8) { width: 150px; }
+.sl_t th.sl_r + th:not(.sl_r) { padding-left: 24px; } .sl_t td.sl_sum + td { padding-left: 24px; }
 .sl_tw { overflow-x: auto; background: #fff; border: 1px solid #e6e8e4; border-radius: 14px; }
 .sl_t { width: 100%; border-collapse: collapse; font-size: 14px; }
 .sl_t th { background: #f6f7f5; text-align: left; font-size: 12px; font-weight: 600; color: #767c78; padding: 10px 12px; white-space: nowrap; }

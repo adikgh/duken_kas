@@ -96,19 +96,25 @@
 
 		public static function code($bid) { return fun::onum_pfx($bid); }
 
-		// Сүзгі формасы (екі сайтта бірдей). $f — where()-дан, $cashiers — [id => ат], $hidden — қосымша жасырын өрістер
+		// Сүзгі формасы (екі сайтта бірдей): бір жол — кезең (Berik күнтізбесі, bdate.js), кассир, төлем, күй, іздеу, батырмалар.
+		// Барлық өріс бір биіктікте (48px), жазуы жоқ (placeholder / «Барлық …»). $f — where()-дан, $cashiers — [id => ат], $hidden — қосымша жасырын өрістер
 		public static function form(array $f, array $cashiers, array $hidden = []) {
+			$sel = function ($name, $all, array $opts, $cur) {
+				$o = '<select name="'.$name.'" class="sl_sel" aria-label="'.self::h($all).'"><option value="">'.self::h($all).'</option>';
+				foreach ($opts as $k => $n) $o .= '<option value="'.self::h($k).'"'.((string)$cur === (string)$k ? ' selected' : '').'>'.self::h($n).'</option>';
+				return $o.'</select>';
+			};
 			$h = '<form class="sl_f" method="get" action="">';
 			foreach ($hidden as $k => $v) if ((string)$v !== '' && (string)$v !== '0') $h .= '<input type="hidden" name="'.self::h($k).'" value="'.self::h($v).'">';
-			$h .= '<div class="sl_row"><label><span>Бастап</span><input type="date" name="d1" value="'.self::h($f['d1']).'"></label><label><span>Дейін</span><input type="date" name="d2" value="'.self::h($f['d2']).'"></label></div>';
-			$h .= '<div class="sl_row"><select name="cashier"><option value="">Барлық кассир</option>';
-			foreach ($cashiers as $cid => $cn) $h .= '<option value="'.(int)$cid.'"'.($f['cashier'] == $cid ? ' selected' : '').'>'.self::h($cn).'</option>';
-			$h .= '</select><select name="pm"><option value="">Барлық төлем</option>';
-			foreach (['cash' => 'Қолма-қол', 'qr' => 'Kaspi QR', 'transfer' => 'Карта / аударым', 'mixed' => 'Аралас', 'debt' => 'Қарыз', 'unpaid' => 'Төленбеген'] as $k => $n) $h .= '<option value="'.$k.'"'.($f['pm'] == $k ? ' selected' : '').'>'.$n.'</option>';
-			$h .= '</select></div><div class="sl_row"><select name="ss"><option value="">Барлық күй</option>';
-			foreach (['paid' => 'Төленген', 'returned' => 'Қайтарылды', 'partial' => 'Жартылай қайтарылды', 'debt' => 'Қарыз', 'refused' => 'Бас тарту'] as $k => $n) $h .= '<option value="'.$k.'"'.($f['ss'] == $k ? ' selected' : '').'>'.$n.'</option>';
-			$h .= '</select><input type="search" name="q" value="'.self::h($f['q']).'" placeholder="Чек № не телефон"></div>';
-			$h .= '<div class="sl_row"><button type="submit" class="btn sl_go"><i class="far fa-filter"></i> Көрсету</button><a class="btn btn_cl sl_rs" href="?">Тазалау</a></div></form>';
+			$h .= '<div class="bdr sl_per" data-submit><input type="date" name="d1" value="'.self::h($f['d1']).'" aria-label="Бастап"><input type="date" name="d2" value="'.self::h($f['d2']).'" aria-label="Дейін"></div>';
+			$h .= $sel('cashier', 'Барлық кассир', $cashiers, $f['cashier']);
+			$h .= $sel('pm', 'Барлық төлем', ['cash' => 'Қолма-қол', 'qr' => 'Kaspi QR', 'transfer' => 'Карта / аударым', 'mixed' => 'Аралас', 'debt' => 'Қарыз', 'unpaid' => 'Төленбеген'], $f['pm']);
+			$h .= $sel('ss', 'Барлық күй', ['paid' => 'Төленген', 'returned' => 'Қайтарылды', 'partial' => 'Жартылай қайтарылды', 'debt' => 'Қарыз', 'refused' => 'Бас тарту'], $f['ss']);
+			$h .= '<label class="sl_q"><i class="far fa-search"></i><input type="search" name="q" value="'.self::h($f['q']).'" placeholder="Чек № не телефон" aria-label="Чек № не телефон"></label>';
+			$on = $f['cashier'] || $f['pm'] || $f['ss'] || (string)$f['q'] !== '' || $f['d1'] !== self::today() || $f['d2'] !== self::today();
+			$h .= '<button type="submit" class="sl_go"><i class="far fa-search"></i><span>Көрсету</span></button>';
+			if ($on) $h .= '<a class="sl_rs" href="?" title="Сүзгіні тазалау"><i class="far fa-times"></i><span>Тазалау</span></a>';
+			$h .= '</form>';
 			return $h;
 		}
 
