@@ -220,9 +220,9 @@
 				$(document).on('click', function(){ $('.cr_dd').removeClass('cr_open') })
 			})
 		$(document).ready(function() {
-			$('.pp_total').html('<?=t::w('Total', 'Жалпы')?>: <?=$allorder['total']?> тг');
-			$('.pp_qr').html('QR: <?=$allorder['pay_qr']?> тг');
-			$('.pp_nal').html('<?=t::w('Cash short', 'Нал')?>: <?=$allorder['pay_cash']?> тг');
+			$('.pp_total').html('<?=t::w('Total', 'Жалпы')?>: <?=$allorder['total']?> ₸');
+			$('.pp_qr').html('QR: <?=$allorder['pay_qr']?> ₸');
+			$('.pp_nal').html('<?=t::w('Cash short', 'Нал')?>: <?=$allorder['pay_cash']?> ₸');
 		})
 	</script>
 

@@ -33,7 +33,7 @@
 
          $arr = array(
             'Номер возврата: ' => $return_id,
-            'Сумма: ' => $total.' тг',
+            'Сумма: ' => $total.' ₸',
             'Количество: '	=> $quantity_all.' шт',
             'Продавец: ' => $user['name'],
          );
@@ -112,7 +112,7 @@
             if ($f == 'order_type') return @$types[$v] ?: $v;
             if ($f == 'branch_id') { $b = fun::branch($v); return @$b['name'] ?: $v; }
             if ($f == 'payment_method' || $f == 'prepay_method') return @$pm[$v] ?: $v;
-            if (in_array($f, ['total','pay_qr','pay_cash','pay_prepay','pay_transfer','pay_red','kept_sum','promo_discount'])) return number_format((float)$v, 0, '', ' ').' тг';
+            if (in_array($f, ['total','pay_qr','pay_cash','pay_prepay','pay_transfer','pay_red','kept_sum','promo_discount'])) return number_format((float)$v, 0, '', ' ').' ₸';
             if ($f == 'phone' && strlen(preg_replace('/\D/', '', $v)) == 10) { $p = preg_replace('/\D/', '', $v); return '8 ('.substr($p,0,3).') '.substr($p,3,3).'-'.substr($p,6,2).'-'.substr($p,8,2); }
             return $v;
          };

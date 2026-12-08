@@ -49,7 +49,7 @@ $(document).ready(function() {
             if (nc.length) {
                var sl = card.find('.tp_sl')[0], tf = sl ? getComputedStyle(sl).transform : '' // тип фоны қай жерде тұрғаны
                card.replaceWith(nc)
-               nc.find('.fr_price').mask('# ##0 тг', {reverse: true})
+               nc.find('.fr_price').mask('# ##0 ₸', {reverse: true})
                nc.find('.fr_phone').mask('8 (700) 000-00-00')
                if (window.or_dd) or_dd(nc)
                // Жаңа карточкада тип фоны сол жерден жылжуын жалғастырады (анимация үзілмейді)
@@ -300,7 +300,7 @@ $(document).ready(function() {
                $('.bl_ors .uc_u').html(data)
                // Іздеу нәтижесі де тізімдегі жаңа карточкамен бірдей: маска мен әдемі таңдаулар
                var res = $('.bl_ors .uc_u')
-               res.find('.fr_price').mask('# ##0 тг', {reverse: true})
+               res.find('.fr_price').mask('# ##0 ₸', {reverse: true})
                res.find('.fr_phone').mask('8 (700) 000-00-00')
                if (window.or_dd) or_dd(res.find('.or_card'))
                $('.lazy_img').lazy({effect:"fadeIn", effectTime:300, threshold:0})
@@ -485,7 +485,7 @@ $(document).ready(function() {
       var tot = +w.attr('data-total') || 0, sum = 0, n = 0
       w.find('.or_paid_mx .or_mx_in').each(function(){ var v = +($(this).val() || '').replace(/\D/g, '') || 0; sum += v; if (v) n++ })
       var r = tot - sum
-      w.find('.or_mx_rest b').text((r < 0 ? '−' : '') + Math.abs(r).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ') + ' тг')
+      w.find('.or_mx_rest b').text((r < 0 ? '−' : '') + Math.abs(r).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ') + ' ₸')
       w.find('.or_mx_rest').toggleClass('or_mx_ok_r', r == 0).toggleClass('or_mx_bad', r < 0)
       w.find('.or_mx_ok').toggleClass('or_mx_dis', !(r == 0 && n >= 2))
    }
@@ -514,18 +514,18 @@ $(document).ready(function() {
    })
    $('html').on('click', '.or_mx_back', function (e) { e.stopPropagation(); $(this).closest('.or_paid').removeClass('or_paid_mxon or_paid_cson') })
    // Қолма-қол: клиент берген сома және сдача
-   function or_fmt(n) { return n.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ') + ' тг' }
+   function or_fmt(n) { return n.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ') + ' ₸' }
    function or_cs_calc(w) {
       var tot = +w.attr('data-total') || 0, g = +(w.find('.or_cs_in').val() || '').replace(/\D/g, '') || 0
       var bx = w.find('.or_cs_ch'), ch = g - tot
-      bx.find('b').text(g ? (ch >= 0 ? or_fmt(ch) : '−' + or_fmt(-ch)) : '0 тг')
+      bx.find('b').text(g ? (ch >= 0 ? or_fmt(ch) : '−' + or_fmt(-ch)) : '0 ₸')
       bx.toggleClass('or_mx_ok_r', g > 0 && ch >= 0).toggleClass('or_mx_bad', g > 0 && ch < 0)
    }
    $('html').on('click', '.or_cs_b', function (e) {
       e.stopPropagation()
       var w = $(this).closest('.or_paid')
       w.find('.or_cs_b').removeClass('on'); $(this).addClass('on')
-      w.find('.or_cs_in').val(or_fmt(+$(this).attr('data-v')).replace(' тг', '')); or_cs_calc(w)
+      w.find('.or_cs_in').val(or_fmt(+$(this).attr('data-v')).replace(' ₸', '')); or_cs_calc(w)
    })
    $('html').on('input', '.or_cs_in', function () { var w = $(this).closest('.or_paid'); w.find('.or_cs_b').removeClass('on'); or_cs_calc(w) })
    $('html').on('click', '.or_cs_ok', function (e) {
@@ -551,7 +551,7 @@ function or_ask(o, onOk, onCancel) {
    var sum = o.kind == 'sum', esc = function(t){ return $('<div>').text(t || '').html() }
    var bg = $('<div class="oask_bg"><div class="oask' + (sum ? ' oask_sum' : ' oask_ref') + '">'
       + '<div class="oask_h"><span class="oask_ic"><i class="far ' + (sum ? 'fa-wallet' : 'fa-ban') + '"></i></span><div><b>' + esc(o.title) + '</b>' + (o.text ? '<small>' + esc(o.text) + '</small>' : '') + '</div><span class="oask_x"><i class="far fa-times"></i></span></div>'
-      + (sum ? '<div class="oask_in_w"><input type="tel" class="oask_in" inputmode="numeric" placeholder="0"><span>тг</span></div>'
+      + (sum ? '<div class="oask_in_w"><input type="tel" class="oask_in" inputmode="numeric" placeholder="0"><span>₸</span></div>'
              : '<div class="oask_q"></div><textarea class="oask_in" rows="3" placeholder="Себебін жазыңыз..."></textarea>')
       + '<div class="oask_err"></div><div class="oask_btns"><span class="oask_no">Бас тарту</span><span class="oask_ok">' + esc(o.ok || 'Растау') + '</span></div></div></div>').appendTo('body')
    var inp = bg.find('.oask_in'), fmt = function(v){ v = String(v || '').replace(/\D/g, ''); return v ? (+v).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ') : '' }

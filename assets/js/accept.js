@@ -11,10 +11,10 @@ $(document).ready(function() {
       st = { id: b.attr('data-id'), total: +b.attr('data-total') || 0, unpaid: b.attr('data-unpaid') == '1', red: +b.attr('data-red') || 0, amt: 0, m: '' }
       bg.find('.oacc_num').text(b.attr('data-num'))
       bg.find('.oacc_src').text(b.attr('data-src') || '')
-      bg.find('.oacc_total').text(fmt(st.total) + ' тг')
-      bg.find('.oacc_full').text(fmt(st.total) + ' тг')
+      bg.find('.oacc_total').text(fmt(st.total) + ' ₸')
+      bg.find('.oacc_full').text(fmt(st.total) + ' ₸')
       bg.find('.oacc_red_p').text(st.red)
-      bg.find('.oacc_red_s').text(fmt(st.total + Math.round(st.total * st.red / 100)) + ' тг')
+      bg.find('.oacc_red_s').text(fmt(st.total + Math.round(st.total * st.red / 100)) + ' ₸')
       bg.find('.oacc_in, .oacc_mx_in').val('')
       bg.find('.oacc_err').text('')
       bg.find('.oacc_print').addClass('oacc_pr_on')
@@ -43,14 +43,14 @@ $(document).ready(function() {
    function mx_sum() { var s = 0, n = 0; bg.find('.oacc_mx_in').each(function(){ var v = num($(this).val()); s += v; if (v) n++ }); return { s: s, n: n } }
    function mx_calc() {
       var r = st.amt - mx_sum().s, el = bg.find('.oacc_mx_rest')
-      el.find('b').text((r < 0 ? '−' : '') + fmt(Math.abs(r)) + ' тг')
+      el.find('b').text((r < 0 ? '−' : '') + fmt(Math.abs(r)) + ' ₸')
       el.toggleClass('oacc_ok_r', r == 0).toggleClass('oacc_bad', r < 0)
    }
    function draw() {
       box.toggleClass('oacc_m_on', st.amt > 0)
       bg.find('.oacc_red').toggleClass('oacc_dis', !(st.red > 0 && st.amt == st.total))
       var rl = bg.find('.oacc_rest_l'), rb = bg.find('.oacc_rest_s'), rest = st.total - st.amt
-      rl.text(rl.attr('data-t2')); rb.text(fmt(rest) + ' тг'); bg.find('.oacc_rest').toggleClass('dsp_n', rest <= 0)
+      rl.text(rl.attr('data-t2')); rb.text(fmt(rest) + ' ₸'); bg.find('.oacc_rest').toggleClass('dsp_n', rest <= 0)
       if (st.m == 'mix') mx_calc()
       bg.find('.oacc_err').text('')
    }

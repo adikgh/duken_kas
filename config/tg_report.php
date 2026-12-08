@@ -46,7 +46,7 @@ if (!function_exists('tg_report_send')) {
 	}
 
 	function tgr_h($s) { return htmlspecialchars((string)$s, ENT_QUOTES, 'UTF-8'); }
-	function tgr_money($v) { $v = (int)$v; return ($v < 0 ? '−' : '') . number_format(abs($v), 0, '', ' ') . ' тг'; }
+	function tgr_money($v) { $v = (int)$v; return ($v < 0 ? '−' : '') . number_format(abs($v), 0, '', ' ') . ' ₸'; }
 	function tgr_date($d) { $t = strtotime((string)$d); return $t ? date('d.m.Y', $t) : tgr_h($d); }
 
 	// Тақырып: эмодзи + атауы, компания (· точка), күн

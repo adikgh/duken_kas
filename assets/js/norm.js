@@ -32,7 +32,7 @@ $(document).ready(function() {
 	$('.fr_code').mask('0000');
 	$('.fr_code1').mask('0');
 	$('.fr_age').mask('00');
-	$('.fr_price').mask('# ##0 тг', {reverse: true});
+	$('.fr_price').mask('# ##0 ₸', {reverse: true});
 	$('.fr_number').mask('# ##0', {reverse: true});
 	$('.fr_number2').mask('#0', {reverse: true});
 	$('.fr_number3').mask('# ##0 шт', {reverse: true});
@@ -45,7 +45,7 @@ $(document).ready(function() {
 		else $(this).attr('data-sel',0)
 	});
 	$('html').on('input', 'input[type*="tel"]', function() {
-		var val = $(this).val().replace(/_/g, '').replace(/ /g, '').replace(/-/g, '').replace(/\(/g, '').replace(/\)/g, '').replace(/\+/g, '').replace(/тг/g, '').replace(/шт/g, '').replace(/\./g, '')
+		var val = $(this).val().replace(/_/g, '').replace(/ /g, '').replace(/-/g, '').replace(/\(/g, '').replace(/\)/g, '').replace(/\+/g, '').replace(/₸/g, '').replace(/шт/g, '').replace(/\./g, '')
 		$(this).attr('data-val', val)
 		if ($(this).attr('data-lenght') <= val.length) $(this).attr('data-sel', 1)
 		else $(this).attr('data-sel',0)

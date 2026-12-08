@@ -22,8 +22,8 @@
 		}
 
 		public static function h($v) { return htmlspecialchars((string)$v, ENT_QUOTES, 'UTF-8'); }
-		public static function money($n) { return number_format((int)$n, 0, '', ' ').' тг'; }
-		public static function signed($n) { $n = (int)$n; return ($n > 0 ? '+' : ($n < 0 ? '−' : '')).number_format(abs($n), 0, '', ' ').' тг'; }
+		public static function money($n) { return number_format((int)$n, 0, '', ' ').' ₸'; }
+		public static function signed($n) { $n = (int)$n; return ($n > 0 ? '+' : ($n < 0 ? '−' : '')).number_format(abs($n), 0, '', ' ').' ₸'; }
 
 		// CSRF (сессияда): беттегі data-csrf → POST csrf
 		public static function csrf() {

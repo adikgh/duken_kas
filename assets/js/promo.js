@@ -7,9 +7,9 @@ $(function () {
    window.promo_set = function () {}
    if (!box.length) return
    var tot = $('.cashbox_pay_btotol_c'), cur = 0 // қазір шегерілген жеңілдік
-   var tg = function (n) { return String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ' ') + ' тг' }
+   var tg = function (n) { return String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ' ') + ' ₸' }
    function pct() { return Number(box.find('.form_im_slo_act').attr('data-pct')) || 0 }
-   // «Жеңілдік» (data-type -1): кассир өзі жазады, % не тг (тағам сомасынан аспайды)
+   // «Жеңілдік» (data-type -1): кассир өзі жазады, % не ₸ (тағам сомасынан аспайды)
    function cust() { return box.find('.form_im_slo_act').attr('data-type') == '-1' }
    function rd_mode() { return box.find('.rd_mode').attr('data-val') == 'amt' ? 'amt' : 'pct' }
    function rd_val() { var v = parseFloat(String(box.find('.rd_val').val() || '').replace(/\s/g, '').replace(',', '.')); return isFinite(v) && v > 0 ? v : 0 }
@@ -33,9 +33,9 @@ $(function () {
       if (red_on) red.click()
       var s = (Number(tot.attr('data-val')) || 0) + cur - want
       cur = want
-      tot.attr('data-val', s).html(s + ' тг')
-      $('.cashbox_pay_bsemt').html(s + ' тг')
-      $('.btype_cash').html(s + ' тг').attr('data-val', s)
+      tot.attr('data-val', s).html(s + ' ₸')
+      $('.cashbox_pay_bsemt').html(s + ' ₸')
+      $('.btype_cash').html(s + ' ₸').attr('data-val', s)
       if (red_on) red.click()
       $('.btype_qr').trigger('input')
       $(document).trigger('promo:after')
@@ -55,7 +55,7 @@ $(function () {
       var m = $(this).attr('data-m') == 'amt' ? 'amt' : 'pct'
       box.find('.rd_mode').attr('data-val', m)
       box.find('.rd_unit').text(m == 'amt' ? '₸' : '%')
-      box.find('.rd_val').attr('placeholder', m == 'amt' ? 'Жеңілдік, тг' : 'Жеңілдік, %')
+      box.find('.rd_val').attr('placeholder', m == 'amt' ? 'Жеңілдік, ₸' : 'Жеңілдік, %')
       apply()
    })
    box.on('input', '.rd_val', function () { this.value = this.value.replace(/[^\d.,]/g, ''); apply() })

@@ -132,7 +132,7 @@
 			return self::amount($company, $food - (int)$pay_cashback - (int)$gift_discount - self::promo_disc($order_id), $food);
 		}
 
-		// Сыйлық тағамын тапсырысқа 0 тг болып қосу / алып тастау
+		// Сыйлық тағамын тапсырысқа 0 ₸ болып қосу / алып тастау
 		private static function gift_item($order_id, $product_id, $qty, $on) {
 			$order_id = (int)$order_id; $product_id = (int)$product_id; $qty = max(1, (int)$qty);
 			if (!$product_id) return;
@@ -320,7 +320,7 @@
 			}
 			return $res;
 		}
-		// Ақылы тағамдар сомасы (0 тг сыйлық тағамдарынсыз)
+		// Ақылы тағамдар сомасы (0 ₸ сыйлық тағамдарынсыз)
 		public static function food_sum_paid($order_id) { return $order_id ? self::food_sum($order_id) : 0; }
 
 		// Кассада тапсырыс сақталғанда: кэшбэкпен төлеу сомасы және сыйлық белгісі.
@@ -336,7 +336,7 @@
 			$info = self::client_info($company, $cl, $order_id);
 			$g = mysqli_fetch_assoc(db::query("select * from company_client_gift where order_id = '$order_id' limit 1"));
 
-			// Сыйлық: деңгей бойынша тағам 0 тг болып қосылады не жеңілдік жазылады
+			// Сыйлық: деңгей бойынша тағам 0 ₸ болып қосылады не жеңілдік жазылады
 			$tier = $info['gift_due'] ? self::tier_for($company, $info['gift_k']) : null;
 			if ($cl && $tier && $want_gift) {
 				$disc = self::tier_discount($tier, self::food_sum($order_id));
@@ -375,5 +375,5 @@
 			return self::move($company, $c['id'], null, 'manual', $amount, 0, 0, mb_substr(trim((string)$note), 0, 255), $staff_id);
 		}
 
-		public static function tg($v) { return number_format((int)$v, 0, '', ' ').' тг'; }
+		public static function tg($v) { return number_format((int)$v, 0, '', ' ').' ₸'; }
 	}

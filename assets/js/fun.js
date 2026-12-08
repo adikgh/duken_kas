@@ -101,13 +101,13 @@ window.hscroll = function (sel) {
 /* ₸ белгісі негізгі саннан кіші (75%): мәтіндегі ₸ <span class="tg_sym">-ге оралады (2026-11-20, user) */
 ;(function(){
 	var SKIP = /^(SCRIPT|STYLE|TEXTAREA|SELECT|OPTION|INPUT|NOSCRIPT|TITLE)$/;
-	var TG = /\d\s?тг(?![а-яёәіңғүұқөһ])/i, TG_ALL = /(\d)\s?тг(?![а-яёәіңғүұқөһ])/gi;
+	var TG = /\d\s?₸(?![а-яёәіңғүұқөһ])/i, TG_ALL = /(\d)\s?₸(?![а-яёәіңғүұқөһ])/gi;
 	function wrap(root){
 		if (!root || !document.createTreeWalker) return;
 		var w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null, false), list = [], n;
 		while ((n = w.nextNode())) {
 			var p = n.parentNode;
-			if (TG.test(n.nodeValue) && p && !SKIP.test(p.nodeName)) n.nodeValue = n.nodeValue.replace(TG_ALL, '$1 ₸');   /* «1500 тг» → «1500 ₸» (бір белгі) */
+			if (TG.test(n.nodeValue) && p && !SKIP.test(p.nodeName)) n.nodeValue = n.nodeValue.replace(TG_ALL, '$1 ₸');   /* «1500 ₸» → «1500 ₸» (бір белгі) */
 			if (n.nodeValue.indexOf('₸') < 0) continue;
 			if (!p || SKIP.test(p.nodeName) || p.isContentEditable || (p.classList && p.classList.contains('tg_sym'))) continue;
 			list.push(n);

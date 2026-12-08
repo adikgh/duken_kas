@@ -118,7 +118,7 @@ $(document).ready(function() {
 	$('html').on('input', '.cashbox_pr', function () {
 		btn = $(this)
       sum = btn.attr('data-val') * btn.parents('.uc_ui').attr('data-qn')
-      btn.parent().siblings('.cashbox_sum').html(sum + ' тг')
+      btn.parent().siblings('.cashbox_sum').html(sum + ' ₸')
 
       $.ajax({
          url: "/return/get.php?cashbox_pr",
@@ -131,7 +131,7 @@ $(document).ready(function() {
          success: function(data){
             
             total = $('.cashbox_total').attr('data-total') - btn.parents('.uc_ui').attr('data-sum') + sum
-            $('.cashbox_total').html(total + ' тг')
+            $('.cashbox_total').html(total + ' ₸')
 
             btn.parents('.uc_ui').attr('data-pr', btn.attr('data-val'))
             btn.parents('.uc_ui').attr('data-sum', sum)
@@ -160,10 +160,10 @@ $(document).ready(function() {
          success: function(data){ 
             if (data == 'yes') {
                sum = btn.attr('data-val') * btn.parents('.uc_ui').attr('data-pr')
-               btn.parent().siblings('.cashbox_sum').html(sum + ' тг')
+               btn.parent().siblings('.cashbox_sum').html(sum + ' ₸')
 
                total = $('.cashbox_total').attr('data-total') - btn.parents('.uc_ui').attr('data-sum') + sum
-               $('.cashbox_total').html(total + ' тг')
+               $('.cashbox_total').html(total + ' ₸')
    
                btn.parents('.uc_ui').attr('data-qn', btn.attr('data-val'))
                btn.parents('.uc_ui').attr('data-sum', sum)

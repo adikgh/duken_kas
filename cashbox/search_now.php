@@ -21,7 +21,7 @@
 	$today = db::query("select o.* $base and o.ins_dt between '$start_cdate' and '$end_cdate' order by o.ins_dt desc limit 5");
 	$prev = db::query("select o.* $base and o.ins_dt < '$start_cdate' order by o.ins_dt desc limit 3");
 
-	$sum = function ($v) { return number_format((int)$v, 0, '', ' ').' тг'; };
+	$sum = function ($v) { return number_format((int)$v, 0, '', ' ').' ₸'; };
 	$items = function ($id) {
 		$r = []; $n = 0;
 		$q = db::query("select p.name_kz, p.name_ru, op.quantity from retail_orders_products op left join product p on p.id = op.product_id where op.order_id = '".(int)$id."' order by op.id asc");

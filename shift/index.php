@@ -4,7 +4,7 @@
 	if (!$user_id) header('location: /');
 
 	include __DIR__.'/lib.php';
-	$money = function($n) { return number_format((int)$n, 0, '', ' ').' тг'; };
+	$money = function($n) { return number_format((int)$n, 0, '', ' ').' ₸'; };
 	$h = function($v) { return shl::h($v); };
 
 	// Смена: 005_shift_cash.sql бар болса — ашу/жабу (бастапқы ақша, енгізу/алу), болмаса ескі жасырын смена
@@ -146,13 +146,13 @@
 							<? foreach (shl::DENOMS as $d): ?>
 								<label class="sh_cnt_i"><b><?=number_format($d, 0, '', ' ')?></b><input type="text" inputmode="numeric" class="sh_dn" data-d="<?=$d?>" placeholder="0"><em>0</em></label>
 							<? endforeach ?>
-							<div class="sh_cnt_s"><?=t::w('Counter total', 'Жиыны')?>: <span class="sh_cnt_sum">0</span> тг</div>
+							<div class="sh_cnt_s"><?=t::w('Counter total', 'Жиыны')?>: <span class="sh_cnt_sum">0</span> ₸</div>
 						</div>
 					</details>
-					<div class="sh_diff"><span><?=t::w('Difference', 'Айырма')?></span><b class="sh_diff_v">0 тг</b></div>
+					<div class="sh_diff"><span><?=t::w('Difference', 'Айырма')?></span><b class="sh_diff_v">0 ₸</b></div>
 					<div class="form_im" style="margin-top:14px">
 						<div class="form_span"><?=t::w('Shift comment', 'Пікір (міндетті емес):')?></div>
-						<input type="text" class="form_txt sh_comment" placeholder="<?=t::w('Shift comment example', 'Мысалы: кассада 2 000 тг артық')?>">
+						<input type="text" class="form_txt sh_comment" placeholder="<?=t::w('Shift comment example', 'Мысалы: кассада 2 000 ₸ артық')?>">
 						<i class="fal fa-comment-alt form_icon"></i>
 					</div>
 					<div class="btn sh_close_btn"><i class="far fa-check"></i><span><?=t::w('Close shift', 'Сменді жабу')?></span></div>
@@ -194,7 +194,7 @@
 					<div class="sh_close">
 						<div class="form_im">
 							<div class="form_span"><?=t::w('Shift comment', 'Пікір (міндетті емес):')?></div>
-							<input type="text" class="form_txt sh_comment" placeholder="<?=t::w('Shift comment example', 'Мысалы: кассада 2 000 тг артық')?>">
+							<input type="text" class="form_txt sh_comment" placeholder="<?=t::w('Shift comment example', 'Мысалы: кассада 2 000 ₸ артық')?>">
 							<i class="fal fa-comment-alt form_icon"></i>
 						</div>
 						<div class="btn sh_close_btn sh_close_old" data-start="<?=$sh_start?>" data-end="<?=$sh_end?>"><i class="far fa-check"></i><span><?=t::w('Close shift', 'Сменді жабу')?></span></div>
@@ -228,7 +228,7 @@
 	<script>
 		function shMsg(m){ (window.mess || alert)(m) }
 		function shNum(v){ return parseInt(String(v).replace(/\D/g, ''), 10) || 0 }
-		function shFmt(n){ return (n < 0 ? '−' : '') + String(Math.abs(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ' ') + ' тг' }
+		function shFmt(n){ return (n < 0 ? '−' : '') + String(Math.abs(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ' ') + ' ₸' }
 		function shPost(url, data, ok, btn, warn){
 			var f = new FormData(); for (var k in data) f.append(k, data[k])
 			if (btn) btn.classList.add('sh_busy')

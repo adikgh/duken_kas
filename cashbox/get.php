@@ -416,7 +416,7 @@
       if (isset($_POST['promo'])) {
          require_once "../config/promo.php";
          if (promo::on()) {
-            if ($rd) { // қолмен жеңілдік: тағам сомасынан % не тг (сомадан аспайды)
+            if ($rd) { // қолмен жеңілдік: тағам сомасынан % не ₸ (сомадан аспайды)
                $rd_food = promo::food_sum($id);
                $pr_disc = $rd['m'] == 'pct' ? promo::calc($rd_food, $rd['v']) : min($rd_food, (int)round($rd['v']));
                stk::q("update retail_orders set promo_id = NULL, promo_name = ?, promo_percent = ?, promo_discount = ? where id = ?", ['Жеңілдік', $rd['m'] == 'pct' ? (float)$rd['v'] : 0.0, $pr_disc, (int)$id]);
@@ -499,7 +499,7 @@
       if ($type != 'ubd' && $cmp['chat_send'] == 1) {
          $chat_id = $cmp['chat_id'];
          $tg = function ($v) { return htmlspecialchars(trim(strip_tags((string)$v)), ENT_QUOTES, 'UTF-8'); };
-         $tg_sum = function ($v) { return number_format((int)$v, 0, '', ' ').' тг'; };
+         $tg_sum = function ($v) { return number_format((int)$v, 0, '', ' ').' ₸'; };
          $pm_names = ['transfer' => 'Аударым', 'qr' => 'Kaspi QR', 'cash' => 'Қолма-қол', 'red' => 'RED', 'mix' => 'Аралас', 'mixed' => 'Аралас', 'debt' => 'Қарыз', 'unpaid' => 'Төленбеген'];
          $branch_d = $order_branch ? fun::branch($order_branch) : null;
          $branch_cnt = mysqli_num_rows(db::query("select id from company_branch where company_id = '".(int)$cmp['id']."'"));

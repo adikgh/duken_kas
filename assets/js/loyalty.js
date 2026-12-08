@@ -5,7 +5,7 @@ $(function () {
    if (!box.length) return
    var info = null, cb_on = false, cb_amt = 0, gift_on = false, gd_amt = 0, last_ph = ''
    var esc = function (t) { return $('<i>').text(t || '').html() }
-   var tg = function (n) { return String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ' ') + ' тг' }
+   var tg = function (n) { return String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ' ') + ' ₸' }
    var tot = $('.cashbox_pay_btotol_c')
 
    // Жалпы сомаға қосу/азайту (RED қосулы болса, алдымен өшіріп, кейін қайта қосамыз)
@@ -13,9 +13,9 @@ $(function () {
       var red = $('.form_im_slo_red'), red_on = red.hasClass('form_im_slo_act')
       if (red_on) red.click()
       var s = (Number(tot.attr('data-val')) || 0) + d
-      tot.attr('data-val', s).html(s + ' тг')
-      $('.cashbox_pay_bsemt').html(s + ' тг')
-      $('.btype_cash').html(s + ' тг').attr('data-val', s)
+      tot.attr('data-val', s).html(s + ' ₸')
+      $('.cashbox_pay_bsemt').html(s + ' ₸')
+      $('.btype_cash').html(s + ' ₸').attr('data-val', s)
       if (red_on) red.click()
       $('.btype_qr').trigger('input')
    }
@@ -62,7 +62,7 @@ $(function () {
       if (info.gift) {
          if (info.gift_due) {
             h += '<div class="lc_gift_due"><i class="far fa-gift"></i> ' + info.gift_k + w('-th order: gift', '-шы тапсырыс. Сыйлық') + ': <b>' + esc(info.gift_name) + '</b>'
-            if (info.gift_product) h += '<small>' + w('The gift is added to the order at 0 tg', 'Сыйлық тапсырысқа 0 тг болып қосылады') + '</small>'
+            if (info.gift_product) h += '<small>' + w('The gift is added to the order at 0 tg', 'Сыйлық тапсырысқа 0 ₸ болып қосылады') + '</small>'
             else if (info.gift_discount > 0) h += '<small>' + w('Discount', 'Жеңілдік') + ' −' + tg(info.gift_discount) + '</small>'
             h += '</div>'
             h += '<div class="form_im_slo"><div class="form_im_slo_i lc_gift ' + (gift_on ? 'form_im_slo_act' : '') + '"><i class="far fa-gift pay_ic"></i>' + w('Give the gift', 'Сыйлықты беру') + (gd_amt ? ' −' + tg(gd_amt) : '') + '</div></div>'

@@ -18,7 +18,7 @@
 			</div>
 			<div class="oacc_in_w oacc_custom">
 				<input type="tel" class="oacc_in" inputmode="numeric" placeholder="<?=t::w('Other amount', 'Басқа сома')?>">
-				<span>тг</span>
+				<span>₸</span>
 			</div>
 
 			<div class="oacc_m">
@@ -34,7 +34,7 @@
 					<div class="oacc_mx_r"><span><i class="far fa-qrcode"></i>Kaspi QR</span><input type="tel" class="oacc_mx_in" data-k="qr" placeholder="0" inputmode="numeric"></div>
 					<div class="oacc_mx_r"><span><i class="far fa-exchange-alt"></i><?=t::w('Transfer', 'Аударым')?></span><input type="tel" class="oacc_mx_in" data-k="transfer" placeholder="0" inputmode="numeric"></div>
 					<div class="oacc_mx_r"><span><i class="far fa-money-bill-wave"></i><?=t::w('Cash', 'Қолма-қол')?></span><input type="tel" class="oacc_mx_in" data-k="cash" placeholder="0" inputmode="numeric"></div>
-					<div class="oacc_mx_rest"><span><?=t::w('Left', 'Қалды')?>:</span> <b>0 тг</b></div>
+					<div class="oacc_mx_rest"><span><?=t::w('Left', 'Қалды')?>:</span> <b>0 ₸</b></div>
 				</div>
 			</div>
 

@@ -11,7 +11,7 @@
     <? while ($product_d = mysqli_fetch_assoc($product)): ?>
         <? $kgp = @$product_d['unit'] === 'kg'; ?><div class="hup_rcbi cashbox_add" data-oid="<?=$cashbox_id?>" data-id="<?=$product_d['id']?>"<?=($kgp ? ' data-kg="'.(int)$product_d['price'].'" data-nm="'.htmlspecialchars(strip_tags((string)$product_d['name_kz'])).'"' : '')?><?=(!empty($product_d['description']) ? ' data-desc="'.htmlspecialchars($product_d['description']).'"' : '')?>>
             <div class=""><?=(!empty($product_d['img']) ? '<img class="kph_img" loading="lazy" alt="" src="'.(preg_match('~^https?://~', $product_d['img']) ? htmlspecialchars($product_d['img']) : $pr_img_url.rawurlencode($product_d['img'])).'" onerror="this.remove()">' : '')?><?=$product_d['name_kz']?></div>
-            <div class=""><?=$product_d['price']?> тг<?=($kgp ? '/'.t::w('kg', 'кг') : '')?></div>
+            <div class=""><?=$product_d['price']?> ₸<?=($kgp ? '/'.t::w('kg', 'кг') : '')?></div>
         </div>
     <? endwhile ?>
 
@@ -27,8 +27,8 @@ if (isset($_GET['search'])):
     if ($q === '') exit();
     $q_sql = mysqli_real_escape_string(db::$connect, addcslashes($q, '%_'));
     $company_sql = mysqli_real_escape_string(db::$connect, $company);
-    // Бағасы бойынша іздеу: жазылған мәтіндегі сандар (бос орын, «тг» есепке алынбайды)
-    $q_digits = preg_match('/^[\d\s]+(тг|₸)?$/u', $q) ? preg_replace('/\D+/', '', $q) : '';
+    // Бағасы бойынша іздеу: жазылған мәтіндегі сандар (бос орын, «₸» есепке алынбайды)
+    $q_digits = preg_match('/^[\d\s]+(₸|₸)?$/u', $q) ? preg_replace('/\D+/', '', $q) : '';
     $price_sql = $q_digits !== '' ? " or p.price like '%$q_digits%'" : '';
     // Артикул мен штрихкод бойынша да іздейді (004_barcode.sql); дәл штрихкод сәйкес келсе — тізімнің басында
     require_once "../config/barcode.php";
@@ -61,7 +61,7 @@ if (isset($_GET['search'])):
         <? foreach ($found as $product_d): ?>
             <? $kgp = @$product_d['unit'] === 'kg'; ?><div class="hup_rcbi cashbox_add" data-oid="<?=$cashbox_id?>" data-id="<?=$product_d['id']?>"<?=($kgp ? ' data-kg="'.(int)$product_d['price'].'" data-nm="'.htmlspecialchars(strip_tags((string)$product_d['name_kz'])).'"' : '')?><?=(!empty($product_d['description']) ? ' data-desc="'.htmlspecialchars($product_d['description']).'"' : '')?>>
                 <div class=""><?=(!empty($product_d['img']) ? '<img class="kph_img" loading="lazy" alt="" src="'.(preg_match('~^https?://~', $product_d['img']) ? htmlspecialchars($product_d['img']) : $pr_img_url.rawurlencode($product_d['img'])).'" onerror="this.remove()">' : '')?><?=$product_d['name_kz']?></div>
-                <div class=""><?=$product_d['price']?> тг<?=($kgp ? '/'.t::w('kg', 'кг') : '')?></div>
+                <div class=""><?=$product_d['price']?> ₸<?=($kgp ? '/'.t::w('kg', 'кг') : '')?></div>
             </div>
         <? endforeach ?>
     <? else: ?>

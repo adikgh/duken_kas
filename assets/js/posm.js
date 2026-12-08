@@ -7,7 +7,7 @@ jQuery(function ($) {
 	var page = /^\/cashbox/.test(path) ? 'cashbox' : /^\/orders/.test(path) ? 'orders' : /^\/shift/.test(path) ? 'shift' : 'other'
 	document.body.classList.add('posm_pg_' + page)
 	var T = function (k, d) { return (typeof w == 'function') ? w(k, d) : d }
-	var fmt = function (n) { return String(Math.round(Number(n) || 0)).replace(/\B(?=(\d{3})+(?!\d))/g, ' ') + ' тг' }
+	var fmt = function (n) { return String(Math.round(Number(n) || 0)).replace(/\B(?=(\d{3})+(?!\d))/g, ' ') + ' ₸' }
 
 	// ---------- Ортақ терезе ----------
 	var $bd = $('<div class="posm_bd"></div>').appendTo('body'), openSheet = null
@@ -108,7 +108,7 @@ jQuery(function ($) {
 		$cart.append($('.cash_bl1').first())
 
 		// Себет батырмасы
-		var $bar = $('<div class="posm_cbar posm_cbar_off"><div class="posm_cbar_ic"><i class="fas fa-shopping-basket"></i><span class="posm_cbar_n">0</span></div><div class="posm_cbar_t"><small>' + T('Cart', 'Себет') + '</small><b class="posm_cbar_s">0 тг</b></div><div class="posm_cbar_go"><span>' + T('Next', 'Әрі қарай') + '</span><i class="far fa-arrow-right"></i></div></div>').appendTo('body')
+		var $bar = $('<div class="posm_cbar posm_cbar_off"><div class="posm_cbar_ic"><i class="fas fa-shopping-basket"></i><span class="posm_cbar_n">0</span></div><div class="posm_cbar_t"><small>' + T('Cart', 'Себет') + '</small><b class="posm_cbar_s">0 ₸</b></div><div class="posm_cbar_go"><span>' + T('Next', 'Әрі қарай') + '</span><i class="far fa-arrow-right"></i></div></div>').appendTo('body')
 		$bar.on('click', function () { open($cart) })
 
 		var lastN = -1

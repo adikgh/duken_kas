@@ -47,8 +47,8 @@
 		// 10.00 → 10, 7.50 → 7.5
 		public static function pct($v) { return rtrim(rtrim(number_format((float)$v, 2, '.', ''), '0'), '.'); }
 
-		// «Атауы −10%» (кассадағы тг жеңілдігінде тек атауы)
-		public static function label($name, $pct) { return trim((string)$name).((float)$pct > 0 ? ' −'.self::pct($pct).'%' : ''); } // 0% — сомамен (тг) берілген жеңілдік
+		// «Атауы −10%» (кассадағы ₸ жеңілдігінде тек атауы)
+		public static function label($name, $pct) { return trim((string)$name).((float)$pct > 0 ? ' −'.self::pct($pct).'%' : ''); } // 0% — сомамен (₸) берілген жеңілдік
 
 		public static function calc($food, $pct) { return max(0, (int)round((int)$food * (float)$pct / 100)); }
 

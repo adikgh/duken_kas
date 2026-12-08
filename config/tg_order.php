@@ -17,7 +17,7 @@ if (!function_exists('tg_order_send')) {
 		$o = tg_order_row("SELECT * FROM retail_orders WHERE id = '$id' LIMIT 1");
 		if (!$o) return '';
 		$tg = function ($v) { return htmlspecialchars(trim(strip_tags((string)$v)), ENT_QUOTES, 'UTF-8'); };
-		$sum = function ($v) { return number_format((int)$v, 0, '', ' ').' тг'; };
+		$sum = function ($v) { return number_format((int)$v, 0, '', ' ').' ₸'; };
 		$g = function ($k) use ($o) { return array_key_exists($k, $o) ? $o[$k] : null; };
 		$pm_names = ['transfer' => 'Аударым', 'qr' => 'Kaspi QR', 'cash' => 'Қолма-қол', 'red' => 'RED', 'mix' => 'Аралас', 'mixed' => 'Аралас', 'unpaid' => 'Төленбеген'];
 

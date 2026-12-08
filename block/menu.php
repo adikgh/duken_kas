@@ -36,7 +36,7 @@
 										<a class="mc_dd_i <?=(($menu_name=='cashbox' && $mc_no == @$_SESSION['cart_no']) ? 'mc_dd_cur' : '')?>" href="/cashbox/?cart=<?=$mc_no?>">
 											<b><?=t::w('Kassa', 'Касса')?>-<?=$mc_no?></b>
 											<span><?=((int)$mc_d['cnt'] ? (int)$mc_d['cnt'].' '.t::w('Kassa items', 'тағам') : t::w('empty', 'бос'))?></span>
-											<em><?=((int)$mc_d['cnt'] ? number_format((int)$mc_d['total'], 0, '', ' ').' тг' : '')?></em>
+											<em><?=((int)$mc_d['cnt'] ? number_format((int)$mc_d['total'], 0, '', ' ').' ₸' : '')?></em>
 										</a>
 									<? endforeach ?>
 								</div>

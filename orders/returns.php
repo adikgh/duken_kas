@@ -4,7 +4,7 @@
 	require_once "../config/retail_return.php";
 	$menu_name = 'orders';
 	$h = function ($v) { return htmlspecialchars((string)$v, ENT_QUOTES, 'UTF-8'); };
-	$m = function ($v) { return number_format((float)$v, 0, '', ' ').' тг'; };
+	$m = function ($v) { return number_format((float)$v, 0, '', ' ').' ₸'; };
 	$own_br = (int)@$user_right['branch_id'];
 	$day = preg_match('/^\d{4}-\d{2}-\d{2}$/', (string)@$_GET['time']) ? $_GET['time'] : '';
 	$from = $day ? date('Y-m-d 06:00:00', strtotime($day)) : $start_cdate;

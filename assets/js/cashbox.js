@@ -37,7 +37,7 @@ $(document).ready(function() {
 	// Опт: кг тағамның салмағын сұрау (1 кг бағасы × салмақ = сома). ok(kg) — сан, бас тартса шақырылмайды.
 	function kg_ask(nm, per_kg, cur, ok) {
 		$('.kg_pop').remove()
-		var fmt = function (n) { return String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ' ') + ' тг' }
+		var fmt = function (n) { return String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ' ') + ' ₸' }
 		var p = $('<div class="kg_pop" role="dialog" aria-modal="true"><div class="kg_box"><div class="kg_t"></div><div class="kg_s"></div>'
 			+ '<label class="kg_l"><input type="text" inputmode="decimal" class="kg_in" autocomplete="off"><span>' + w('kg', 'кг') + '</span></label>'
 			+ '<div class="kg_sum"></div><div class="kg_btns"><button type="button" class="btn btn_cl kg_no">' + w('Cancel', 'Болдырмау') + '</button>'
@@ -351,7 +351,7 @@ $(document).ready(function() {
 
    // ---------- Нампад терезесі (сан, баға, жеңілдік, PIN) ----------
    // o: { t, s, val, tabs: [{k, l, u}], tab, pin, sum(v, tab) → мәтін, ok(v, tab), del: {l, fn} }
-   var np_fmt = function (n) { return String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ' ') + ' тг' }
+   var np_fmt = function (n) { return String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ' ') + ' ₸' }
    function np_ask(o) {
       $('.kg_pop').remove()
       var tab = o.tab || (o.tabs ? o.tabs[0].k : ''), u = ''
@@ -409,7 +409,7 @@ $(document).ready(function() {
       var row = $(this).closest('.uc_ui'), id = row.attr('data-id'), base = Number(row.attr('data-pr0')) || 0, cur = Number(row.attr('data-pr')) || 0, qn = Number(row.attr('data-qn')) || 1
       var np = function (v, tab) { var p = tab == 'price' ? Math.round(v) : (tab == 'pct' ? base - Math.round(base * Math.min(v, 100) / 100) : base - Math.round(v)); return Math.max(0, p) }
       np_ask({ t: row.attr('data-nm'), s: w('Base price', 'Бастапқы баға') + ': ' + np_fmt(base) + (cur != base ? ' · ' + w('now', 'қазір') + ' ' + np_fmt(cur) : ''),
-         tabs: [{ k: 'price', l: w('Price', 'Баға'), u: 'тг' }, { k: 'pct', l: w('Discount %', 'Жеңілдік %'), u: '%' }, { k: 'amt', l: w('Discount тг', 'Жеңілдік тг'), u: 'тг' }],
+         tabs: [{ k: 'price', l: w('Price', 'Баға'), u: '₸' }, { k: 'pct', l: w('Discount %', 'Жеңілдік %'), u: '%' }, { k: 'amt', l: w('Discount ₸', 'Жеңілдік ₸'), u: '₸' }],
          tab: 'pct', val: '',
          sum: function (v, tab) { if ((tab == 'pct' && v > 100) || (tab == 'amt' && v > base)) return w('Too big', 'Тым көп'); var p = np(v, tab); return w('New price', 'Жаңа баға') + ': ' + np_fmt(p) + (qn > 1 ? ' × ' + qn + ' = ' + np_fmt(p * qn) : '') },
          ok: function (v, tab) { perm_post('/cashbox/get.php?cashbox_pr', { id: id, mode: tab, val: v }, cart_refresh) } })
@@ -466,11 +466,11 @@ $(document).ready(function() {
 
    //    $(this).parent().attr('data-val', $(this).attr('data-val'))
 
-   //    // $('.cashbox_pay_btype .btype_qr input').val(total + ' тг')
+   //    // $('.cashbox_pay_btype .btype_qr input').val(total + ' ₸')
    //    // $('.cashbox_pay_btype .btype_qr input').attr('data-val', total)
 
    //    $('.cashbox_total').attr('data-total', total)
-   //    $('.cashbox_total').html(total + ' тг')
+   //    $('.cashbox_total').html(total + ' ₸')
 
    //    console.log(total);
 	// })
@@ -484,7 +484,7 @@ $(document).ready(function() {
 
    //    // $(this).parent().attr('data-val', $(this).attr('data-val'))
    //    $('.cashbox_total').attr('data-total', total)
-   //    $('.cashbox_total').html(total + ' тг')
+   //    $('.cashbox_total').html(total + ' ₸')
 
    //    console.log(total);
 	// })
@@ -494,10 +494,10 @@ $(document).ready(function() {
 
    //    if (total > 0) {
    //       $('.cashbox_total').attr('data-total', total)
-   //       $('.cashbox_total').html(total + ' тг')
+   //       $('.cashbox_total').html(total + ' ₸')
    //    } else {
    //       $('.cashbox_total').attr('data-total', 0)
-   //       $('.cashbox_total').html(0 + ' тг')
+   //       $('.cashbox_total').html(0 + ' ₸')
    //    }
 
    //    console.log(total);
@@ -525,28 +525,28 @@ $(document).ready(function() {
    //    $('.cashbox_pay_btype .form_im input').val('')
    //    $('.cashbox_pay_btype .form_im input').attr('data-val', '')
 
-   //    $('.cashbox_pay_bsemt').html(total + ' тг')
-   //    $('.cashbox_pay_bsems').html(0 + ' тг')
+   //    $('.cashbox_pay_bsemt').html(total + ' ₸')
+   //    $('.cashbox_pay_bsems').html(0 + ' ₸')
 
    //    if ($(this).attr('data-type') == 'qr') {
    //       $('.cashbox_pay_btype .btype_qr').removeClass('dsp_n')
-   //       $('.cashbox_pay_btype .btype_qr input').val(total + ' тг')
+   //       $('.cashbox_pay_btype .btype_qr input').val(total + ' ₸')
    //       $('.cashbox_pay_btype .btype_qr input').attr('data-val', total)
    //    } else if ($(this).attr('data-type') == 'cash') {
    //       $('.cashbox_pay_btype .btype_transfer').removeClass('dsp_n')
-   //       $('.cashbox_pay_btype .btype_transfer input').val(total + ' тг')
+   //       $('.cashbox_pay_btype .btype_transfer input').val(total + ' ₸')
    //       $('.cashbox_pay_btype .btype_transfer input').attr('data-val', total)
    //    // } else if ($(this).attr('data-type') == 'cash') {
    //    //    $('.cashbox_pay_btype .btype_cash').removeClass('dsp_n')
    //    //    $('.cashbox_pay_bsem').removeClass('dsp_n')
    //    } else if ($(this).attr('data-type') == 'card') {
    //       $('.cashbox_pay_btype .btype_card').removeClass('dsp_n')
-   //       $('.cashbox_pay_btype .btype_card input').val(total + ' тг')
+   //       $('.cashbox_pay_btype .btype_card input').val(total + ' ₸')
    //       $('.cashbox_pay_btype .btype_card input').attr('data-val', total)
    //    } else if ($(this).attr('data-type') == 'mixed') {
    //       $('.cashbox_pay_btype .form_im').removeClass('dsp_n')
    //       $('.cashbox_pay_btype .form_im input').removeAttr('disabled')
-   //       $('.cashbox_pay_btype .btype_qr input').val(total + ' тг')
+   //       $('.cashbox_pay_btype .btype_qr input').val(total + ' ₸')
    //       $('.cashbox_pay_btype .btype_qr input').attr('data-val', total)
    //       // $('.cashbox_pay_bsem').removeClass('dsp_n')
    //    }
@@ -556,7 +556,7 @@ $(document).ready(function() {
    $('html').on('input', '.btype_qr', function () {
       total = Number($('.cashbox_pay_btotol_c').attr('data-val'))
       sum = total - Number($('.btype_qr').attr('data-val'))         
-      $('.btype_cash').html(sum + ' тг')
+      $('.btype_cash').html(sum + ' ₸')
       $('.btype_cash').attr('data-val', sum)
    })
 
@@ -645,7 +645,7 @@ $(document).ready(function() {
       var qon = $('.sel_qrm').attr('data-val') == 'red' && qpre > 0, qsur = qon ? Math.round(qpre * pct / 100) : 0
       $('.qrm_red_info').html(qon ? w('RED fee:', 'RED үстемесі:') + ' +' + nb(qsur) + '<br>' + w('Client pays by RED:', 'RED-пен төлейді:') + ' ' + nb(qpre + qsur) : '').toggleClass('dsp_n', !qon)
       var tot = (Number($('.cashbox_pay_btotol_c').attr('data-val')) || 0) + mix_red_sur()
-      $('.cashbox_pay_btotol_c').html(tot + ' тг')
+      $('.cashbox_pay_btotol_c').html(tot + ' ₸')
    }
    // «← Қалғаны»: қалған соманы осы жолға жазады
    $('html').on('click', '.mix_fill', function(){
@@ -662,7 +662,7 @@ $(document).ready(function() {
    setTimeout(mix_red_info, 50)
    $(document).on('click', '.sel_qrm .form_im_slo_i, .sel_qr .form_im_slo_i', function(){ setTimeout(mix_red_info, 0) })
    // Сомаларды форматтау
-   function fmt_tg(n) { return String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ' ') + ' тг' }
+   function fmt_tg(n) { return String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ' ') + ' ₸' }
    // Сақтауға жіберілетін төлем мәндері: предоплата (Аударым → pay_transfer, Kaspi QR → pay_qr), қалғаны қолма-қол
    // Қарызға сатуда: «предоплата» блогы (қазір төленгені), қалғаны қарыз
    function pay_vals_pre() {
@@ -772,7 +772,7 @@ $(document).ready(function() {
    // «Толық» батырмасында жалпы сома тұрады, сома өзгерсе жаңарады
    function qr_full_label() {
       var t = Number($('.cashbox_pay_btotol_c').attr('data-val')) || 0
-      $('.sel_qr_full').html(String(Math.round(t)).replace(/\B(?=(\d{3})+(?!\d))/g, ' ') + ' тг')
+      $('.sel_qr_full').html(String(Math.round(t)).replace(/\B(?=(\d{3})+(?!\d))/g, ' ') + ' ₸')
    }
    $(document).on('click input', '.cashbox_pay_block, .cashbox_pay', function(){ setTimeout(qr_full_label, 0) })
 
@@ -792,16 +792,16 @@ $(document).ready(function() {
          red_pct = Number($(this).attr('data-type')) || 10
          sum_red = Math.round(sum + (sum * red_pct / 100))
          $('.cashbox_pay_btotol_c').attr('data-val', sum_red)
-         $('.cashbox_pay_btotol_c').html(sum_red + ' тг')
-         $('.cashbox_pay_bsemt').html(sum_red + ' тг')
-         $('.btype_cash').html(sum_red + ' тг')
+         $('.cashbox_pay_btotol_c').html(sum_red + ' ₸')
+         $('.cashbox_pay_bsemt').html(sum_red + ' ₸')
+         $('.btype_cash').html(sum_red + ' ₸')
          $('.btype_cash').attr('data-val', sum_red)
       } else {
          sum = Number($(this).attr('data-nall'))
          $('.cashbox_pay_btotol_c').attr('data-val', sum)
-         $('.cashbox_pay_btotol_c').html(sum + ' тг')
-         $('.cashbox_pay_bsemt').html(sum + ' тг')
-         $('.btype_cash').html(sum + ' тг')
+         $('.cashbox_pay_btotol_c').html(sum + ' ₸')
+         $('.cashbox_pay_bsemt').html(sum + ' ₸')
+         $('.btype_cash').html(sum + ' ₸')
          $('.btype_cash').attr('data-val', sum)
       }
 
@@ -812,8 +812,8 @@ $(document).ready(function() {
       if (r_pre > 0 && ($('.sel_qrm').attr('data-val') == 'red' || r_pre == r_old)) {
          $('.btype_qr').val(r_new).attr('data-val', r_new)
          $('.sel_qr .form_im_slo_i').removeClass('form_im_slo_act'); $('.sel_qr_full').addClass('form_im_slo_act'); $('.qr_inp').addClass('dsp_n')
-         $('.btype_cash').html('0 тг').attr('data-val', 0)
-      } else $('.btype_cash').html((r_new - r_pre) + ' тг').attr('data-val', r_new - r_pre)
+         $('.btype_cash').html('0 ₸').attr('data-val', 0)
+      } else $('.btype_cash').html((r_new - r_pre) + ' ₸').attr('data-val', r_new - r_pre)
 	})
 
 
@@ -822,10 +822,10 @@ $(document).ready(function() {
    //    $('.cashbox_pay_btype input').each(function () {
    //       total = total + Number($(this).attr('data-val'))         
    //    })
-   //    $('.cashbox_pay_bsemt').html(total + ' тг')
+   //    $('.cashbox_pay_bsemt').html(total + ' ₸')
    //    sum = Number($('.cashbox_pay_btotol_c').attr('data-val'))
    //    change = total - sum
-   //    if (change > 0) $('.cashbox_pay_bsems').html(change + ' тг')
+   //    if (change > 0) $('.cashbox_pay_bsems').html(change + ' ₸')
    // })
 
 
@@ -1101,7 +1101,7 @@ $(document).ready(function() {
          var sc = $('.cash_bl1_rc').scrollTop()
          $('.cash_bl1').html($h.find('.cash_bl1').html())
          $('.cash_bl1_rc').scrollTop(sc)
-         if ($.fn.mask) { $('.cash_bl1 .fr_price').mask('# ##0 тг', {reverse: true}); $('.cash_bl1 .fr_number3').mask('# ##0 шт', {reverse: true}) }
+         if ($.fn.mask) { $('.cash_bl1 .fr_price').mask('# ##0 ₸', {reverse: true}); $('.cash_bl1 .fr_number3').mask('# ##0 шт', {reverse: true}) }
          // Төлем терезесіндегі сомалар (предоплата, RED сақталады)
          var T = Number($h.find('.cashbox_pay_btotol_c').attr('data-on-val')) || 0
          var red = $('.form_im_slo_red'), red_on = red.hasClass('form_im_slo_act')
@@ -1109,8 +1109,8 @@ $(document).ready(function() {
          var pre = Number($('.btype_qr').attr('data-val')) || 0
          $('.cashbox_pay_btotol_c').attr('data-on-val', T)
          var pa = window.promo_amt ? promo_amt(T) : 0 // акция жеңілдігі жаңа тағам сомасынан
-         $('.cashbox_pay_btotol_c').attr('data-val', T - pa).html((T - pa) + ' тг')
-         $('.btype_cash').attr('data-val', T - pa - pre).html((T - pa - pre) + ' тг')
+         $('.cashbox_pay_btotol_c').attr('data-val', T - pa).html((T - pa) + ' ₸')
+         $('.btype_cash').attr('data-val', T - pa - pre).html((T - pa - pre) + ' ₸')
          if (window.promo_set) promo_set(pa)
          if (red_on) red.click()
          if (typeof qr_full_label == 'function') qr_full_label()

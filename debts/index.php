@@ -5,7 +5,7 @@
 	if (!$user_id) { header('location: /'); exit(); }
 	$menu_name = 'debts';
 	$h = function ($v) { return htmlspecialchars((string)$v, ENT_QUOTES); };
-	$m = function ($v) { return number_format((float)$v, 0, '', ' ').' тг'; };
+	$m = function ($v) { return number_format((float)$v, 0, '', ' ').' ₸'; };
 	$cmp = (int)$company;
 	$own_br = (int)@$user_right['branch_id'];
 	$q = db::query("select o.id, o.number, o.branch_id, o.total, o.order_type, o.ins_dt, o.upd_dt, o.client_id, o.phone, c.name cname, c.phone cphone
@@ -114,7 +114,7 @@
 		var rp = rb.closest('.db_rp'), amt = parseInt(rp.querySelector('.db_amt').value.replace(/\D/g, ''), 10) || 0
 		if (amt < 1) { (window.mess || alert)(<?=json_encode(t::w('Enter amount', 'Соманы жазыңыз'), JSON_UNESCAPED_UNICODE)?>); return }
 		if (amt > parseInt(rp.getAttribute('data-rest'), 10)) { (window.mess || alert)(<?=json_encode(t::w('More than debt', 'Сома қарыздан артық'), JSON_UNESCAPED_UNICODE)?>); return }
-		if (!confirm(<?=json_encode(t::w('Accept payment?', 'Төлемді қабылдаймыз ба?'), JSON_UNESCAPED_UNICODE)?> + ' ' + amt + ' тг (' + rb.textContent + ')')) return
+		if (!confirm(<?=json_encode(t::w('Accept payment?', 'Төлемді қабылдаймыз ба?'), JSON_UNESCAPED_UNICODE)?> + ' ' + amt + ' ₸ (' + rb.textContent + ')')) return
 		rp.querySelectorAll('button').forEach(function (x) { x.disabled = true })
 		var f = new FormData(); f.append('csrf', dbCsrf); f.append('client_id', rp.getAttribute('data-client')); f.append('amount', amt); f.append('method', rb.getAttribute('data-rm'))
 		fetch('/debts/get.php?repay', { method: 'POST', body: f, credentials: 'same-origin' }).then(function (r) { return r.json() }).then(function (j) {
