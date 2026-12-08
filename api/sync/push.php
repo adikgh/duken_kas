@@ -7,6 +7,9 @@
 	$company = (int)$dev['company_id'];
 	$branch = (int)$dev['branch_id'];
 	$did = (int)$dev['id'];
+	// 2026-12-08 (Duken): офлайн кассадан келген заказдар бойынша склад қалдығын түзеу (жауаптан кейін)
+	require_once __DIR__.'/../../config/stock.php';
+	register_shutdown_function(function () use ($company) { stk::reconcile($company, 3); });
 	$b = body();
 	$uuid_ok = function ($u) { return is_string($u) && preg_match('/^[a-f0-9-]{36}$/', $u); };
 

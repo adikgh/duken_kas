@@ -92,6 +92,10 @@
    // 2026-12-08 (Duken): «Дүкен» түрінде ресторан бөлімдері (bt_path_feat: кухня, раздача, жеткізу, QR, зал, граммовка, стоп-лист т.б.) ашылмайды
    if (!empty($user_id) && bt::$type == 12 && ($bt_pf = bt_path_feat(@$_SERVER['SCRIPT_NAME'])) && !bt_has($bt_pf)) bt_off_page();
 
+   // 2026-12-08 (Duken): склад (config/stock.php). Тапсырыс өзгеретін get.php сұранысынан кейін тауар қалдығы түзеледі
+   require_once __DIR__.'/stock.php';
+   stk::hook($_GET, $_POST);
+
 
 
    // branch
