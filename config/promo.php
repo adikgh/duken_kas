@@ -2,7 +2,7 @@
 	// Акциялар (2026-11-11): админ компанияға % жеңілдік акциясын жасайды (company_promo),
 	// касса тапсырысқа таңдайды. Жеңілдік тек тағам сомасынан (жеткізу мен RED-сіз).
 	// Тапсырыста: retail_orders.promo_id, promo_name, promo_percent, promo_discount.
-	// Бұл файл pos.berik.c, adm.berik.c, dlv.berik.c config/ ішінде БІРДЕЙ.
+	// Бұл файл pos.duken.c, adm.duken.c, dlv.duken.c config/ ішінде БІРДЕЙ.
 	class promo {
 		private static $ok = null;
 

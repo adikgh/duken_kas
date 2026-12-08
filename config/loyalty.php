@@ -2,7 +2,7 @@
 	// Лоялдық: кэшбэк және деңгейлі сыйлық (әр N-ші тапсырыс).
 	// Баптау компанияда: cashback_percent (0 = кэшбэк жоқ). Сыйлық деңгейлері: company_gift_tier (әр компанияның өзі).
 	// Баланс: company_client.cashback_balance. Қозғалыс: company_client_cashback. Берілген сыйлықтар: company_client_gift.
-	// Бұл файл pos.berik.c және adm.berik.c config/ ішінде бірдей тұрады.
+	// Бұл файл pos.duken.c және adm.duken.c config/ ішінде бірдей тұрады.
 
 	class loyalty {
 

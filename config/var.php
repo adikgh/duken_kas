@@ -69,10 +69,10 @@
    $posm = (bool)preg_match('~^posm\.~i', (string)@$_SERVER['HTTP_HOST']);
 
    // Тағам фотолары admin сайтында сақталады (product.img). Кассада мәзірдегі «Фотоларды көрсету» қосулы болса ғана шығады.
-   $pr_img_url = (preg_match('~gprog\.kz$~i', (string)@$_SERVER['HTTP_HOST']) ? '//admb.gprog.kz' : '//adm.berik.c').'/assets/uploads/products/';
+   $pr_img_url = (preg_match('~gprog\.kz$~i', (string)@$_SERVER['HTTP_HOST']) ? '//admd.gprog.kz' : '//adm.duken.c').'/assets/uploads/products/';
 
    // Клиенттің жеке кабинеті (my сайты): касса тапсырыстарындағы «Кабинет» сілтемесі
-   $cab_url = preg_match('~gprog\.kz$~i', (string)@$_SERVER['HTTP_HOST']) ? 'https://myb.gprog.kz' : 'http://my.berik.c';
+   $cab_url = preg_match('~gprog\.kz$~i', (string)@$_SERVER['HTTP_HOST']) ? 'https://myb.gprog.kz' : 'http://my.duken.c';
 
    // token telegram
    $token = ''; // Telegram бот токені базада (sys_setting.tg_token, dev ▸ Telegram бот): core.php-да толтырылады

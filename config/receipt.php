@@ -1,7 +1,7 @@
 <?
 	// Чек баптауы: company_receipt кестесі (әр компанияға бір жол).
 	// Админдегі «Чек» бетінен (/receipt/) өзгереді, кассадағы orders/order_print.php оқиды.
-	// Бұл файл adm.berik.c/config мен pos.berik.c/config ішінде БІРДЕЙ болуы керек.
+	// Бұл файл adm.duken.c/config мен pos.duken.c/config ішінде БІРДЕЙ болуы керек.
 	// Кесте жоқ болса (мысалы, офлайн касса), чек бұрынғыдай шығады.
 
 	class receipt {
