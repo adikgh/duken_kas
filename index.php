@@ -1,7 +1,5 @@
 <? include "config/core.php";
 
-   //
-   if ($user_id) header('location: /cashbox');
 
 
    // ?code=n990 — компания id емес, company.code арқылы кіру (базада #n990), админдегі ?company= сияқты.
@@ -15,12 +13,25 @@
          $cid = $gcr ? ((int)@$gcr['merged_into'] ?: (int)$gcr['id']) : 0; // біріктірілген компанияның коды → негізгі компания
       }
       if ($cid) {
+         // 2026-12-09: басқа компанияның кассиры кіріп тұрса, шығарамыз (бұрын ескі компанияның кассасына кете беретін)
+         if ($user_id && (int)@$user_right['company_id'] != $cid) { $core->user_unset(); unset($_SESSION['upi'], $_SESSION['upc'], $_SESSION['company']); $user_id = 0; }
          $_SESSION['c'] = $cid;
          setcookie('c', (string)$cid, time() + 3600*24*30*6, '/');
          header('location: /');
          exit;
       }
    }
+
+   // ?change — компания кодын ауыстыру: сақталған компания ұмытылады
+   if (isset($_GET['change'])) {
+      if ($user_id) { $core->user_unset(); $user_id = 0; }
+      unset($_SESSION['c'], $_SESSION['upi'], $_SESSION['upc'], $_SESSION['company']);
+      setcookie('c', '', time() - 3600, '/');
+      header('location: /');
+      exit;
+   }
+
+   if ($user_id) { header('location: /cashbox'); exit; }
 
    $staff = [];
    if (@$_GET['c'] || @$_COOKIE['c'] || @$_SESSION['c']) {
@@ -79,7 +90,7 @@
 				<div class="ps_time ps_js_time">--:--</div>
 				<div class="ps_date ps_js_date">&nbsp;</div>
 				<? if (@$company_d['name']): ?>
-					<div class="ps_comp"><i class="fal fa-store"></i> <?=htmlspecialchars($company_d['name'])?></div>
+					<div class="ps_comp"><i class="fal fa-store"></i> <?=htmlspecialchars($company_d['name'])?> <a class="ps_chg" href="/?change" title="<?=t::w('Change company', 'Компанияны ауыстыру')?>"><i class="far fa-exchange"></i></a></div>
 				<? endif ?>
 			</div>
 
@@ -97,7 +108,11 @@
 				<div class="ps_state">
 					<div class="ps_state_i"><i class="fal fa-link"></i></div>
 					<h1 class="ps_h"><?=t::w('Wrong link', 'Сілтеме қате')?></h1>
-					<p class="ps_p"><?=t::w('Open the cash desk with your company link.', 'Кассаны компанияңыздың сілтемесі арқылы ашыңыз.')?></p>
+					<p class="ps_p"><?=t::w('Open the cash desk with your company link or enter the company code.', 'Кассаны компанияңыздың сілтемесі арқылы ашыңыз не компания кодын енгізіңіз.')?></p>
+					<form class="ps_code" method="get" action="/">
+						<input type="text" name="code" maxlength="10" autocomplete="off" placeholder="<?=t::w('Company code', 'Компания коды')?>" required>
+						<button type="submit"><?=t::w('Open', 'Ашу')?></button>
+					</form>
 				</div>
 
 			<? elseif (!@$open): ?>
@@ -115,6 +130,7 @@
 						<span class="ps_badge"><i class="far fa-cash-register"></i> <?=t::w('Cash desk', 'Касса')?></span>
 						<h1 class="ps_h"><?=t::w('Who is working?', 'Кім жұмыс істейді?')?></h1>
 						<p class="ps_p"><?=t::w('Choose your name to sign in', 'Кіру үшін атыңызды таңдаңыз')?></p>
+						<p class="ps_p ps_comp_m"><b><?=htmlspecialchars((string)@$company_d['name'])?></b> · <a href="/?change"><?=t::w('Change company', 'Компанияны ауыстыру')?></a></p>
 					</div>
 
 					<? if ($result > 0 && $result <= 7): ?>

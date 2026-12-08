@@ -184,3 +184,12 @@ body:has(.ps) .app{ min-height: 0; }
 	.ps_pad button{ height: 60px; font-size: 24px; border-radius: 16px; }
 	.ps_made{ bottom: calc(18px + env(safe-area-inset-bottom)); }
 }
+
+/* 2026-12-09: компанияны ауыстыру, код енгізу */
+.ps_chg{ display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; margin-left: 4px; border-radius: 50%; color: inherit; background: rgba(255,255,255,.18); font-size: 13px; }
+.ps_chg:hover{ background: rgba(255,255,255,.3); }
+.ps_comp_m{ margin-top: 6px; font-size: 14px; }
+.ps_comp_m a{ color: inherit; text-decoration: underline; opacity: .8; }
+.ps_code{ display: flex; gap: 8px; max-width: 320px; margin: 20px auto 0; }
+.ps_code input{ flex: 1; min-width: 0; height: 48px; padding: 0 16px; border: 1px solid var(--ps-ln); border-radius: 12px; font: inherit; font-size: 16px; color: var(--ps-tx); text-transform: lowercase; }
+.ps_code button{ height: 48px; padding: 0 20px; border: 0; border-radius: 12px; background: var(--ps-g); color: #fff; font: inherit; font-weight: 600; cursor: pointer; }
