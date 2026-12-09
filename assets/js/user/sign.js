@@ -1,3 +1,4 @@
+var tw = function (k, d) { return (typeof window.w == 'function' && window.w(k, d)) || (window.bw && window.bw[k]) || d };
 // start jquery
 $(document).ready(function() {
 
@@ -6,8 +7,8 @@ $(document).ready(function() {
 	// sign in
 	$('.btn_sign').on('click', function() {
 		if ($('.phone').attr('data-sel') != 1 || $('.password').attr('data-sel') != 1) {
-			if ($('.phone').attr('data-sel') != 1) mess('Вы не ввели номер')
-			else if ($('.password').attr('data-sel') != 1) mess('Вы не ввели пароль')
+			if ($('.phone').attr('data-sel') != 1) mess(tw("k:Вы не ввели номер", 'Вы не ввели номер'))
+			else if ($('.password').attr('data-sel') != 1) mess(tw("k:Вы не ввели пароль", 'Вы не ввели пароль'))
 		} else {
 			$.ajax({
 				url: "/user/get.php?sign",
@@ -20,8 +21,8 @@ $(document).ready(function() {
 				success: function(data){
 					if (data == 'yes') location.reload();
 					else if (data == 'code') mess('')
-					else if (data == 'password') mess('Неправильный пароль')
-					else if (data == 'phone') mess('Ваш номер нет в базе!')
+					else if (data == 'password') mess(tw("k:Неправильный пароль", 'Неправильный пароль'))
+					else if (data == 'phone') mess(tw("k:Ваш номер нет в базе!", 'Ваш номер нет в базе!'))
 					else console.log(data)
 				},
 				beforeSend: function(){ },
@@ -48,8 +49,8 @@ $(document).ready(function() {
 
 		// 
 		if (phone.attr('data-sel') != 1 || password.attr('data-sel') != 1) {
-			if (phone.attr('data-sel') != 1) mess('Вы не написали свой номер телефона')
-			else if (password.attr('data-sel') != 1) mess('Вы не ввели пароль')
+			if (phone.attr('data-sel') != 1) mess(tw("k:Вы не написали свой номер телефона", 'Вы не написали свой номер телефона'))
+			else if (password.attr('data-sel') != 1) mess(tw("k:Вы не ввели пароль", 'Вы не ввели пароль'))
 		} else {
 			$.ajax({
 				url: "/user/get.php?sign_up",
@@ -63,7 +64,7 @@ $(document).ready(function() {
 				}),
 				beforeSend: function(){ },
 				success: function(data){
-					if (data == 'phone') mess('Вы уже зарегистрированы')
+					if (data == 'phone') mess(tw("k:Вы уже зарегистрированы", 'Вы уже зарегистрированы'))
 					else if (data == 'yes') location.reload();
 					else console.log(data)
 				},
@@ -85,7 +86,7 @@ $(document).ready(function() {
 
 		// 
 		if (btn.attr('data-type') == 'phone') {
-			if (phone.attr('data-sel') != 1) mess('Cіз телефен номеріңізді жазбапсыз')
+			if (phone.attr('data-sel') != 1) mess(tw("k:Cіз телефен номеріңізді жазбапсыз", 'Cіз телефен номеріңізді жазбапсыз'))
 			else {
 				$.ajax({
 					url: "/user/get.php?reset_phone",
@@ -93,7 +94,7 @@ $(document).ready(function() {
 					dataType: "html",
 					data: ({ phone: phone.attr('data-val') }),
 					success: function(data){
-						if (data == 'phone') mess('Cіз базада тіркелмегенсіз, админмен байланысып көріңіз!')
+						if (data == 'phone') mess(tw("k:Cіз базада тіркелмегенсіз, админмен байланысып көріңіз!", 'Cіз базада тіркелмегенсіз, админмен байланысып көріңіз!'))
 						else if (data == 'code') {
 							phone.attr('disabled', 'true')
 							code.parent().removeClass('dsp_n')
@@ -105,7 +106,7 @@ $(document).ready(function() {
 				})
 			}
 		} else if (btn.attr('data-type') == 'code') {
-			if (code.attr('data-sel') != 1) mess('Cіз сандарды жазбапсыз')
+			if (code.attr('data-sel') != 1) mess(tw("k:Cіз сандарды жазбапсыз", 'Cіз сандарды жазбапсыз'))
 			else {
 				$.ajax({
 					url: "/user/get.php?reset_code",
@@ -120,7 +121,7 @@ $(document).ready(function() {
 							code.attr('disabled', 'true')
 							password.parent().removeClass('dsp_n')
 							btn.attr('data-type', 'final')
-						} else if (data == 'none') mess('Cіз жазған код қате, қайта жазып көріңіз')
+						} else if (data == 'none') mess(tw("k:Cіз жазған код қате, қайта жазып көріңіз", 'Cіз жазған код қате, қайта жазып көріңіз'))
 						else console.log(data)
 					},
 					beforeSend: function(){},
@@ -128,7 +129,7 @@ $(document).ready(function() {
 				})
 			}
 		} else if (btn.attr('data-type') == 'final') {
-			if (password.attr('data-sel') != 1) mess('Форманы толық толтырыңыз')
+			if (password.attr('data-sel') != 1) mess(tw("k:Форманы толық толтырыңыз", 'Форманы толық толтырыңыз'))
 			else {
 				$.ajax({
 					url: "/user/get.php?reset_final",

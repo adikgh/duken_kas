@@ -4,12 +4,32 @@
    Шығару: .on_sort_time (кассадағы ← күн →, berik_admin.js), data-bdp="off". Мән input-та қалады, таңдағанда 'change' жіберіледі. */
 ;(function () {
 	'use strict';
-	var D = document, tw = function (k, d) { return window.w ? window.w(k, d) : d }; // сөздер: block/head.php (W), жоқ болса қазақша
-	var MN = ['қаңтар', 'ақпан', 'наурыз', 'сәуір', 'мамыр', 'маусым', 'шілде', 'тамыз', 'қыркүйек', 'қазан', 'қараша', 'желтоқсан'].map(function (m, i) { return tw('mon:' + i, m) });
-	var MN1 = ['Қаңтар', 'Ақпан', 'Наурыз', 'Сәуір', 'Мамыр', 'Маусым', 'Шілде', 'Тамыз', 'Қыркүйек', 'Қазан', 'Қараша', 'Желтоқсан'].map(function (m, i) { return tw('mon1:' + i, m) });
-	var WD = ['Дс', 'Сс', 'Ср', 'Бс', 'Жм', 'Сб', 'Жс'].map(function (m, i) { return tw('wd:' + i, m) });
-	var T = { today: tw('Today', 'Бүгін'), yest: tw('i:Yesterday', 'Кеше'), d7: tw('Last 7 days', 'Соңғы 7 күн'), d30: tw('Last 30 days', 'Соңғы 30 күн'), mon: tw('This month', 'Осы ай'), pmon: tw('i:Last month', 'Өткен ай'),
-		ok: tw('Apply', 'Қолдану'), no: tw('Cancel date', 'Бас тарту'), pick: tw('Pick a date', 'Күнді таңдаңыз'), end: tw('Click the end date', 'Соңғы күнді басыңыз'), clr: tw('Clear', 'Тазалау') };
+	var D = document, L = window.ui_lang || 'kz';
+	// 5 тіл: kz, ru, en, uz, ky (белгісіз тіл — kz)
+	var I18N = {
+		kz: { mn: ['қаңтар', 'ақпан', 'наурыз', 'сәуір', 'мамыр', 'маусым', 'шілде', 'тамыз', 'қыркүйек', 'қазан', 'қараша', 'желтоқсан'],
+			mn1: ['Қаңтар', 'Ақпан', 'Наурыз', 'Сәуір', 'Мамыр', 'Маусым', 'Шілде', 'Тамыз', 'Қыркүйек', 'Қазан', 'Қараша', 'Желтоқсан'],
+			wd: ['Дс', 'Сс', 'Ср', 'Бс', 'Жм', 'Сб', 'Жс'],
+			t: { today: 'Бүгін', yest: 'Кеше', d7: 'Соңғы 7 күн', d30: 'Соңғы 30 күн', mon: 'Осы ай', pmon: 'Өткен ай', ok: 'Қолдану', no: 'Бас тарту', pick: 'Күнді таңдаңыз', end: 'Соңғы күнді басыңыз', clr: 'Тазалау' } },
+		ru: { mn: ['января', 'февраля', 'марта', 'апреля', 'мая', 'июня', 'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря'],
+			mn1: ['Январь', 'Февраль', 'Март', 'Апрель', 'Май', 'Июнь', 'Июль', 'Август', 'Сентябрь', 'Октябрь', 'Ноябрь', 'Декабрь'],
+			wd: ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс'],
+			t: { today: 'Сегодня', yest: 'Вчера', d7: 'Последние 7 дней', d30: 'Последние 30 дней', mon: 'Этот месяц', pmon: 'Прошлый месяц', ok: 'Применить', no: 'Отмена', pick: 'Выберите дату', end: 'Выберите конечную дату', clr: 'Очистить' } },
+		en: { mn: ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'],
+			mn1: ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'],
+			wd: ['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su'],
+			t: { today: 'Today', yest: 'Yesterday', d7: 'Last 7 days', d30: 'Last 30 days', mon: 'This month', pmon: 'Last month', ok: 'Apply', no: 'Cancel', pick: 'Choose a date', end: 'Choose the end date', clr: 'Clear' } },
+		uz: { mn: ['yanvar', 'fevral', 'mart', 'aprel', 'may', 'iyun', 'iyul', 'avgust', 'sentabr', 'oktabr', 'noyabr', 'dekabr'],
+			mn1: ['Yanvar', 'Fevral', 'Mart', 'Aprel', 'May', 'Iyun', 'Iyul', 'Avgust', 'Sentabr', 'Oktabr', 'Noyabr', 'Dekabr'],
+			wd: ['Du', 'Se', 'Cho', 'Pa', 'Ju', 'Sha', 'Ya'],
+			t: { today: 'Bugun', yest: 'Kecha', d7: 'Oxirgi 7 kun', d30: 'Oxirgi 30 kun', mon: 'Shu oy', pmon: 'O‘tgan oy', ok: 'Qo‘llash', no: 'Bekor qilish', pick: 'Sanani tanlang', end: 'Oxirgi sanani bosing', clr: 'Tozalash' } },
+		ky: { mn: ['январь', 'февраль', 'март', 'апрель', 'май', 'июнь', 'июль', 'август', 'сентябрь', 'октябрь', 'ноябрь', 'декабрь'],
+			mn1: ['Январь', 'Февраль', 'Март', 'Апрель', 'Май', 'Июнь', 'Июль', 'Август', 'Сентябрь', 'Октябрь', 'Ноябрь', 'Декабрь'],
+			wd: ['Дш', 'Шш', 'Шр', 'Бш', 'Жм', 'Иш', 'Жк'],
+			t: { today: 'Бүгүн', yest: 'Кечээ', d7: 'Акыркы 7 күн', d30: 'Акыркы 30 күн', mon: 'Ушул ай', pmon: 'Өткөн ай', ok: 'Колдонуу', no: 'Жокко чыгаруу', pick: 'Күндү тандаңыз', end: 'Акыркы күндү басыңыз', clr: 'Тазалоо' } }
+	};
+	var LG = I18N[L] || I18N.kz;
+	var MN = LG.mn, MN1 = LG.mn1, WD = LG.wd, T = LG.t;
 
 	function ymd(d) { return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2) }
 	function parse(v) { var p = String(v || '').split('-'); return p.length === 3 && +p[0] ? new Date(+p[0], +p[1] - 1, +p[2]) : null }

@@ -6,7 +6,7 @@
 class words_seed {
 
 	// ең соңғы файлдың нұсқасы: жаңа json қосқанда осыны да өзгертіңіз
-	const VER = '035';
+	const VER = '036';
 
 	public static function run($kz) {
 		$files = glob(__DIR__.'/words/*.json');

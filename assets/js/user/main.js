@@ -1,3 +1,4 @@
+var tw = function (k, d) { return (typeof window.w == 'function' && window.w(k, d)) || (window.bw && window.bw[k]) || d };
 // start jquery
 $(document).ready(function() {
 
@@ -81,7 +82,7 @@ $(document).ready(function() {
 
 		// 
 		if (btn.attr('data-type') == 'phone') {
-			if (phone.attr('data-sel') != 1) mess('Cіз телефен номеріңізді жазбапсыз')
+			if (phone.attr('data-sel') != 1) mess(tw("k:Cіз телефен номеріңізді жазбапсыз", 'Cіз телефен номеріңізді жазбапсыз'))
 			else {
 				$.ajax({
 					url: "/user/get.php?sign_up_phone",
@@ -89,8 +90,8 @@ $(document).ready(function() {
 					dataType: "html",
 					data: ({ phone: phone.attr('data-val') }),
 					success: function(data){
-						if (data == 'phone') mess('Cіз базада тіркелмегенсіз, админмен байланысып көріңіз!')
-						else if (data == 'password') mess('Cіз платформаға туркелгенсіз. <a href="sign_in.php">Кіру</a>')
+						if (data == 'phone') mess(tw("k:Cіз базада тіркелмегенсіз, админмен байланысып көріңіз!", 'Cіз базада тіркелмегенсіз, админмен байланысып көріңіз!'))
+						else if (data == 'password') mess(tw("k:Cіз платформаға туркелгенсіз. <a href=\"sign_in.php\">Кіру</a>", 'Cіз платформаға туркелгенсіз. <a href="sign_in.php">Кіру</a>'))
 						else if (data == 'code') {
 							phone.attr('disabled', 'true')
 							code.parent().removeClass('dsp_n')
@@ -102,7 +103,7 @@ $(document).ready(function() {
 				})
 			}
 		} else if (btn.attr('data-type') == 'code') {
-			if (code.attr('data-sel') != 1) mess('Cіз сандарды жазбапсыз')
+			if (code.attr('data-sel') != 1) mess(tw("k:Cіз сандарды жазбапсыз", 'Cіз сандарды жазбапсыз'))
 			else {
 				$.ajax({
 					url: "/user/get.php?sign_up_code",
@@ -118,7 +119,7 @@ $(document).ready(function() {
 							sname.parent().removeClass('dsp_n')
 							password.parent().removeClass('dsp_n')
 							btn.attr('data-type', 'final')
-						} else if (data == 'none') mess('Cіз жазған код қате, қайта жазып көріңіз')
+						} else if (data == 'none') mess(tw("k:Cіз жазған код қате, қайта жазып көріңіз", 'Cіз жазған код қате, қайта жазып көріңіз'))
 						else console.log(data)
 					},
 					beforeSend: function(){},
@@ -126,7 +127,7 @@ $(document).ready(function() {
 				})
 			}
 		} else if (btn.attr('data-type') == 'final') {
-			if (sname.attr('data-sel') != 1 || password.attr('data-sel') != 1) mess('Форманы толық толтырыңыз')
+			if (sname.attr('data-sel') != 1 || password.attr('data-sel') != 1) mess(tw("k:Форманы толық толтырыңыз", 'Форманы толық толтырыңыз'))
 			else {
 				$.ajax({
 					url: "/user/get.php?sign_up_final",
@@ -160,7 +161,7 @@ $(document).ready(function() {
 
 		// 
 		if (btn.attr('data-type') == 'mail') {
-			if (smail.attr('data-sel') != 1) mess('Cіз телефен номеріңізді жазбапсыз')
+			if (smail.attr('data-sel') != 1) mess(tw("k:Cіз телефен номеріңізді жазбапсыз", 'Cіз телефен номеріңізді жазбапсыз'))
 			else {
 				$.ajax({
 					url: "/user/get.php?sign_up_mail",
@@ -168,8 +169,8 @@ $(document).ready(function() {
 					dataType: "html",
 					data: ({ smail: smail.attr('data-val') }),
 					success: function(data){
-						if (data == 'mail') mess('Cіз базада тіркелмегенсіз, админмен байланысып көріңіз!')
-						else if (data == 'password') mess('Cіз платформаға туркелгенсіз. <a href="sign_in.php">Кіру</a>')
+						if (data == 'mail') mess(tw("k:Cіз базада тіркелмегенсіз, админмен байланысып көріңіз!", 'Cіз базада тіркелмегенсіз, админмен байланысып көріңіз!'))
+						else if (data == 'password') mess(tw("k:Cіз платформаға туркелгенсіз. <a href=\"sign_in.php\">Кіру</a>", 'Cіз платформаға туркелгенсіз. <a href="sign_in.php">Кіру</a>'))
 						else if (data == 'code') {
 							smail.attr('disabled', 'true')
 							code.parent().removeClass('dsp_n')
@@ -181,7 +182,7 @@ $(document).ready(function() {
 				})
 			}
 		} else if (btn.attr('data-type') == 'code') {
-			if (code.attr('data-sel') != 1) mess('Cіз сандарды жазбапсыз')
+			if (code.attr('data-sel') != 1) mess(tw("k:Cіз сандарды жазбапсыз", 'Cіз сандарды жазбапсыз'))
 			else {
 				$.ajax({
 					url: "/user/get.php?sign_up_mail_code",
@@ -197,7 +198,7 @@ $(document).ready(function() {
 							sname.parent().removeClass('dsp_n')
 							password.parent().removeClass('dsp_n')
 							btn.attr('data-type', 'final')
-						} else if (data == 'none') mess('Cіз жазған код қате, қайта жазып көріңіз')
+						} else if (data == 'none') mess(tw("k:Cіз жазған код қате, қайта жазып көріңіз", 'Cіз жазған код қате, қайта жазып көріңіз'))
 						else console.log(data)
 					},
 					beforeSend: function(){},
@@ -205,7 +206,7 @@ $(document).ready(function() {
 				})
 			}
 		} else if (btn.attr('data-type') == 'final') {
-			if (sname.attr('data-sel') != 1 || password.attr('data-sel') != 1) mess('Форманы толық толтырыңыз')
+			if (sname.attr('data-sel') != 1 || password.attr('data-sel') != 1) mess(tw("k:Форманы толық толтырыңыз", 'Форманы толық толтырыңыз'))
 			else {
 				$.ajax({
 					url: "/user/get.php?sign_up_mail_final",
@@ -238,8 +239,8 @@ $(document).ready(function() {
 		password = $('.password')
 
 		if (phone.attr('data-sel') != 1 || password.attr('data-sel') != 1) {
-			if (phone.attr('data-sel') != 1) mess('Cіз телефен номеріңізді жазбапсыз')
-			else if (password.attr('data-sel') != 1) mess('Cіз кілт сөзді жазбапсыз')
+			if (phone.attr('data-sel') != 1) mess(tw("k:Cіз телефен номеріңізді жазбапсыз", 'Cіз телефен номеріңізді жазбапсыз'))
+			else if (password.attr('data-sel') != 1) mess(tw("k:Cіз кілт сөзді жазбапсыз", 'Cіз кілт сөзді жазбапсыз'))
 		} else {
 			$.ajax({
 				url: "/user/get.php?phone",
@@ -251,12 +252,12 @@ $(document).ready(function() {
 				}),
 				success: function(data){
 					if (data == 'yes') location.reload();
-					else if (data == 'code') mess('Сізді базадан таптым, бірақ тіркелмегенсіз! <br> <a href="sign_up.php">Тіркелу</a>')
+					else if (data == 'code') mess(tw("k:Сізді базадан таптым, бірақ тіркелмегенсіз! <br> <a href=\"sign_up.php\">Тіркелу</a>", 'Сізді базадан таптым, бірақ тіркелмегенсіз! <br> <a href="sign_up.php">Тіркелу</a>'))
 					else if (data == 'password') {
-						mess('Cіз кілт сөзді қате теріп жатсыз')
+						mess(tw("k:Cіз кілт сөзді қате теріп жатсыз", 'Cіз кілт сөзді қате теріп жатсыз'))
 						$('.si_blc_bn').removeClass('dsp_n')
 					}
-					else if (data == 'phone') mess('Cіз базада тіркелмегенсіз, админмен байланысып көріңіз!')
+					else if (data == 'phone') mess(tw("k:Cіз базада тіркелмегенсіз, админмен байланысып көріңіз!", 'Cіз базада тіркелмегенсіз, админмен байланысып көріңіз!'))
 					else console.log(data)
 				},
 				beforeSend: function(){},
@@ -271,8 +272,8 @@ $(document).ready(function() {
 		password = $('.password')
 
 		if (smail.attr('data-sel') != 1 || password.attr('data-sel') != 1) {
-			if (smail.attr('data-sel') != 1) mess('Cіз почтаңызды жазбапсыз')
-			else if (password.attr('data-sel') != 1) mess('Cіз кілт сөзді жазбапсыз')
+			if (smail.attr('data-sel') != 1) mess(tw("k:Cіз почтаңызды жазбапсыз", 'Cіз почтаңызды жазбапсыз'))
+			else if (password.attr('data-sel') != 1) mess(tw("k:Cіз кілт сөзді жазбапсыз", 'Cіз кілт сөзді жазбапсыз'))
 		} else {
 			$.ajax({
 				url: "/user/get.php?smail",
@@ -284,12 +285,12 @@ $(document).ready(function() {
 				}),
 				success: function(data){
 					if (data == 'yes') location.reload();
-					else if (data == 'code') mess('Сізді базадан таптым, бірақ тіркелмегенсіз! <br> <a href="sign_up_mail.php">Тіркелу</a>')
+					else if (data == 'code') mess(tw("k:Сізді базадан таптым, бірақ тіркелмегенсіз! <br> <a href=\"sign_up_mail.php\">Тіркелу</a>", 'Сізді базадан таптым, бірақ тіркелмегенсіз! <br> <a href="sign_up_mail.php">Тіркелу</a>'))
 					else if (data == 'password') {
-						mess('Cіз кілт сөзді қате теріп жатсыз')
+						mess(tw("k:Cіз кілт сөзді қате теріп жатсыз", 'Cіз кілт сөзді қате теріп жатсыз'))
 						$('.si_blc_bn').removeClass('dsp_n')
 					}
-					else if (data == 'mail') mess('Cіз базада тіркелмегенсіз, админмен байланысып көріңіз!')
+					else if (data == 'mail') mess(tw("k:Cіз базада тіркелмегенсіз, админмен байланысып көріңіз!", 'Cіз базада тіркелмегенсіз, админмен байланысып көріңіз!'))
 					else console.log(data)
 				},
 				beforeSend: function(){},
@@ -309,7 +310,7 @@ $(document).ready(function() {
 
 		// 
 		if (btn.attr('data-type') == 'phone') {
-			if (phone.attr('data-sel') != 1) mess('Cіз телефен номеріңізді жазбапсыз')
+			if (phone.attr('data-sel') != 1) mess(tw("k:Cіз телефен номеріңізді жазбапсыз", 'Cіз телефен номеріңізді жазбапсыз'))
 			else {
 				$.ajax({
 					url: "/user/get.php?reset_phone",
@@ -317,7 +318,7 @@ $(document).ready(function() {
 					dataType: "html",
 					data: ({ phone: phone.attr('data-val') }),
 					success: function(data){
-						if (data == 'phone') mess('Cіз базада тіркелмегенсіз, админмен байланысып көріңіз!')
+						if (data == 'phone') mess(tw("k:Cіз базада тіркелмегенсіз, админмен байланысып көріңіз!", 'Cіз базада тіркелмегенсіз, админмен байланысып көріңіз!'))
 						else if (data == 'code') {
 							phone.attr('disabled', 'true')
 							code.parent().removeClass('dsp_n')
@@ -329,7 +330,7 @@ $(document).ready(function() {
 				})
 			}
 		} else if (btn.attr('data-type') == 'code') {
-			if (code.attr('data-sel') != 1) mess('Cіз сандарды жазбапсыз')
+			if (code.attr('data-sel') != 1) mess(tw("k:Cіз сандарды жазбапсыз", 'Cіз сандарды жазбапсыз'))
 			else {
 				$.ajax({
 					url: "/user/get.php?reset_code",
@@ -344,7 +345,7 @@ $(document).ready(function() {
 							code.attr('disabled', 'true')
 							password.parent().removeClass('dsp_n')
 							btn.attr('data-type', 'final')
-						} else if (data == 'none') mess('Cіз жазған код қате, қайта жазып көріңіз')
+						} else if (data == 'none') mess(tw("k:Cіз жазған код қате, қайта жазып көріңіз", 'Cіз жазған код қате, қайта жазып көріңіз'))
 						else console.log(data)
 					},
 					beforeSend: function(){},
@@ -352,7 +353,7 @@ $(document).ready(function() {
 				})
 			}
 		} else if (btn.attr('data-type') == 'final') {
-			if (password.attr('data-sel') != 1) mess('Форманы толық толтырыңыз')
+			if (password.attr('data-sel') != 1) mess(tw("k:Форманы толық толтырыңыз", 'Форманы толық толтырыңыз'))
 			else {
 				$.ajax({
 					url: "/user/get.php?reset_final",
@@ -441,7 +442,7 @@ $(document).ready(function() {
 		phone = $('.phone')
 		password = $('.password')
 
-		if (n_name.attr('data-sel') != 1 || surname.attr('data-sel') != 1 || age.attr('data-sel') != 1 || mail.attr('data-sel') != 1 || phone.attr('data-sel') != 1 || password.attr('data-sel') != 1) mess('Форманы толтырыңыз')
+		if (n_name.attr('data-sel') != 1 || surname.attr('data-sel') != 1 || age.attr('data-sel') != 1 || mail.attr('data-sel') != 1 || phone.attr('data-sel') != 1 || password.attr('data-sel') != 1) mess(tw("k:Форманы толтырыңыз", 'Форманы толтырыңыз'))
 		else {
 			$.ajax({
 				url: "/user/get.php?ubd_acc",
@@ -458,7 +459,7 @@ $(document).ready(function() {
 				}),
 				success: function(data){
 					if (data == 'yes') {
-						mess('Cәтті сақталды!')
+						mess(tw("k:Cәтті сақталды!", 'Cәтті сақталды!'))
 					} else {console.log(data)}
 					console.log(data);
 				},
@@ -537,12 +538,12 @@ $(document).ready(function() {
 				data: ({ cours_id: btn.attr('data-id') }),
 				success: function(data){ 
                if (data=='yes') {
-                  mess('Сақтаулыға сақталынды')
+                  mess(tw("k:Сақтаулыға сақталынды", 'Сақтаулыға сақталынды'))
                   btn.children('.btn').children('i').addClass('fas')
                }
             },
 				beforeSend: function(){ },
-				error: function(data){ mess('Ошибка..') }
+				error: function(data){ mess(tw("k:Ошибка..", 'Ошибка..')) }
 			})
 		} else {
          btn.removeClass('bq3_ci_book_act')
@@ -553,7 +554,7 @@ $(document).ready(function() {
 				dataType: "html",
 				data: ({ cours_id: btn.attr('data-id') }),
 				success: function(data){ 
-               mess('Сақтаулыдан алып тасталынды')
+               mess(tw("k:Сақтаулыдан алып тасталынды", 'Сақтаулыдан алып тасталынды'))
                if (data=='yes') {if (btn.hasClass('bq3_ci_book_act2')==true) btn.parent().remove()}
                if (data=='none') { 
                   $('.bookmark_nn').removeClass('dsp_n')
@@ -562,7 +563,7 @@ $(document).ready(function() {
                console.log(data);
             },
 				beforeSend: function(){ },
-				error: function(data){ mess('Ошибка..') }
+				error: function(data){ mess(tw("k:Ошибка..", 'Ошибка..')) }
 			})
 
 		}
@@ -592,12 +593,12 @@ $(document).ready(function() {
 			if ($(this).hasClass('answer') == true) {
 				$(this).addClass('form_radio_true');
 				var answer = 1;
-				mess('Сіздің жауабыңыз дұрыс');
+				mess(tw("k:Сіздің жауабыңыз дұрыс", 'Сіздің жауабыңыз дұрыс'));
 			} else {
 				$(this).addClass('form_radio_false');
 				$(this).siblings('.answer').addClass('form_radio_true');
 				var answer = 0;
-				mess('Сіздің жауабыңыз қате, талқылауды қараңыз');
+				mess(tw("k:Сіздің жауабыңыз қате, талқылауды қараңыз", 'Сіздің жауабыңыз қате, талқылауды қараңыз'));
 			}
 
 			$.ajax({
@@ -661,7 +662,7 @@ $(document).ready(function() {
 				beforeSend: function(){ },
 				error: function(data){ }
 			})
-		} else { mess('Жазуды ұмыттыңыз') }
+		} else { mess(tw("k:Жазуды ұмыттыңыз", 'Жазуды ұмыттыңыз')) }
 	})
 
 
@@ -687,7 +688,7 @@ $(document).ready(function() {
 				beforeSend: function(){ },
 				error: function(data){ }
 			})
-		} else { mess('Жазуды ұмыттыңыз') }
+		} else { mess(tw("k:Жазуды ұмыттыңыз", 'Жазуды ұмыттыңыз')) }
 	})
 
 
@@ -715,7 +716,7 @@ $(document).ready(function() {
 				beforeSend: function(){ },
 				error: function(data){ }
 			})
-		} else { mess('Жазуды ұмыттыңыз') }
+		} else { mess(tw("k:Жазуды ұмыттыңыз", 'Жазуды ұмыттыңыз')) }
 	})
 
 
@@ -725,7 +726,7 @@ $(document).ready(function() {
 		btn = $(this)
 		txt = $('.inp_form')
 
-		if (txt.val() == '') mess('Жазуды ұмыттыңыз')
+		if (txt.val() == '') mess(tw("k:Жазуды ұмыттыңыз", 'Жазуды ұмыттыңыз'))
 		else {
 			$.ajax({
 				url: "/user/cours/masterclass/get.php?add_review",
@@ -781,7 +782,7 @@ $(document).ready(function() {
 	})
 	$('.btn_review_answer').on('click', function() {
 		btn = $(this); txt = $('.inp_form2');
-		if (txt.val() == '') mess('Жазуды ұмыттыңыз')
+		if (txt.val() == '') mess(tw("k:Жазуды ұмыттыңыз", 'Жазуды ұмыттыңыз'))
 		else {
 			$.ajax({
 				url: "/user/cours/masterclass/get.php?add_review_answer",
@@ -829,7 +830,7 @@ $(document).ready(function() {
 		san2 = 0
 		$(this).siblings('.lsb_icm').children('.form_im').each(function () { 
 			if ($(this).attr('data-sel') == 0) { 
-				mess('Тест толық орындаңыз')
+				mess(tw("k:Тест толық орындаңыз", 'Тест толық орындаңыз'))
 				$(this).children('.rad2').addClass('form_radio_false')
 			} else san2++
 		})
@@ -911,7 +912,7 @@ $(document).ready(function() {
 		btn = $(this)
 		txt = $('.inp_form')
 
-		if (txt.val() == '') mess('Жазуды ұмыттыңыз')
+		if (txt.val() == '') mess(tw("k:Жазуды ұмыттыңыз", 'Жазуды ұмыттыңыз'))
 		else {
 			$.ajax({
 				url: "/user/homework/get.php?add_work",
@@ -939,7 +940,7 @@ $(document).ready(function() {
 		btn = $(this)
 		txt = $('.inp_form')
 
-		if (txt.val() == '') mess('Жазуды ұмыттыңыз')
+		if (txt.val() == '') mess(tw("k:Жазуды ұмыттыңыз", 'Жазуды ұмыттыңыз'))
 		else {
 			$.ajax({
 				url: "/user/chat/get.php?add_chat_item",

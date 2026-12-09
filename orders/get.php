@@ -34,7 +34,7 @@
          $arr = array(
             'Номер возврата: ' => $return_id,
             'Сумма: ' => $total.' ₸',
-            'Количество: '	=> $quantity_all.' шт',
+            'Количество: '	=> $quantity_all.t::w('k: шт', ' шт'),
             'Продавец: ' => $user['name'],
          );
          foreach($arr as $key => $value) {$txt .= "<b>".$key."</b> ".$value."%0A";};

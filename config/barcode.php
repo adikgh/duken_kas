@@ -56,13 +56,13 @@ class bc {
 	// Қосу: ['ok' => bool, 'msg' => қате мәтіні, 'id' => ..]
 	public static function add($cmp, $pid, $code) {
 		$code = self::clean($code);
-		if ($code === '') return ['ok' => false, 'msg' => 'Штрихкод дұрыс емес: тек әріп пен сан, ең көбі 64 таңба'];
-		if (!self::ok()) return ['ok' => false, 'msg' => 'Штрихкод кестесі жоқ'];
-		if (!stk::row("select id from product where id = ? and company_id = ?", [(int)$pid, (int)$cmp])) return ['ok' => false, 'msg' => 'Тауар табылмады'];
+		if ($code === '') return ['ok' => false, 'msg' => t::w('k:Штрихкод дұрыс емес: тек әріп пен сан, ең көбі 64 таңба', 'Штрихкод дұрыс емес: тек әріп пен сан, ең көбі 64 таңба')];
+		if (!self::ok()) return ['ok' => false, 'msg' => t::w('k:Штрихкод кестесі жоқ', 'Штрихкод кестесі жоқ')];
+		if (!stk::row("select id from product where id = ? and company_id = ?", [(int)$pid, (int)$cmp])) return ['ok' => false, 'msg' => t::w('k:Тауар табылмады', 'Тауар табылмады')];
 		$o = self::owner($cmp, $code);
-		if ($o) return ['ok' => false, 'msg' => $o['product_id'] == (int)$pid ? 'Бұл штрихкод осы тауарда бар' : 'Бұл штрихкод «'.$o['name'].'» тауарында бар'];
+		if ($o) return ['ok' => false, 'msg' => $o['product_id'] == (int)$pid ? t::w('k:Бұл штрихкод осы тауарда бар', 'Бұл штрихкод осы тауарда бар') : t::w('k:Бұл штрихкод «', 'Бұл штрихкод «').$o['name'].t::w('k:» тауарында бар', '» тауарында бар')];
 		try { stk::q("insert into product_barcode (company_id, product_id, barcode) values (?, ?, ?)", [(int)$cmp, (int)$pid, $code]); }
-		catch (Throwable $e) { return ['ok' => false, 'msg' => 'Бұл штрихкод бұрыннан бар']; } // бір мезгілде қосылса, UNIQUE ұстайды
+		catch (Throwable $e) { return ['ok' => false, 'msg' => t::w('k:Бұл штрихкод бұрыннан бар', 'Бұл штрихкод бұрыннан бар')]; } // бір мезгілде қосылса, UNIQUE ұстайды
 		$id = stk::id();
 		self::touch($pid);
 		return ['ok' => true, 'id' => $id, 'barcode' => $code];
@@ -117,9 +117,9 @@ class bc {
 	// Баптау дұрыс па: префикс + PLU + мән ≤ 12 (13-і бақылау саны). Қате мәтіні не ''.
 	public static function wcheck($prefix, $plu, $val) {
 		$ps = self::prefixes($prefix);
-		if (!$ps) return 'Префикс дұрыс емес: мысалы 20-29 не 21,22';
-		if ($plu < 1 || $plu > 6 || $val < 1 || $val > 6) return 'PLU мен мән ұзындығы 1–6 цифр';
-		foreach ($ps as $p) if (strlen($p) + $plu + $val > 12) return 'Префикс + PLU + мән 12 цифрдан аспауы керек';
+		if (!$ps) return t::w('k:Префикс дұрыс емес: мысалы 20-29 не 21,22', 'Префикс дұрыс емес: мысалы 20-29 не 21,22');
+		if ($plu < 1 || $plu > 6 || $val < 1 || $val > 6) return t::w('k:PLU мен мән ұзындығы 1–6 цифр', 'PLU мен мән ұзындығы 1–6 цифр');
+		foreach ($ps as $p) if (strlen($p) + $plu + $val > 12) return t::w('k:Префикс + PLU + мән 12 цифрдан аспауы керек', 'Префикс + PLU + мән 12 цифрдан аспауы керек');
 		return '';
 	}
 	// Таразы жапсырмасын оқу: ['plu', 'value', 'type', 'kg' (weight), 'sum' (price)] не null (баптау өшірулі, префикс не бақылау саны сәйкес емес)

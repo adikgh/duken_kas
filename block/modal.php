@@ -7,12 +7,12 @@
       <div class="pop_bl_a zabr_back"></div>
       <div class="pop_bl_c">
          <div class="head_c txt_c">
-            <h4>Курска жазыламын</h4>
-            <p>Атыңыз бен номеріңізді төменге қалдырыңыз</p>
+            <h4><?=t::h('k:Курска жазыламын', 'Курска жазыламын')?></h4>
+            <p><?=t::h('k:Атыңыз бен номеріңізді төменге қалдырыңыз', 'Атыңыз бен номеріңізді төменге қалдырыңыз')?></p>
          </div>
          <div class="form_c">
             <div class="form_im">
-               <input type="text" class="form_im_txt name" placeholder="Есіміңіз ..">
+               <input type="text" class="form_im_txt name" placeholder="<?=t::h('k:Есіміңіз ..', 'Есіміңіз ..')?>">
                <div class="form_icon"><i class="far fa-user"></i></div>
             </div>
             <div class="form_im">
@@ -21,7 +21,7 @@
             </div>
             <div class="form_im form_im_bn">
                <div class="btn orderSend">
-                  <span>Жіберу</span>
+                  <span><?=t::h('k:Жіберу', 'Жіберу')?></span>
                </div>
             </div>
          </div>

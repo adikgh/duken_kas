@@ -1,3 +1,4 @@
+var tw = function (k, d) { return (typeof window.w == 'function' && window.w(k, d)) || (window.bw && window.bw[k]) || d };
 // start jquery
 $(document).ready(function() {
 
@@ -69,7 +70,7 @@ $(document).ready(function() {
             }),
             success: function(data){ 
                if (data == 'yes') location.reload();
-               else if (data == 0) mess('Товар уже не осталось');
+               else if (data == 0) mess(tw("k:Товар уже не осталось", 'Товар уже не осталось'));
                else console.log(data);
             },
             beforeSend: function(){ },
