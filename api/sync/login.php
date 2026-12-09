@@ -29,6 +29,8 @@
 	$branches = rows("SELECT id, name FROM company_branch WHERE company_id = '$company' ORDER BY id");
 	if (!$branches) fail('no_branch', 403);
 	if (!$branch_id && count($branches) == 1) $branch_id = (int)$branches[0]['id'];
+	// Оптом / Розница (035): точканы кассир PIN-нен кейін таңдайды, құрылғы бірінші точкаға (әдепкі) байланады
+	if (!$branch_id && ($pts = points($company))) $branch_id = $pts[0]['id'];
 	$ok = false; foreach ($branches as $br) if ((int)$br['id'] == $branch_id) $ok = true;
 	if (!$ok) out(['ok' => false, 'error' => 'choose_branch', 'company' => $c['name'], 'branches' => $branches], 409);
 
@@ -44,4 +46,4 @@
 
 	require_once __DIR__.'/../../config/stock.php'; require_once __DIR__.'/../../config/rcode.php';
 	$kno = has_col('company_device', 'kassa_no') ? rcode::dev_no($company, $did) : 0; // чек кодындағы касса нөмірі (032)
-	out(['ok' => true, 'kassa_no' => $kno ?: null, 'token' => $token, 'device_id' => $did, 'company_id' => $company, 'branch_id' => $branch_id, 'salt' => $salt, 'api' => SYNC_API_VER]);
+	out(['ok' => true, 'kassa_no' => $kno ?: null, 'token' => $token, 'device_id' => $did, 'company_id' => $company, 'branch_id' => $branch_id, 'salt' => $salt, 'api' => SYNC_API_VER, 'points' => points($company)]);

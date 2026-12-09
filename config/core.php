@@ -110,3 +110,14 @@
    require_once __DIR__.'/bmenu.php';
    bmenu::load($company, $user_right, $user_id);
    if (bmenu::$on) $branch = bmenu::$br;
+   // Оптом / Розница точкалары (config/ppoint.php, 035): кассир өз точкасында, баға сол точканың түрімен. 2+ точкасы бар кассир
+   // PIN-нен кейін /point/ бетінде таңдайды. Бөлек мәзір (bmenu) қосулы компанияда іске қосылмайды.
+   require_once __DIR__.'/ppoint.php';
+   if (!bmenu::$on && $user_id) {
+      ppt::load($company, $user_right);
+      if (ppt::$br) $branch = ppt::$br;
+      elseif (ppt::need_pick() && ($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'GET' && basename((string)@$_SERVER['SCRIPT_NAME']) === 'index.php'
+         && !preg_match('~^/(point/)?index\.php$~', (string)@$_SERVER['SCRIPT_NAME'])) { // тек беттер (index.php), AJAX емес
+         header('location: /point/'); exit;
+      }
+   }
