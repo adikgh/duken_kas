@@ -188,9 +188,8 @@
       if ($name === '') $name = 'Әмбебап тауар';
       $who = perm::check($company, $user_id, 'price', (string)@$_POST['pin']);
       if ($who !== true && !is_array($who)) exit($who);
-      $p = stk::row("select id from product where company_id = ? and arh = 2 and name_kz = ? limit 1", [(int)$company, $name]);
-      if ($p) $pid = (int)$p['id'];
-      else { stk::q("insert into product (company_id, name_kz, name_ru, price, arh, sale, sale_online) values (?, ?, ?, '0', 2, 0, 0)", [(int)$company, $name, $name]); $pid = stk::id(); }
+      require_once "../config/padd.php";
+      $pid = padd::uni($company, $name); // Windows касса (push.php) да осы функциямен
       if (!$pid) exit('none');
       stk::q("INSERT INTO `retail_orders_products` (`order_id`, `product_id`, `quantity`, `price`) VALUES (?, ?, 1, ?)", [$oid, $pid, $price]);
       order_log($oid, 'line_uni', '', $name.': '.$price.(is_array($who) ? ' · PIN: '.$who['name'] : ''));

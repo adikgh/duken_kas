@@ -4,9 +4,10 @@
 	// kassa — кассаға кіре ала ма, reports — админдегі есептер мен клиенттер.
 	// Белгісіз лауазым (не лауазымсыз) — ештеңеге рұқсат жоқ.
 	class roles {
-		const FLAGS = ['sell', 'discount', 'price', 'delete', 'return', 'cash_out', 'z_report', 'debts'];
+		const FLAGS = ['sell', 'discount', 'price', 'delete', 'return', 'cash_out', 'z_report', 'debts', 'product_add'];
+		// product_add (2026-12-09): кассадан жаңа тауар қосу — кассаға кіретін барлық лауазымға, PIN-сіз. Кассадан тауар ӨШІРУ рұқсаты жоқ (ондай әрекет те жоқ)
 		// api/sync/staff.php `perm` кілттері (kassa-win оқиды, өзгертпеңіз)
-		const SYNC = ['discount', 'price', 'delete', 'return', 'cash_out', 'z_report'];
+		const SYNC = ['discount', 'price', 'delete', 'return', 'cash_out', 'z_report', 'product_add']; // product_add — жаңа кілт (қосымша)
 
 		private static function all($v) { return array_fill_keys(self::FLAGS, $v); }
 
@@ -32,7 +33,7 @@
 		public static function summary($pid) {
 			$r = self::get($pid);
 			if (!$r['kassa']) return $r['reports'] ? 'Кассаға кірмейді. Админде тек есептер мен клиенттер.' : 'Рұқсат жоқ.';
-			if ($r['delete'] && $r['price']) return 'Бәріне рұқсат: сату, жеңілдік, бағаны өзгерту, өшіру, қайтару, ақша алу, X/Z-есеп, қарыз, админ.';
-			return 'Сату, жеңілдік, қайтару, ақша салу/алу, X және Z-есеп, қарыз. Төленген чекті өшіру мен бағаны қолмен өзгерту — тек Директор/Басқарушы/Менеджердің PIN-імен.';
+			if ($r['delete'] && $r['price']) return 'Бәріне рұқсат: сату, жеңілдік, бағаны өзгерту, өшіру, қайтару, ақша алу, X/Z-есеп, қарыз, кассадан тауар қосу, админ.';
+			return 'Сату, жеңілдік, қайтару, ақша салу/алу, X және Z-есеп, қарыз, кассадан тауар қосу. Төленген чекті өшіру мен бағаны қолмен өзгерту — тек Директор/Басқарушы/Менеджердің PIN-імен.';
 		}
 	}

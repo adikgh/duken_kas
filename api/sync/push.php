@@ -15,6 +15,7 @@
 	require_once __DIR__.'/../../config/debt.php';
 	require_once __DIR__.'/../../config/retail_return.php';
 	require_once __DIR__.'/../../config/onum.php';
+	require_once __DIR__.'/../../config/padd.php';
 	$b = body();
 
 	$res = ['ok' => true, 'orders' => [], 'order_list' => [], 'shifts' => [], 'shift_cash' => [], 'returns' => [], 'debt_pays' => [], 'nums' => [], 'shift_nums' => [], 'errors' => []];
@@ -109,7 +110,10 @@
 			$sid = save_row('retail_orders', $ord, $ex ? (int)$ex['id'] : null);
 			if (!$sid) throw new Exception('order_insert');
 
-			save_lines($sid, (array)@$o['products'], $did);
+			// Еркін баға жолы (офлайн, 2026-12-09): product_id 0 + name → компанияның arh = 2 тауары (веб-кассадағы cashbox_uni-мен бір ереже). product_id 0 сақталмайды
+			$lns = (array)@$o['products'];
+			foreach ($lns as $li => $ln) if (is_array($ln) && !(int)@$ln['product_id']) { $lns[$li]['product_id'] = padd::uni($company, (string)@$ln['name']); unset($lns[$li]['name']); }
+			save_lines($sid, $lns, $did);
 			// Бір тапсырыс = бір точка (2026-12-05): құрылғының точкасынан басқа точканың тағамы бар заказ қабылданбайды
 			if (has_col('product', 'branch_id') && row("SELECT p.id FROM retail_orders_products op JOIN product p ON p.id = op.product_id
 				WHERE op.order_id = '$sid' AND p.branch_id IS NOT NULL AND p.branch_id != '$branch' LIMIT 1")) throw new Exception('branch_mix');
