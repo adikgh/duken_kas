@@ -52,7 +52,7 @@
 
     // Чек ені: баптаудан, болмаса филиалдан (print_width: 80 немесе 58). Тексеру үшін ?w=58
     // Тақырып: баптаудан, болмаса филиалдың print_title, болмаса Berik Duken
-    $pw = (int)(@$_GET['w'] ?: (@$_COOKIE['pw'] ?: ($rc['width'] ?: @$branch_d['print_width']))); // cookie pw: осы кассаның принтері (Принтерлер беті)
+    $pw = (int)(@$_GET['w'] ?: ($rc['width'] ?: @$branch_d['print_width']));
     $ptitle = trim((string)$rc['rtitle']) ?: (trim((string)@$branch_d['print_title']) ?: 'Berik Duken');
     if ($pw != 58) $pw = 80;
 

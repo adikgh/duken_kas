@@ -8,7 +8,7 @@
 	$branch_d = fun::branch($r['branch_id']);
 	$rc = receipt::get($company, (int)$r['branch_id']);
 	$on = function ($k) use ($rc) { return !empty($rc[$k]); };
-	$pw = (int)(@$_GET['w'] ?: (@$_COOKIE['pw'] ?: ($rc['width'] ?: @$branch_d['print_width']))); // cookie pw: осы кассаның принтері (Принтерлер беті)
+	$pw = (int)(@$_GET['w'] ?: ($rc['width'] ?: @$branch_d['print_width']));
 	if ($pw != 58) $pw = 80;
 	$ptitle = trim((string)$rc['rtitle']) ?: (trim((string)@$branch_d['print_title']) ?: 'Berik Duken');
 	$ms = ['cash' => 'Наличные', 'qr' => 'Kaspi QR', 'transfer' => 'Перевод'];

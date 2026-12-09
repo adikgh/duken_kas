@@ -2,7 +2,7 @@
 
 	// Кассадағы «Жапсырма басу» (2026-12-09): баға жапсырмасы / этикетка, профиль мәзірінен ашылады.
 	// Админдегі products/labels.php-мен бірдей жапсырма (config/label.php: өлшемдер, HTML, CSS). Тауар іздеп не сканерлеп қосылады.
-	// ?test=1 — принтерді тексеретін бір тест жапсырма (Принтерлер бетінен). Форма POST-пен жүреді, базада ештеңе өзгермейді.
+	// ?test=1 — принтерді тексеретін бір тест жапсырма («Тест жапсырма» батырмасы, тізім бос кезде көрінеді). Форма POST-пен жүреді, базада ештеңе өзгермейді.
 	if (!$user_id || !$company) { header('location: /'); exit(); }
 	require_once "../config/stock.php"; require_once "../config/barcode.php"; require_once "../config/unit.php"; require_once "../config/label.php";
 	$menu_name = 'labels';
@@ -65,12 +65,13 @@
 		.lp_box { background: #fff; border: 1px solid #e6e8e4; border-radius: 14px; padding: 16px; margin-bottom: 12px }
 		.lp_set { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; margin-bottom: 12px }
 		.lp_seg { display: inline-flex; flex-wrap: wrap; border: 1px solid #e6e8e4; border-radius: 10px; overflow: hidden }
-		.lp_seg button { min-height: 44px; padding: 0 14px; border: 0; background: #fff; color: #545a56; font: inherit; font-weight: 600; cursor: pointer }
+		.lp_seg button { min-height: 44px; padding: 0 12px; border: 0; background: #fff; color: #545a56; font: inherit; font-weight: 600; cursor: pointer }
 		.lp_seg button + button { border-left: 1px solid #e6e8e4 }
 		.lp_seg button.on { background: #e7f5ee; color: #08794b }
 		.lp_btn { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 16px; border: 1px solid #d6dbd8; border-radius: 10px; background: #fff; color: #1c1f1d; font: inherit; font-weight: 600; cursor: pointer; text-decoration: none }
 		.lp_btn:hover { border-color: #0c8f59; color: #0c8f59 }
-		.lp_go { background: #0c8f59; border-color: #0c8f59; color: #fff; margin-left: auto } .lp_go:hover { color: #fff; background: #0a7c4d }
+		.lp_go { background: #0c8f59; border-color: #0c8f59; color: #fff }
+		.lp_test, .lp_small + .lp_go { margin-left: auto } .lp_go:hover { color: #fff; background: #0a7c4d }
 		.lp_go:disabled { opacity: .45; pointer-events: none }
 		.lp_row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px }
 		.lp_chk { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 13px; border: 1px solid #e6e8e4; border-radius: 999px; background: #fff; color: #545a56; font-size: 14px; font-weight: 600; cursor: pointer; white-space: nowrap; user-select: none }
@@ -105,9 +106,10 @@
 			<div class="lp_set">
 				<div class="lp_seg" role="group" aria-label="<?=$h(t::w('Label size', 'Жапсырма өлшемі'))?>">
 					<? foreach (lbl::SIZES as $k => $s): ?><button type="submit" name="t" value="<?=$k?>" class="<?=($t === $k ? 'on' : '')?>"><?=$s[0]?>×<?=$s[1]?></button><? endforeach ?>
-					<button type="submit" name="t" value="a4" class="<?=($a4 ? 'on' : '')?>">A4 3×8</button>
+					<button type="submit" name="t" value="a4" class="<?=($a4 ? 'on' : '')?>" title="A4 парақ, 3×8 ценник">A4</button>
 				</div>
 				<span class="lp_small"><b><?=$total?></b> <?=t::w('lb:labels', 'жапсырма')?></span>
+				<? if (!$rows || $test): ?><a class="lp_btn lp_test" href="/labels/?test=1" title="<?=$h(t::w('lb:test_t', 'Принтерді тексеру: бір тест жапсырма басылады'))?>"><i class="fal fa-vial"></i> <?=t::w('lb:Test label', 'Тест жапсырма')?></a><? endif ?>
 				<button type="button" class="lp_btn lp_go" <?=($total && $total <= lbl::MAX ? '' : 'disabled')?>><i class="fal fa-print"></i> <?=t::w('lb:Print', 'Басып шығару')?></button>
 			</div>
 			<div class="lp_row">
@@ -136,7 +138,7 @@
 
 		<? if ($total && $total <= lbl::MAX): ?>
 		<div class="lp_prev"><?=lbl::sheet($rows, $o, $cname)?></div>
-		<div class="lp_small" style="padding:10px 4px"><?=t::w('lb:hint', 'Басу терезесінде жапсырма принтерін таңдап, қағаз өлшемін')?> <?=($a4 ? 'A4' : $W.'×'.$H.' мм')?>, <?=t::w('lb:hint2', '«Жиектер: жоқ», «Масштаб: 100%» етіңіз.')?> <a href="/printers/"><?=t::w('Printers', 'Принтерлер')?></a></div>
+		<div class="lp_small" style="padding:10px 4px"><?=t::w('lb:hint', 'Басу терезесінде жапсырма принтерін таңдап, қағаз өлшемін')?> <?=($a4 ? 'A4' : $W.'×'.$H.' мм')?>, <?=t::w('lb:hint2', '«Жиектер: жоқ», «Масштаб: 100%» етіңіз.')?></div>
 		<? endif ?>
 	</div>
 	<script>
