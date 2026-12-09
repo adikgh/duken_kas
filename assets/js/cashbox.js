@@ -452,12 +452,12 @@ $(document).ready(function() {
       var e = function (s) { return $('<div>').text(s).html() }
       var p = $('<div class="kg_pop pa_pop" role="dialog" aria-modal="true"><div class="kg_box pa_box"><div class="kg_t">' + e(w('New product', 'Жаңа тауар')) + '</div>'
          + '<div class="kg_s">' + e(w('Saved to the catalog and added to the cart', 'Тауарлар тізіміне сақталып, себетке қосылады')) + '</div><div class="pa_g">'
-         + '<label class="pa_f pa_w" data-k="name">' + e(w('Name', 'Атауы')) + '<input type="text" name="name" maxlength="120" autocomplete="off"></label>'
-         + '<label class="pa_f" data-k="price">' + e(w('Price', 'Бағасы')) + ', ₸<input type="text" name="price" inputmode="decimal" autocomplete="off"></label>'
-         + '<label class="pa_f" data-k="unit">' + e(w('Unit', 'Өлшемі')) + '<select name="unit"></select></label>'
-         + '<label class="pa_f" data-k="catalog">' + e(w('Category', 'Санаты')) + '<select name="catalog_id"></select></label>'
-         + '<label class="pa_f" data-k="qty">' + e(w('Stock (optional)', 'Қалдығы (міндетті емес)')) + '<input type="text" name="qty" inputmode="decimal" autocomplete="off" placeholder="0"></label>'
-         + '<div class="pa_f pa_w" data-k="barcode">' + e(w('Barcode', 'Штрихкод')) + '<div class="pa_bc"><input type="text" name="barcode" inputmode="numeric" maxlength="32" autocomplete="off" placeholder="' + e(w('Scan or create', 'Сканерлеңіз не жасаңыз')) + '"><button type="button" class="pa_gen">' + e(w('Create', 'Жасау')) + '</button></div></div>'
+         + '<label class="pa_f pa_w" data-k="name"><span class="pa_l">' + e(w('Name', 'Атауы')) + '</span><input type="text" name="name" maxlength="120" autocomplete="off"></label>'
+         + '<label class="pa_f" data-k="price"><span class="pa_l">' + e(w('Price', 'Бағасы')) + ',&nbsp;₸</span><input type="text" name="price" inputmode="decimal" autocomplete="off"></label>'
+         + '<label class="pa_f" data-k="unit"><span class="pa_l">' + e(w('Unit', 'Өлшемі')) + '</span><select name="unit"></select></label>'
+         + '<label class="pa_f" data-k="catalog"><span class="pa_l">' + e(w('Category', 'Санаты')) + '</span><select name="catalog_id"></select></label>'
+         + '<label class="pa_f" data-k="qty"><span class="pa_l">' + e(w('Stock (optional)', 'Қалдығы (міндетті емес)')) + '</span><input type="text" name="qty" inputmode="decimal" autocomplete="off" placeholder="0"></label>'
+         + '<div class="pa_f pa_w" data-k="barcode"><span class="pa_l">' + e(w('Barcode', 'Штрихкод')) + '</span><div class="pa_bc"><input type="text" name="barcode" inputmode="numeric" maxlength="32" autocomplete="off" placeholder="' + e(w('Scan or create', 'Сканерлеңіз не жасаңыз')) + '"><button type="button" class="pa_gen">' + e(w('Create', 'Жасау')) + '</button></div></div>'
          + '</div><div class="pa_err"></div><div class="kg_btns"><button type="button" class="btn btn_cl kg_no">' + e(w('Cancel', 'Болдырмау')) + '</button><button type="button" class="btn kg_ok">' + e(w('Save and add', 'Сақтап, қосу')) + '</button></div></div></div>')
       $.each(units, function (i, u) { $('<option>').val(u[0]).text(u[1]).appendTo(p.find('[name=unit]')) })
       $.each(cats, function (i, c) { $('<option>').val(c.id).text(c.n).appendTo(p.find('[name=catalog_id]')) })

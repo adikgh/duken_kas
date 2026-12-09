@@ -1641,3 +1641,13 @@ label.bchk_row{ display: flex; align-items: center; gap: 12px; min-height: 48px;
 .bsel_list.bsel_fl.pop_on{ opacity: 1; visibility: visible; transform: none; }
 .bsel_i.bsel_dis{ opacity: .45; cursor: not-allowed; }
 .pa_f .bsel_btn{ height: 52px; font-size: 18px; }
+/* «Жаңа тауар» терезесі түзулігі (2026-12-09, иесі): жазу бір жолда, жұп өрістер жоғарыдан тураланады, барлық өріс пен «Жасау» бір биіктікте (52px) */
+.pa_g{ align-items: start; }
+.pa_f{ gap: 6px; min-width: 0; }
+.pa_l{ display: block; height: 18px; line-height: 18px; font-size: 14px; font-weight: 500; color: var(--bp-muted, #767c78); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pa_f input, .pa_f select, .pa_f .bsel_btn, .pa_bc button{ height: 52px; min-height: 52px; max-height: 52px; box-sizing: border-box; border-radius: 10px; margin: 0; }
+.pa_f .bsel_btn{ padding: 0 14px; border: 1.5px solid var(--bp-line, #e6e8e4); box-shadow: none; font-size: 18px; font-weight: 400; color: #111; }
+.pa_f .bsel, .pa_f .bsel_form{ margin: 0; }
+.pa_bc{ align-items: stretch; }
+.pa_bc button{ display: inline-flex; align-items: center; justify-content: center; padding: 0 20px; font-size: 16px; line-height: 1; white-space: nowrap; }
+body.posm .pa_f input, body.posm .pa_f select{ font-size: 18px !important; }
