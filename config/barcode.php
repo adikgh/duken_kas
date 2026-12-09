@@ -185,6 +185,47 @@ class bc {
 		return '<svg class="bc_svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '.$w.' '.$H.'" shape-rendering="crispEdges" role="img" aria-label="'.$code.'" data-code="'.$code.'">'
 			.'<rect width="'.$w.'" height="'.$H.'" fill="#fff"/><g fill="#000">'.$r.'</g><g font-family="Arial,sans-serif" font-size="'.$fs.'" fill="#000">'.$t.'</g></svg>';
 	}
+
+	// ---------- Code 128 сызығы (EAN-13 емес кодтарға: артикул, ішкі код) ----------
+	// Модульдер ('1' қара) не '' (ASCII 32..126 емес таңба бар не тым ұзын). Тек цифр болса C жиыны (екі цифр = бір таңба), әйтпесе B.
+	public static function code128($code) {
+		$code = (string)$code; $n = strlen($code);
+		if ($n < 1 || $n > 32 || !preg_match('/^[\x20-\x7E]+$/', $code)) return '';
+		static $P = null;
+		if ($P === null) $P = explode(' ', '212222 222122 222221 121223 121322 131222 122213 122312 132212 221213 221312 231212 112232 122132 122231 113222 123122 123221 223211 221132 221231 213212 223112 312131 311222 321122 321221 312212 322112 322211 212123 212321 232121 111323 131123 131321 112313 132113 132311 211313 231113 231311 112133 112331 132131 113123 113321 133121 313121 211331 231131 213113 213311 213131 311123 311321 331121 312113 312311 332111 314111 221411 431111 111224 111422 121124 121421 141122 141221 112214 112412 122114 122411 142112 142211 241211 221114 413111 241112 134111 111242 121142 121241 114212 124112 124211 411212 421112 421211 212141 214121 412121 111143 111341 131141 114113 114311 411113 411311 113141 114131 311141 411131 211412 211214 211232 2331112');
+		$v = [];
+		if (ctype_digit($code) && $n >= 4) {
+			$v[] = 105; // Start C
+			for ($i = 0; $i + 1 < $n; $i += 2) $v[] = (int)substr($code, $i, 2);
+			if ($n % 2) { $v[] = 100; $v[] = ord($code[$n - 1]) - 32; } // соңғы тақ цифр B жиынымен
+		} else {
+			$v[] = 104; // Start B
+			for ($i = 0; $i < $n; $i++) $v[] = ord($code[$i]) - 32;
+		}
+		$s = $v[0]; for ($i = 1, $c = count($v); $i < $c; $i++) $s += $v[$i] * $i;
+		$v[] = $s % 103; $v[] = 106;
+		$out = '';
+		foreach ($v as $x) foreach (str_split($P[$x]) as $k => $w) $out .= str_repeat($k % 2 ? '0' : '1', (int)$w);
+		return $out;
+	}
+	// Кез келген штрихкодтың SVG-і: EAN-13 болса соның өзі, болмаса Code 128. Сызуға келмесе ''.
+	public static function svg_any($code, $h = 50, $q = 9) {
+		$code = trim((string)$code);
+		if (self::ean13($code) !== '') return self::svg($code, $h, $q);
+		$b = self::code128($code);
+		if ($b === '') return '';
+		$n = strlen($b); $w = $n + 2 * $q; $fs = 9; $H = $h + $fs + 1; $r = '';
+		for ($i = 0; $i < $n; $i++) {
+			if ($b[$i] !== '1') continue;
+			$j = $i; while ($j + 1 < $n && $b[$j + 1] === '1') $j++;
+			$r .= '<rect x="'.($q + $i).'" y="0" width="'.($j - $i + 1).'" height="'.$h.'"/>';
+			$i = $j;
+		}
+		$e = htmlspecialchars($code, ENT_QUOTES, 'UTF-8');
+		return '<svg class="bc_svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '.$w.' '.$H.'" shape-rendering="crispEdges" role="img" aria-label="'.$e.'" data-code="'.$e.'">'
+			.'<rect width="'.$w.'" height="'.$H.'" fill="#fff"/><g fill="#000">'.$r.'</g>'
+			.'<text x="'.($w / 2).'" y="'.($h + $fs).'" text-anchor="middle" font-family="Arial,sans-serif" font-size="'.$fs.'" fill="#000">'.$e.'</text></svg>';
+	}
 }
 
 }
