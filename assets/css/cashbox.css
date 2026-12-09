@@ -2158,3 +2158,9 @@ input.uc_uin_calc_q:focus{border:1px solid var(--bl	)}
 .hup_rcti.cb_uni{ --pc: var(--cl, #0c8f59); background: transparent; border: 1.5px dashed var(--pc); color: var(--pc); font-family: inherit; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; }
 .np_txt{ width: 100%; height: 46px; margin: 0 0 10px; padding: 0 14px; border: 1.5px solid rgba(0,0,0,.14); border-radius: 10px; font: inherit; font-size: 16px; background: #fff; color: inherit; box-sizing: border-box; }
 .np_txt:focus{ outline: none; border-color: var(--cl, #0c8f59); }
+
+/* Нампад/терезе төлем терезесінің (pop_bl 99998) үстінде ашылады: «Басқа» жеңілдік, PIN (2026-12-09) */
+.kg_pop { z-index: 100000; }
+/* дайын жеңілдік батырмалары */
+.sel_promo .rd_seg .rd_pre { font-size: 17px; font-weight: 700; }
+.sel_promo .rd_seg .rd_other span { white-space: nowrap; }

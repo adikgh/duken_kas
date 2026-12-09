@@ -398,13 +398,16 @@
 						<? foreach ($pr_list as $pr): ?>
 							<div class="form_im_slo_i rd_s <?=((int)$pr['id'] == $pr_cur ? 'form_im_slo_act' : '')?>" data-type="<?=(int)$pr['id']?>" data-pct="<?=promo::pct($pr['percent'])?>"><i class="far fa-tags pay_ic"></i><?=htmlspecialchars(promo::label($pr['name'], $pr['percent']))?></div>
 						<? endforeach ?>
-						<? if ($rd_on): ?>
-							<div class="form_im_slo_i rd_s rd_chip <?=($pr_cur == -1 && !$rd_amt ? 'form_im_slo_act' : '')?>" data-type="-1" data-pct="0" data-m="pct" title="<?=t::w('Discount, %', 'Жеңілдік, %')?>">%</div>
-							<div class="form_im_slo_i rd_s rd_chip <?=($pr_cur == -1 && $rd_amt ? 'form_im_slo_act' : '')?>" data-type="-1" data-pct="0" data-m="amt" title="<?=t::w('Discount, tg', 'Жеңілдік, ₸')?>">₸</div>
+						<? if ($rd_on): // Дайын жеңілдіктер (2026-12-09): бір басу — қолданылады; «Басқа» — нампад (% не ₸)
+							$rd_pre = [5, 10, 15, 20]; $rd_pv = $rd_cur ? (float)$rd_cur['pct'] : 0; $rd_hit = $pr_cur == -1 && !$rd_amt && in_array($rd_pv, $rd_pre); ?>
+							<? foreach ($rd_pre as $rp): ?>
+								<div class="form_im_slo_i rd_s rd_pre <?=($rd_hit && $rd_pv == $rp ? 'form_im_slo_act' : '')?>" data-type="-1" data-pct="0" data-m="pct" data-rv="<?=$rp?>"><?=$rp?>%</div>
+							<? endforeach ?>
+							<div class="form_im_slo_i rd_s rd_other <?=($pr_cur == -1 && !$rd_hit ? 'form_im_slo_act' : '')?>" data-type="-1" data-pct="0" data-other="1"><i class="far fa-keyboard pay_ic"></i><span><?=($pr_cur == -1 && !$rd_hit && $rd_cur ? ($rd_amt ? number_format((float)$rd_cur['sum'], 0, '', ' ').' ₸' : rtrim(rtrim((string)$rd_pv, '0'), '.').'%') : t::w('Other discount', 'Басқа'))?></span></div>
 						<? endif ?>
 						</div>
 						<? if ($rd_on): ?>
-						<div class="rd_box <?=($pr_cur == -1 ? '' : 'dsp_n')?>">
+						<div class="rd_box dsp_n">
 							<input type="text" inputmode="decimal" class="form_txt rd_val" autocomplete="off" data-max="<?=($rd_amt ? '' : '100')?>" placeholder="<?=($rd_amt ? t::w('Discount, tg', 'Жеңілдік, ₸') : t::w('Discount, %', 'Жеңілдік, %'))?>" value="<?=($rd_cur ? ((float)$rd_cur['pct'] > 0 ? $rd_cur['pct'] : $rd_cur['sum']) : '')?>">
 							<span class="rd_unit"><?=($rd_amt ? '₸' : '%')?></span>
 							<div class="rd_mode dsp_n" data-val="<?=($rd_amt ? 'amt' : 'pct')?>"></div>

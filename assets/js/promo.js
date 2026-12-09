@@ -42,12 +42,31 @@ $(function () {
       info()
    }
 
-   box.on('click', '.form_im_slo_i', function () {
+   function pick(el) {
       box.find('.form_im_slo_i').removeClass('form_im_slo_act')
-      $(this).addClass('form_im_slo_act')
-      box.attr('data-val', $(this).attr('data-type'))
-      box.find('.rd_box').toggleClass('dsp_n', !cust())
-      if (cust()) setTimeout(function () { box.find('.rd_val').trigger('focus') }, 30)
+      el.addClass('form_im_slo_act')
+      box.attr('data-val', el.attr('data-type'))
+   }
+   function rd_set(m, v) {
+      box.find('.rd_mode').attr('data-val', m)
+      box.find('.rd_val').val(String(v).replace('.', ',')).attr('data-max', m == 'amt' ? '' : '100')
+      box.find('.rd_unit').text(m == 'amt' ? '₸' : '%')
+   }
+   // Дайын жеңілдік (5/10/15/20%): бір басу — бірден шегеріледі. «Басқа» — нампад, % не ₸
+   box.on('click', '.form_im_slo_i', function () {
+      var el = $(this)
+      if (el.attr('data-other')) {
+         if (!window.np_ask) return
+         var m0 = cust() && box.find('.rd_other').hasClass('form_im_slo_act') ? rd_mode() : 'pct', food = Number(tot.attr('data-on-val')) || 0
+         window.np_ask({ t: w('Discount', 'Жеңілдік'), s: w('Sum of items', 'Тауарлар сомасы') + ': ' + tg(food), pos: true, ok_l: w('Apply', 'Қолдану'), tab: m0,
+            tabs: [{ k: 'pct', l: '%', u: '%' }, { k: 'amt', l: '₸', u: '₸' }], val: m0 == rd_mode() && cust() ? rd_val() || '' : '',
+            sum: function (v, t) { var d = t == 'pct' ? Math.round(food * Math.min(v, 100) / 100) : Math.min(food, Math.round(v)); return '−' + tg(d) + ' → ' + tg(food - d) },
+            ok: function (v, t) { if (t == 'pct' && v > 100) v = 100; pick(el); rd_set(t, v); el.find('span').text(t == 'pct' ? String(v).replace('.', ',') + '%' : tg(v)); apply() } })
+         return
+      }
+      pick(el)
+      box.find('.rd_other span').text(w('Other discount', 'Басқа'))
+      if (el.attr('data-rv')) rd_set('pct', el.attr('data-rv'))
       apply()
    })
    // «%» / «₸» сегменті: жеңілдік түрі (rd_mode) осыдан алынады
