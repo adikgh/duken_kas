@@ -51,7 +51,7 @@
 				// салмақты жол: сан кг-мен, 1 кг бағасы = жол сомасы / сатылған кг; дана: бір дананың бағасы
 				$max = $wt ? round($l['left'] * $w, 3) : (int)$l['left']; $per = $wt ? $l['unit'] / $w : $l['unit']; ?>
 			<div class="rt_l" data-id="<?=(int)$l['id']?>" data-per="<?=$h(round($per, 4))?>" data-max="<?=$h($max)?>" data-kg="<?=($wt ? 1 : 0)?>">
-				<div><div class="rt_n"><?=$h($l['name'])?></div><div class="rt_s"><? if ($wt): ?><?=t::w('Sold', 'Сатылды')?> <?=$kgf($l['sold'] * $w)?> <?=$ul?> · <?=t::w('returned', 'қайтарылған')?> <?=$kgf($l['ret'] * $w)?> <?=$ul?> · <?=$m($per)?>/<?=$ul?><? else: ?><?=t::w('Sold', 'Сатылды')?> <?=(int)$l['sold']?> · <?=t::w('returned', 'қайтарылған')?> <?=(int)$l['ret']?> · <?=$m($l['unit'])?><? endif ?></div></div>
+				<div><div class="rt_n"><?=$h($l['name'])?></div><div class="rt_s"><? if ($wt): ?><?=t::w('i:Sold', 'Сатылды')?> <?=$kgf($l['sold'] * $w)?> <?=$ul?> · <?=t::w('returned', 'қайтарылған')?> <?=$kgf($l['ret'] * $w)?> <?=$ul?> · <?=$m($per)?>/<?=$ul?><? else: ?><?=t::w('i:Sold', 'Сатылды')?> <?=(int)$l['sold']?> · <?=t::w('returned', 'қайтарылған')?> <?=(int)$l['ret']?> · <?=$m($l['unit'])?><? endif ?></div></div>
 				<div class="rt_q"><button type="button" class="rt_bt rt_minus" aria-label="−">−</button><input type="text" inputmode="<?=($wt ? 'decimal' : 'numeric')?>" value="0" class="rt_qi" data-num="<?=($wt ? 'kg' : 'qty')?>" data-max="<?=$h($max)?>" aria-label="<?=t::w('Quantity', 'Саны')?>"><button type="button" class="rt_bt rt_plus" aria-label="+">+</button><span class="rt_u"><?=($wt ? $ul : '')?></span></div>
 				<div class="rt_p"><span class="rt_ls">0</span> ₸</div>
 			</div>
@@ -123,8 +123,8 @@
 				if (j.ok) { window.open('/orders/return_print.php?id=' + j.id, 'mywin', 'width=570,height=570,left=250,top=50'); location.href = '/orders/returns.php'; return }
 				busy = false; calc(true)
 				if (j.code === 'noshift') { var ov = document.getElementById('sh_ov'); if (ov) ov.classList.remove('dsp_n') }
-				;(window.mess || alert)(j.msg || 'Қате')
-			}).catch(function () { busy = false; calc(true); (window.mess || alert)('Байланыс қатесі') })
+				;(window.mess || alert)(j.msg || <?=json_encode(t::w('Error', 'Қате шықты'), JSON_UNESCAPED_UNICODE)?>)
+			}).catch(function () { busy = false; calc(true); (window.mess || alert)(<?=json_encode(t::w('net_err', 'Байланыс қатесі, қайта көріңіз'), JSON_UNESCAPED_UNICODE)?>) })
 		})
 	})()
 	</script>

@@ -60,6 +60,30 @@ class t {
 		return $def !== null ? $def : $name;
 	}
 
+	// Белгілі бір тілдегі мәтін (чек: интерфейс тілі емес, чек баптауындағы тіл, kz/ru).
+	// Аударма жоқ болса — қазақшасы, ол да жоқ болса — $def.
+	public static $wl = [];
+	public static function wl($lang, $name, $def = null) {
+		$lang = in_array($lang, ['kz', 'ru', 'en', 'uz', 'ky'], true) ? $lang : 'kz';
+		if (!isset(self::$wl[$lang])) {
+			self::$wl[$lang] = [];
+			self::load();
+			if (self::$ok) {
+				$q = db::query("select `name`, `txt` from `site_word` where `lang` = '$lang'");
+				if ($q) while ($r = mysqli_fetch_assoc($q)) self::$wl[$lang][$r['name']] = $r['txt'];
+			}
+		}
+		if (isset(self::$wl[$lang][$name]) && self::$wl[$lang][$name] !== '') return self::$wl[$lang][$name];
+		$w = self::load();
+		if (isset($w['kz'][$name]) && $w['kz'][$name] !== '') return $w['kz'][$name];
+		return $def !== null ? $def : $name;
+	}
+
+	// HTML мәтін/атрибутына қауіпсіз мәтін (adm config/t.php-дегідей)
+	public static function h($name, $def = null) {
+		return htmlspecialchars(self::w($name, $def), ENT_QUOTES);
+	}
+
 	// JS үшін: барлық сөздер таңдалған тілде { name: txt }
 	public static function all() {
 		$w = self::load();

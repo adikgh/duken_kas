@@ -253,7 +253,7 @@
 														<? if ($p0 && $p0 != (int)$sel_d['price']): ?><s class="cb_p0"><?=number_format($p0, 0, '', ' ')?></s><? endif ?>
 														<div class="uc_uin_other fr_price cashbox_pr<?=($kg_w > 0 ? '' : ' cb_pr_ed')?><?=($p0 && $p0 != (int)$sel_d['price'] ? ' cb_pr_dis' : '')?>"<?=($kg_w > 0 ? '' : ' title="'.htmlspecialchars(t::w('Change price or discount', 'Баға / жеңілдік')).'"')?>><?=($kg_w > 0 ? (int)$product_d['price'] : $sel_d['price'])?></div>
 														<? if ($kg_w > 0): ?><div class="uc_uin_other cashbox_qn cashbox_kg" data-id="<?=$sel_d['id']?>" data-kg="<?=(int)$product_d['price']?>" data-u="<?=un::lbl(un::frac(@$product_d['unit']) ? $product_d['unit'] : 'kg')?>" data-w="<?=rtrim(rtrim(number_format($kg_w, 3, '.', ''), '0'), '.')?>" data-nm="<?=htmlspecialchars(strip_tags((string)$product_d['name_kz']))?>"><i class="far fa-weight-hanging"></i> <?=rtrim(rtrim(number_format($kg_w, 3, ',', ''), '0'), ',')?> <?=un::lbl(un::frac(@$product_d['unit']) ? $product_d['unit'] : 'kg')?></div>
-														<? else: ?><div class="uc_uin_other cashbox_qn cb_qn_ed" title="<?=htmlspecialchars(t::w('Change quantity', 'Санын өзгерту'))?>">х <?=$sel_d['quantity']?> шт</div><? endif ?>
+														<? else: ?><div class="uc_uin_other cashbox_qn cb_qn_ed" title="<?=htmlspecialchars(t::w('Change quantity', 'Санын өзгерту'))?>">х <?=$sel_d['quantity']?> <?=t::w('pcs', 'дана')?></div><? endif ?>
 													</div>
 													<div class="uc_uin_other fr_price cashbox_sum"><?=$sum?></div>
 												</div>

@@ -49,6 +49,7 @@
     require_once "../config/rcode.php"; require_once "../config/barcode.php";
     $rc_code = (string)@$cashbox_d['rcode']; $rc_short = rcode::short($rc_code); // чек коды (032): үлкен «№ 07-0042», төменде Code128
     $rc = receipt::get(@$cashbox_d['company_id'], (int)@$cashbox_d['branch_id']); // 2+ точка: тапсырыс точкасының чегі
+    foreach (['l_name' => ['Receipt item name', 'Атауы'], 'l_qty' => ['Receipt qty', 'Саны'], 'l_sum' => ['Receipt sum', 'Сомасы'], 'l_total' => ['Receipt TOTAL', 'ЖАЛПЫ'], 'l_topay' => ['Receipt TO PAY', 'ТӨЛЕУГЕ'], 'l_client' => ['Receipt client', 'Клиент'], 'l_ph' => ['Receipt phone', 'Нөмір']] as $rk => $rw) if ((string)$rc[$rk] === (string)receipt::defaults()[$rk]) $rc[$rk] = t::wl($rc['item_lang'], $rw[0], $rw[1]); // әдепкі жазулар — чек тілімен (kz/ru)
     $on = function ($k) use ($rc) { return !empty($rc[$k]); };
     $L = function ($k) use ($rc) { return htmlspecialchars((string)$rc[$k]); };
 
@@ -76,9 +77,9 @@
     $status_h = '';
     if (!$on('show_status')) {
     } elseif (@$cashbox_d['ubd'] > 0) {
-        $status_h = '<div class="pred_order"><div>ИЗМЕНЕНО-РАСП.</div></div>';
+        $status_h = '<div class="pred_order"><div>'.htmlspecialchars(t::wl($rc['item_lang'], 'Receipt CHANGED-REPRINTED', 'ӨЗГЕРТІЛДІ-ҚАЙТА БАСЫЛДЫ')).'</div></div>';
     } elseif ($print > 1) {
-        $status_h = '<div class="pred_order"><div>РАСПЕЧАТАНО · '.$print.'</div></div>';
+        $status_h = '<div class="pred_order"><div>'.htmlspecialchars(t::wl($rc['item_lang'], 'Receipt PRINTED', 'БАСЫЛДЫ')).' · '.$print.'</div></div>';
     }
 
 ?>
@@ -133,7 +134,7 @@
             </tr>
             <? $p0 = (int)@$sel_d['price0']; if ($p0 > 0 && $p0 != (int)$sel_d['price'] && (float)@$sel_d['weight'] <= 0): // жол бағасы өзгерген / жеңілдік ?>
             <tr class="tr" valign="top">
-                <td align="left" colspan="2"><small>&nbsp;&nbsp;<?=$p0?> → <?=(int)$sel_d['price']?><?=($p0 > (int)$sel_d['price'] ? ' (скидка '.round(($p0 - (int)$sel_d['price']) * 100 / $p0).'%)' : '')?></small></td>
+                <td align="left" colspan="2"><small>&nbsp;&nbsp;<?=$p0?> → <?=(int)$sel_d['price']?><?=($p0 > (int)$sel_d['price'] ? ' ('.htmlspecialchars(t::wl($rc['item_lang'], 'Receipt line discount', 'жеңілдік')).' '.round(($p0 - (int)$sel_d['price']) * 100 / $p0).'%)' : '')?></small></td>
                 <td align="right"><small><?=($p0 > (int)$sel_d['price'] ? '- '.(($p0 - (int)$sel_d['price']) * (int)$sel_d['quantity']) : '')?></small></td>
             </tr>
             <? endif ?>
@@ -141,19 +142,19 @@
         <? endforeach ?>
         <? $pr_p = $promo_of(@$cashbox_d); if ($pr_p): // Акция жеңілдігі ?>
         <tr class="tr" valign="top">
-            <td align="left" colspan="2"><?=(@$cashbox_d['promo_id'] ? 'Акция: '.htmlspecialchars($pr_p['label']) : 'Скидка'.((float)$pr_p['pct'] > 0 ? ' −'.$pr_p['pct'].'%' : ''))?></td>
+            <td align="left" colspan="2"><?=(@$cashbox_d['promo_id'] ? htmlspecialchars(t::wl($rc['item_lang'], 'Receipt promotion', 'Акция')).': '.htmlspecialchars($pr_p['label']) : htmlspecialchars(t::wl($rc['item_lang'], 'Receipt Discount', 'Жеңілдік')).((float)$pr_p['pct'] > 0 ? ' −'.$pr_p['pct'].'%' : ''))?></td>
             <td align="right">- <?=$pr_p['sum']?></td>
         </tr>
         <? endif ?>
         <? if ($lc_p && $lc_p['gift'] !== ''): ?>
         <tr class="tr" valign="top">
-            <td align="left" colspan="2">Подарок: <?=htmlspecialchars($lc_p['gift'])?></td>
+            <td align="left" colspan="2"><?=htmlspecialchars(t::wl($rc['item_lang'], 'Receipt gift', 'Сыйлық'))?>: <?=htmlspecialchars($lc_p['gift'])?></td>
             <td align="right"><?=($lc_p['disc'] ? '- '.$lc_p['disc'] : '')?></td>
         </tr>
         <? endif ?>
         <? if ($lc_p && $lc_p['paid']): ?>
         <tr class="tr" valign="top">
-            <td align="left">Оплачено кэшбэком</td>
+            <td align="left"><?=htmlspecialchars(t::wl($rc['item_lang'], 'Receipt paid with cashback', 'Кэшбэкпен төленді'))?></td>
             <td align="center"></td>
             <td align="right">- <?=$lc_p['paid']?></td>
         </tr>
@@ -171,8 +172,8 @@
         <? // Төлем бөліктері, алынды, сдача (дүкен: предоплата жолы жоқ, ескі тапсырыстарда да)
            $newpay = in_array((string)@$cashbox_d['payment_method'], ['cash', 'qr', 'transfer', 'mixed', 'debt'], true);
            $pparts = []; {
-              foreach (['pay_cash' => 'Наличные', 'pay_qr' => 'Kaspi QR', 'pay_transfer' => 'Карта / перевод'] as $pk => $pl) if ((int)@$cashbox_d[$pk] > 0) $pparts[] = [$pl, (int)$cashbox_d[$pk]];
-              if ((int)@$cashbox_d['pay_received'] > (int)$cashbox_d['pay_cash'] && (int)$cashbox_d['pay_cash'] > 0) { $pparts[] = ['Получено', (int)$cashbox_d['pay_received']]; $pparts[] = ['Сдача', (int)$cashbox_d['pay_change']]; }
+              foreach (['pay_cash' => t::wl($rc['item_lang'], 'Cash', 'Қолма-қол'), 'pay_qr' => 'Kaspi QR', 'pay_transfer' => t::wl($rc['item_lang'], 'Card / transfer', 'Карта / аударым')] as $pk => $pl) if ((int)@$cashbox_d[$pk] > 0) $pparts[] = [$pl, (int)$cashbox_d[$pk]];
+              if ((int)@$cashbox_d['pay_received'] > (int)$cashbox_d['pay_cash'] && (int)$cashbox_d['pay_cash'] > 0) { $pparts[] = [t::wl($rc['item_lang'], 'Receipt received', 'Алынды'), (int)$cashbox_d['pay_received']]; $pparts[] = [t::wl($rc['item_lang'], 'Receipt change', 'Қайтарым'), (int)$cashbox_d['pay_change']]; }
            } ?>
         <? if ($pparts): ?><tr class="tr_sep2"><td colspan="3"></td></tr><? endif ?>
         <? foreach ($pparts as $pp): ?>
@@ -195,7 +196,7 @@
         <? if ((int)@$cashbox_d['debt_sum'] > 0): // қарызға сатылған: қарыз сомасы ?>
         <tr class="tr_sep2"><td colspan="3"></td></tr>
         <tr class="tr">
-            <td align="left"><b>В ДОЛГ / ҚАРЫЗҒА</b></td>
+            <td align="left"><b><?=htmlspecialchars(t::wl($rc['item_lang'], 'Receipt ON CREDIT', 'ҚАРЫЗҒА'))?></b></td>
             <td></td>
             <td align="right"><b><?=(int)$cashbox_d['debt_sum']?></b></td>
         </tr>
@@ -210,8 +211,8 @@
             <p><?=$L('l_ph')?>: <b>8<?=$cashbox_d['phone']?></b></p>
             <? endif ?>
             <? if ($on('show_cashback') && $lc_p && $lc_p['bal'] !== null): ?>
-            <p>Кэшбэк за заказ: <b>+<?=$lc_p['earn']?></b></p>
-            <p>Баланс кэшбэка: <b><?=$lc_p['bal']?></b></p>
+            <p><?=htmlspecialchars(t::wl($rc['item_lang'], 'Receipt cashback for order', 'Тапсырыс кэшбэгі'))?>: <b>+<?=$lc_p['earn']?></b></p>
+            <p><?=htmlspecialchars(t::wl($rc['item_lang'], 'Receipt cashback balance', 'Кэшбэк балансы'))?>: <b><?=$lc_p['bal']?></b></p>
             <? endif ?>
         </div>
     </div>

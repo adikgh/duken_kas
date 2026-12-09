@@ -32,7 +32,7 @@
 			<a class="rl_c" href="/orders/return_print.php?id=<?=(int)$r['id']?>" target="_blank" rel="noopener" style="color:inherit;text-decoration:none">
 				<span class="rl_n"><?=t::w('Return', 'Қайтару')?> №<?=$h(@$br['code'])?><?=(int)$r['number']?> · <?=t::w('order', 'тапсырыс')?> #<?=(int)$r['onum']?></span><span class="rl_s">−<?=$m($r['total'])?></span>
 				<span class="rl_d"><?=$h(date('d.m.Y H:i', strtotime($r['ins_dt'])))?> · <?=$h($r['uname'])?><?=($r['reason'] !== '' ? ' · '.$h($r['reason']) : '')?></span>
-				<span class="rl_d2"><?=$h($ms[$r['method']] ?? $r['method'])?> <?=$m($r['refund_sum'])?><?=((int)$r['debt_off'] > 0 ? ' · '.t::w('debt', 'қарыз').' −'.$m($r['debt_off']) : '')?></span>
+				<span class="rl_d2"><?=$h($ms[$r['method']] ?? $r['method'])?> <?=$m($r['refund_sum'])?><?=((int)$r['debt_off'] > 0 ? ' · '.t::w('i:debt', 'қарыз').' −'.$m($r['debt_off']) : '')?></span>
 			</a>
 		<? endforeach ?>
 	</div>

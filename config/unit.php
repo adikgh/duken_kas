@@ -37,7 +37,7 @@ class un {
 		return null;
 	}
 	public static function db($code) { $c = self::code($code); return $c === '' ? null : $c; } // базаға жазылатын мән
-	public static function lbl($u) { return self::LIST[self::code($u)][0]; }
+	public static function lbl($u) { $c = self::code($u); $l = self::LIST[$c][0]; return class_exists('t', false) ? t::w('unit:'.($c === '' ? 'pcs' : $c), $l) : $l; } // экранда/чекте — интерфейс тілімен
 	public static function name($u) { return self::LIST[self::code($u)][1]; }
 	public static function frac($u) { return self::LIST[self::code($u)][2]; }
 	// Мөлшер мәтінмен: «1,5 л»

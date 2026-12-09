@@ -18,7 +18,7 @@
 		b.classList.add('sh_busy')
 		fetch('/shift/get.php?open', { method: 'POST', body: f, credentials: 'same-origin' }).then(function (r) { return r.json() }).then(function (j) {
 			if (j.ok) location.reload()
-			else { b.classList.remove('sh_busy'); (window.mess || alert)(j.msg || 'Қате шықты') }
-		}).catch(function () { b.classList.remove('sh_busy'); (window.mess || alert)('Қате шықты') })
+			else { b.classList.remove('sh_busy'); (window.mess || alert)(j.msg || <?=json_encode(t::w('Error', 'Қате шықты'), JSON_UNESCAPED_UNICODE)?>) }
+		}).catch(function () { b.classList.remove('sh_busy'); (window.mess || alert)(<?=json_encode(t::w('Error', 'Қате шықты'), JSON_UNESCAPED_UNICODE)?>) })
 	})
 </script>

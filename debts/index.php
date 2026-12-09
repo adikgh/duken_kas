@@ -72,11 +72,11 @@
 			<details class="db_c">
 				<summary>
 					<span class="db_n"><?=$h($c['name'] !== '' ? $c['name'] : t::w('No client', 'Клиентсіз'))?></span><span class="db_s"><?=$m($c['sum'])?></span>
-					<span class="db_d"><?=$h($c['phone'])?> · <?=count($c['orders']) + count(@$c['new'] ?: [])?> <?=t::w('orders', 'тапсырыс')?></span><span class="db_d2"><?=$days($c['from'])?> <?=t::w('days', 'күн')?></span>
+					<span class="db_d"><?=$h($c['phone'])?> · <?=count($c['orders']) + count(@$c['new'] ?: [])?> <?=t::w('i:orders', 'тапсырыс')?></span><span class="db_d2"><?=$days($c['from'])?> <?=t::w('i:days', 'күн')?></span>
 				</summary>
 				<? if (!empty($c['new'])): ?>
 					<? foreach ($c['new'] as $o): ?>
-						<div class="db_o"><span class="db_oi">#<?=$h(fun::onum($o))?> · <?=$h(date('d.m.Y', strtotime($o['ins_dt'])))?> · <?=$m($o['total'])?> · <?=t::w('debt', 'қарыз')?> <b><?=$m($o['rest'])?></b></span>
+						<div class="db_o"><span class="db_oi">#<?=$h(fun::onum($o))?> · <?=$h(date('d.m.Y', strtotime($o['ins_dt'])))?> · <?=$m($o['total'])?> · <?=t::w('i:debt', 'қарыз')?> <b><?=$m($o['rest'])?></b></span>
 						<a class="db_pr" href="/orders/order_print.php?orderID=<?=(int)$o['id']?>" target="_blank" rel="noopener"><i class="far fa-print"></i></a></div>
 					<? endforeach ?>
 					<div class="db_rp" data-client="<?=(int)$k?>" data-rest="<?=(int)$c['new_sum']?>">
@@ -132,8 +132,8 @@
 		fetch('/debts/get.php?repay', { method: 'POST', body: f, credentials: 'same-origin' }).then(function (r) { return r.json() }).then(function (j) {
 			if (j.ok) { location.reload(); return }
 			rp.querySelectorAll('button').forEach(function (x) { x.disabled = false })
-			if (j.code === 'noshift') dbNoShift(); else (window.mess || alert)(j.msg || 'Қате')
-		}).catch(function () { rp.querySelectorAll('button').forEach(function (x) { x.disabled = false }); (window.mess || alert)('Байланыс қатесі') })
+			if (j.code === 'noshift') dbNoShift(); else (window.mess || alert)(j.msg || <?=json_encode(t::w('Error', 'Қате шықты'), JSON_UNESCAPED_UNICODE)?>)
+		}).catch(function () { rp.querySelectorAll('button').forEach(function (x) { x.disabled = false }); (window.mess || alert)(<?=json_encode(t::w('net_err', 'Байланыс қатесі, қайта көріңіз'), JSON_UNESCAPED_UNICODE)?>) })
 	})
 	document.addEventListener('click', function (e) {
 		var b = e.target.closest('.db_o .db_pay button'); if (!b) return

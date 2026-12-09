@@ -134,7 +134,7 @@
 					</div>
 
 					<? if ($result > 0 && $result <= 7): ?>
-						<div class="ps_warn"><i class="far fa-exclamation-circle"></i> <?=t::w('Subscription ends in', 'Қолдану мерзімі аяқталуына')?> <b><?=$result?> <?=t::w('days left', 'күн қалды')?></b></div>
+						<div class="ps_warn"><i class="far fa-exclamation-circle"></i> <?=t::w('Subscription ends in', 'Қолдану мерзімі аяқталуына')?> <b><?=$result?> <?=t::w('i:days left', 'күн қалды')?></b></div>
 					<? endif ?>
 
 					<? if ($staff): ?>
@@ -183,7 +183,7 @@
 
 			<? endif ?>
 
-			<div class="ps_made"><a class="gprog_bl gp_made" href="https://gprog.kz" target="_blank" rel="noopener"><span>#gprog-та</span><span class="gprog_heart"><i class="fas fa-heart"></i></span><span>жасалған</span></a></div>
+			<div class="ps_made"><a class="gprog_bl gp_made" href="https://gprog.kz" target="_blank" rel="noopener"><span><?=t::h('Made at gprog 1', '#gprog-та')?></span><span class="gprog_heart"><i class="fas fa-heart"></i></span><span><?=t::h('Made at gprog 2', 'жасалған')?></span></a></div>
 		</main>
 	</div>
 

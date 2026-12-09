@@ -78,7 +78,7 @@
 			$out .= '<div class="ui_stamps">';
 			for ($i = $from + 1; $i <= $from + $mx; $i++) {
 				$ti = loyalty::tier_for($cmp, $i);
-				$out .= '<span class="ui_stamp'.($i <= $c ? ' ui_stamp_on' : '').($ti ? ' ui_stamp_gift' : '').($i == $lc['gift_k'] ? ' ui_stamp_now' : '').(isset($got[$i]) ? ' ui_stamp_got' : '').'" title="'.$i.($ti ? ': '.htmlspecialchars($ti['name']).(isset($got[$i]) ? ' ('.t::w('received', 'алды').')' : '') : '').'">'
+				$out .= '<span class="ui_stamp'.($i <= $c ? ' ui_stamp_on' : '').($ti ? ' ui_stamp_gift' : '').($i == $lc['gift_k'] ? ' ui_stamp_now' : '').(isset($got[$i]) ? ' ui_stamp_got' : '').'" title="'.$i.($ti ? ': '.htmlspecialchars($ti['name']).(isset($got[$i]) ? ' ('.t::w('i:received', 'алды').')' : '') : '').'">'
 					.($ti ? '<i class="far fa-gift"></i><small>'.$i.'</small>' : ($i <= $c ? '✓' : $i)).'</span>';
 			}
 			$out .= '</div>';

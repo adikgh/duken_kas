@@ -35,7 +35,7 @@ $(document).ready(function() {
 	$('.fr_price').mask('# ##0 ₸', {reverse: true});
 	$('.fr_number').mask('# ##0', {reverse: true});
 	$('.fr_number2').mask('#0', {reverse: true});
-	$('.fr_number3').mask('# ##0 шт', {reverse: true});
+	$('.fr_number3').mask('# ##0 ' + (typeof w == 'function' ? w('pcs', 'дана') : 'дана'), {reverse: true});
 	
 
 	// input

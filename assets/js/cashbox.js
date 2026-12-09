@@ -689,7 +689,7 @@ $(document).ready(function() {
    // астында «Клиент төлейді» қорытындысы. «Жалпы ақшасы» үстемемен бірге көрсетіледі (data-val өзгермейді)
    function mix_red_info() {
       var nb = function(x){ return fmt_tg(x).replace(/ /g, '\u00a0') }
-      var names = { cash: w('cash', 'нал'), qr: 'QR', transfer: w('transfer', 'аударым') }
+      var names = { cash: w('i:cash', 'нал'), qr: 'QR', transfer: w('i:transfer', 'аударым') }
       $('.mix_box').each(function(){
          var box = $(this), pre = box.hasClass('qrm_mix')
          var need = pre ? (Number($('.btype_qr').attr('data-val')) || 0) : pay_rest()
@@ -1123,7 +1123,7 @@ $(document).ready(function() {
          var sc = $('.cash_bl1_rc').scrollTop()
          $('.cash_bl1').html($h.find('.cash_bl1').html())
          $('.cash_bl1_rc').scrollTop(sc); sc_hl()
-         if ($.fn.mask) { $('.cash_bl1 .fr_price').mask('# ##0 ₸', {reverse: true}); $('.cash_bl1 .fr_number3').mask('# ##0 шт', {reverse: true}) }
+         if ($.fn.mask) { $('.cash_bl1 .fr_price').mask('# ##0 ₸', {reverse: true}); $('.cash_bl1 .fr_number3').mask('# ##0 ' + w('pcs', 'дана'), {reverse: true}) }
          // Төлем терезесіндегі сомалар (предоплата сақталады)
          var T = Number($h.find('.cashbox_pay_btotol_c').attr('data-on-val')) || 0
          var pre = Number($('.btype_qr').attr('data-val')) || 0

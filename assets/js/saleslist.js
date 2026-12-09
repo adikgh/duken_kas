@@ -1,6 +1,7 @@
 // Сату тізімі: жолды басқанда оң жақ панель ашылады. БҰЛ ФАЙЛ adm.duken.c және pos.duken.c assets/js/ ішінде БІРДЕЙ (cmp)
 (function () {
 	var cur = 0
+	var tw = function (k, d) { return (typeof window.w == 'function' && window.w(k, d)) || (window.bw && window.bw[k]) || d } // сөздер: pos — w(), adm — window.bw
 	function pop() { return document.querySelector('.sl_pop') }
 	function close() {
 		var p = pop(); if (!p) return
@@ -20,7 +21,7 @@
 			var c = p.querySelector('.sl_pc'); c.innerHTML = t
 			var sp = c.querySelector('.sp'); if (sp) { p.querySelector('.sl_pt').textContent = sp.getAttribute('data-title') || '' }
 			if (window.jQuery && jQuery.fn.mask) jQuery(c).find('.fr_phone').mask('8 (700) 000-00-00')
-		}).catch(function () { p.querySelector('.sl_pc').innerHTML = '<p class="sp_empty">Байланыс қатесі</p>' })
+		}).catch(function () { p.querySelector('.sl_pc').innerHTML = '<p class="sp_empty">' + tw('Connection error', 'Байланыс қатесі') + '</p>' })
 	}
 	window.sl_open = open
 	// Чек коды (14 сан, 9…) бойынша іздеу (сканер не қолмен): бір сатылым табылса панелі бірден ашылады
@@ -48,11 +49,11 @@
 		w.querySelectorAll('button').forEach(function (b) { b.disabled = true })
 		fetch('/orders/get.php?mark_paid', { method: 'POST', body: f, credentials: 'same-origin' }).then(function (r) { return r.text() }).then(function (d) {
 			d = d.trim()
-			if (d == 'yes' || d == 'yes_open') { if (window.mess) mess('Төлем қабылданды'); location.reload(); return }
+			if (d == 'yes' || d == 'yes_open') { if (window.mess) mess(tw('Payment accepted', 'Төлем қабылданды')); location.reload(); return }
 			w.querySelectorAll('button').forEach(function (b) { b.disabled = false })
 			if (d == 'noshift' && window.sh_noshift) { close(); window.sh_noshift(); return }
-			if (window.mess) mess(d == 'already' ? 'Бұл тапсырыс төленген' : d == 'locked' ? 'Жабық тапсырысты өзгертуге болмайды' : 'Қате, қайта көріңіз')
-		}).catch(function () { w.querySelectorAll('button').forEach(function (b) { b.disabled = false }); if (window.mess) mess('Байланыс қатесі') })
+			if (window.mess) mess(d == 'already' ? tw('This order is already paid', 'Бұл тапсырыс төленген') : d == 'locked' ? tw('Closed order cannot be changed', 'Жабық тапсырысты өзгертуге болмайды') : tw('Error, try again', 'Қате, қайта көріңіз'))
+		}).catch(function () { w.querySelectorAll('button').forEach(function (b) { b.disabled = false }); if (window.mess) mess(tw('Connection error', 'Байланыс қатесі')) })
 	}
 })()
 

@@ -29,7 +29,7 @@
                         ?>
                         <div class="uc_uil2_trt">
                             <div class="uc_uil2_trt1"><?=$number?>. <?=$product_d['name_ru']?></div>
-                            <div class="uc_uil2_trt2"><?=$sel_d['quantity']?> шт</div>
+                            <div class="uc_uil2_trt2"><?=$sel_d['quantity']?> <?=t::w('pcs', 'дана')?></div>
                             <!-- <div class=""><?=$sel_d['price']?></div> -->
                             <div class="uc_uil2_trt3 fr_price"><?=$sum?></div>
                         </div>

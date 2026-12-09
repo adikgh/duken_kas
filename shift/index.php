@@ -63,7 +63,7 @@
 					<div class="sh_hd">
 						<div>
 							<h4><i class="fal fa-cash-register"></i> <?=t::w('Shift is open', 'Ашық смена')?> №<?=(int)$cur['number']?></h4>
-							<p><?=t::w('Opened', 'Ашылды')?>: <?=date('d.m.Y H:i', strtotime($cur['ins_dt']))?></p>
+							<p><?=t::w('i:Opened', 'Ашылды')?>: <?=date('d.m.Y H:i', strtotime($cur['ins_dt']))?></p>
 						</div>
 						<div class="sh_user"><i class="fal fa-user"></i> <?=$h(@$user['name'])?> <?=$h(@$user['surname'])?></div>
 					</div>
@@ -105,7 +105,7 @@
 						</div>
 						<div class="form_im">
 							<div class="form_span"><?=t::w('Category', 'Санат')?></div>
-							<select class="form_txt sh_c_cat"><? foreach (shl::CATS as $c): ?><option value="<?=$h($c)?>"><?=$h($c)?></option><? endforeach ?></select>
+							<select class="form_txt sh_c_cat"><? foreach (shl::CATS as $c): ?><option value="<?=$h($c)?>"><?=$h(shl::cat_name($c))?></option><? endforeach ?></select>
 						</div>
 						<div class="form_im">
 							<div class="form_span"><?=t::w('Amount', 'Сома')?></div>
@@ -124,7 +124,7 @@
 						<div class="sh_rows">
 							<? foreach ($moves as $m): ?>
 								<div class="sh_row">
-									<span><?=date('H:i', strtotime($m['ins_dt']))?> · <?=$h($m['category'])?><? if ($m['comment'] !== ''): ?> · <?=$h($m['comment'])?><? endif ?></span>
+									<span><?=date('H:i', strtotime($m['ins_dt']))?> · <?=$h(shl::cat_name($m['category']))?><? if ($m['comment'] !== ''): ?> · <?=$h($m['comment'])?><? endif ?></span>
 									<span></span>
 									<b class="<?=($m['type'] == 'in' ? 'sh_pos' : 'sh_neg')?>"><?=($m['type'] == 'in' ? '+' : '−')?><?=$money($m['amount'])?></b>
 								</div>
@@ -233,8 +233,8 @@
 			var f = new FormData(); for (var k in data) f.append(k, data[k])
 			if (btn) btn.classList.add('sh_busy')
 			fetch(url, { method: 'POST', body: f, credentials: 'same-origin' }).then(function(r){ return r.json() }).then(function(j){
-				if (j.ok) ok(j); else if (j.warn && warn) { if (btn) btn.classList.remove('sh_busy'); warn(j) } else { if (btn) btn.classList.remove('sh_busy'); shMsg(j.msg || 'Қате шықты') }
-			}).catch(function(){ if (btn) btn.classList.remove('sh_busy'); shMsg('Қате шықты') })
+				if (j.ok) ok(j); else if (j.warn && warn) { if (btn) btn.classList.remove('sh_busy'); warn(j) } else { if (btn) btn.classList.remove('sh_busy'); shMsg(j.msg || <?=json_encode(t::w('Error', 'Қате шықты'), JSON_UNESCAPED_UNICODE)?>) }
+			}).catch(function(){ if (btn) btn.classList.remove('sh_busy'); shMsg(<?=json_encode(t::w('Error', 'Қате шықты'), JSON_UNESCAPED_UNICODE)?>) })
 		}
 <? if ($cash_mode && $cur): ?>
 		(function(){
@@ -243,7 +243,7 @@
 
 			function diff(){
 				var d = shNum(counted.value) - exp
-				dvv.textContent = (d > 0 ? '+' : '') + shFmt(d) + (d > 0 ? ' (артық)' : (d < 0 ? ' (кем)' : ''))
+				dvv.textContent = (d > 0 ? '+' : '') + shFmt(d) + (d > 0 ? ' (' + <?=json_encode(t::w('surplus', 'артық'), JSON_UNESCAPED_UNICODE)?> + ')' : (d < 0 ? ' (' + <?=json_encode(t::w('shortage', 'кем'), JSON_UNESCAPED_UNICODE)?> + ')' : ''))
 				dv.className = 'sh_diff' + (d > 0 ? ' sh_d_pos' : (d < 0 ? ' sh_d_neg' : ''))
 			}
 			counted.addEventListener('input', diff); diff()
