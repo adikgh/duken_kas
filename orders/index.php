@@ -42,9 +42,8 @@
 		</div>
 
 		<div class="bl_c">
-			<? if ($rt_on || (!$branch_lock && count($br_names) > 1)): ?>
+			<? if (!$branch_lock && count($br_names) > 1): ?>
 			<div class="sl_tabs">
-				<? if ($rt_on): ?><a class="pre_tab" href="/orders/returns.php"><i class="fal fa-undo"></i> Қайтарулар</a><? endif ?>
 				<? if (!$branch_lock && count($br_names) > 1): $bq = $_GET; unset($bq['branch']); ?>
 					<a class="pre_tab <?=(!$sel_br ? 'pre_tab_act' : '')?>" href="/orders/<?=($bq ? '?'.htmlspecialchars(http_build_query($bq)) : '')?>"><i class="fal fa-store"></i> Барлығы</a>
 					<? foreach ($br_names as $bid => $bnm): $bq2 = $bq; $bq2['branch'] = $bid; ?>
@@ -69,7 +68,6 @@
 	<style>
 		.sl_tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
 		.uc_u.sl_list { display: block; background: transparent; box-shadow: none; }
-		@media (min-width: 900px) { .sl_f { flex-direction: row; flex-wrap: wrap; align-items: flex-end; } .sl_f .sl_row { flex: 1 1 300px; } .sl_f .sl_row:last-child { flex: 0 1 240px; } }
 	</style>
 
 <? include "../block/footer.php"; ?>

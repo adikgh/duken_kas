@@ -56,3 +56,25 @@
 
 /* Сүзгі: кассир / төлем / күй таңдалғанда бірден көрсетеді (Berik тізімдеріндегідей) */
 $(document).on('change', '.sl_f select', function () { if (this.form) this.form.submit() }); // jQuery: bsel-дің .trigger('change')-ын да ұстайды
+
+// Сүзгідегі тізім (кассир): Berik bsel түрі. Админде berik_admin.js өзі жасайды — бұл тек әлі оралмаған select-ке (кассада)
+$(function () { setTimeout(function () {
+	$('.sl_f select').each(function () {
+		var s = $(this); if (s.parent().hasClass('bsel') || s.data('bsel')) return
+		s.data('bsel', 1)
+		var wrap = $('<div class="bsel"></div>'), btn = $('<div class="bsel_btn" role="button" tabindex="0"><span class="bsel_txt"></span><i class="far fa-angle-down"></i></div>'), list = $('<div class="bsel_list"></div>')
+		s.after(wrap); wrap.append(s, btn); $('body').append(list)
+		btn.find('.bsel_txt').text(s.find('option:selected').text()); wrap.toggleClass('bsel_on', s.prop('selectedIndex') > 0)
+		s.find('option').each(function (i) { list.append($('<div class="bsel_i"></div>').text($(this).text()).attr('data-i', i).toggleClass('bsel_act', this.selected)) })
+		function shut() { wrap.removeClass('bsel_open'); list.removeClass('pop_on') }
+		btn.on('click keydown', function (e) {
+			if (e.type == 'keydown' && e.key != 'Enter' && e.key != ' ') return
+			e.preventDefault(); e.stopPropagation()
+			if (wrap.hasClass('bsel_open')) return shut()
+			var r = btn[0].getBoundingClientRect()
+			list.css({ left: r.left, top: r.bottom + 6, minWidth: r.width }); wrap.addClass('bsel_open'); list.addClass('pop_on')
+		})
+		list.on('click', '.bsel_i', function (e) { e.stopPropagation(); var i = +$(this).attr('data-i'); shut(); if (i != s.prop('selectedIndex')) { s.prop('selectedIndex', i).trigger('change') } })
+		$(document).on('click', shut); $(window).on('scroll resize', shut)
+	})
+}, 0) })

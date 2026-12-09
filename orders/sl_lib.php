@@ -25,7 +25,7 @@
 			if (!$d1) $d1 = $d2; if (!$d2 || $d2 < $d1) $d2 = $d1;
 			$f = ['d1' => $d1, 'd2' => $d2, 'cashier' => (int)@$get['cashier'], 'q' => trim(mb_substr(strip_tags((string)@$get['q']), 0, 30)),
 				'pm' => in_array(@$get['pm'], ['cash', 'qr', 'transfer', 'mixed', 'debt', 'unpaid'], true) ? $get['pm'] : '',
-				'ss' => in_array(@$get['ss'], ['paid', 'returned', 'partial', 'debt', 'refused'], true) ? $get['ss'] : '',
+				'ss' => in_array(@$get['ss'], ['paid', 'ret', 'returned', 'partial', 'debt', 'refused'], true) ? $get['ss'] : '',
 				'status' => in_array((int)@$get['status'], [4, 5], true) ? (int)$get['status'] : 0,
 				'branch' => (int)(@$opt['branch'] ?: @$get['branch'])];
 			$s = date('Y-m-d 06:00:00', strtotime($d1)); $e = date('Y-m-d 06:00:00', strtotime($d2.' +1 day'));
@@ -40,6 +40,7 @@
 			if ($f['pm']) $w .= " and payment_method = '".$f['pm']."'";
 			if ($f['ss'] == 'debt') $w .= " and debt_sum > 0";
 			elseif ($f['ss'] == 'refused') $w .= " and order_status = 5";
+			elseif ($f['ss'] == 'ret') $w .= " and $rr_sum > 0"; // кез келген қайтаруы бар сатылым (толық не жартылай)
 			elseif ($f['ss'] == 'returned') $w .= " and $rr_sum > 0 and ($rr_sum >= total or not $rr_open)";
 			elseif ($f['ss'] == 'partial') $w .= " and $rr_sum > 0 and $rr_sum < total and $rr_open";
 			elseif ($f['ss'] == 'paid') $w .= " and paid = 1 and number is not null and debt_sum = 0 and (order_status is null or order_status <> 5) and $rr_sum = 0";
@@ -96,24 +97,37 @@
 
 		public static function code($bid) { return fun::onum_pfx($bid); }
 
-		// Сүзгі формасы (екі сайтта бірдей): бір жол — кезең (Berik күнтізбесі, bdate.js), кассир, төлем, күй, іздеу, батырмалар.
-		// Барлық өріс бір биіктікте (48px), жазуы жоқ (placeholder / «Барлық …»). $f — where()-дан, $cashiers — [id => ат], $hidden — қосымша жасырын өрістер
-		public static function form(array $f, array $cashiers, array $hidden = []) {
-			$sel = function ($name, $all, array $opts, $cur) {
-				$o = '<select name="'.$name.'" class="sl_sel" aria-label="'.self::h($all).'"><option value="">'.self::h($all).'</option>';
-				foreach ($opts as $k => $n) $o .= '<option value="'.self::h($k).'"'.((string)$cur === (string)$k ? ' selected' : '').'>'.self::h($n).'</option>';
-				return $o.'</select>';
-			};
+		// Сүзгі жолағы (екі сайтта бірдей), Berik тапсырыстар жолағының үлгісімен:
+		// [‹ кезең ›] [Қайтарулар] [Қарыз] [төлем: белгілер] [Кассир: барлығы] ............ [іздеу]
+		// Батырмалар — сілтеме (қалған сүзгілер URL-да сақталады), кассир — Berik bsel тізімі, кезең — bdate.js
+		public static function form(array $f, array $cashiers, array $hidden = [], $view = '') { // $view: 'list' | 'card' — көрініс ауыстырғыш (тек белгі), бос болса жоқ
+			$base = array_filter(['d1' => $f['d1'], 'd2' => $f['d2'], 'cashier' => $f['cashier'] ?: '', 'pm' => $f['pm'], 'ss' => $f['ss'], 'q' => $f['q']] + $hidden, function ($v) { return (string)$v !== '' && (string)$v !== '0'; });
+			$u = function (array $set) use ($base) { $q = array_filter(array_merge($base, $set), function ($v) { return (string)$v !== '' && (string)$v !== '0'; }); return self::h('?'.http_build_query($q)); };
+			$days = (int)round((strtotime($f['d2']) - strtotime($f['d1'])) / 86400) + 1;
+			$sh = function ($n) use ($f) { return ['d1' => date('Y-m-d', strtotime($f['d1'].' '.$n.' day')), 'd2' => date('Y-m-d', strtotime($f['d2'].' '.$n.' day'))]; };
+			$nx = $f['d2'] < self::today();
 			$h = '<form class="sl_f" method="get" action="">';
-			foreach ($hidden as $k => $v) if ((string)$v !== '' && (string)$v !== '0') $h .= '<input type="hidden" name="'.self::h($k).'" value="'.self::h($v).'">';
-			$h .= '<div class="bdr sl_per" data-submit><input type="date" name="d1" value="'.self::h($f['d1']).'" aria-label="Бастап"><input type="date" name="d2" value="'.self::h($f['d2']).'" aria-label="Дейін"></div>';
-			$h .= $sel('cashier', 'Барлық кассир', $cashiers, $f['cashier']);
-			$h .= $sel('pm', 'Барлық төлем', ['cash' => 'Қолма-қол', 'qr' => 'Kaspi QR', 'transfer' => 'Карта / аударым', 'mixed' => 'Аралас', 'debt' => 'Қарыз', 'unpaid' => 'Төленбеген'], $f['pm']);
-			$h .= $sel('ss', 'Барлық күй', ['paid' => 'Төленген', 'returned' => 'Қайтарылды', 'partial' => 'Жартылай қайтарылды', 'debt' => 'Қарыз', 'refused' => 'Бас тарту'], $f['ss']);
-			$h .= '<label class="sl_q"><i class="far fa-search"></i><input type="search" name="q" value="'.self::h($f['q']).'" placeholder="Чек № не телефон" aria-label="Чек № не телефон"></label>';
+			foreach ($base as $k => $v) if (!in_array($k, ['d1', 'd2', 'cashier', 'q'], true)) $h .= '<input type="hidden" name="'.self::h($k).'" value="'.self::h($v).'">';
+			$h .= '<div class="sl_dt_box"><a class="sl_dn" href="'.$u($sh(-$days)).'" title="Алдыңғы" aria-label="Алдыңғы кезең"><i class="far fa-angle-left"></i></a>'
+				.'<div class="bdr sl_per" data-submit><input type="date" name="d1" value="'.self::h($f['d1']).'" aria-label="Бастап"><input type="date" name="d2" value="'.self::h($f['d2']).'" aria-label="Дейін"></div>'
+				.($nx ? '<a class="sl_dn" href="'.$u($sh('+'.$days)).'" title="Келесі" aria-label="Келесі кезең"><i class="far fa-angle-right"></i></a>' : '<span class="sl_dn sl_dn_off"><i class="far fa-angle-right"></i></span>').'</div>';
+			$ret = in_array($f['ss'], ['ret', 'returned', 'partial'], true);
+			$h .= '<a class="sl_tg'.($ret ? ' sl_tg_act' : '').'" href="'.$u(['ss' => $ret ? '' : 'ret']).'"><i class="fal fa-undo"></i> Қайтарулар</a>';
+			$h .= '<a class="sl_tg sl_tg_r'.($f['ss'] == 'debt' ? ' sl_tg_act' : '').'" href="'.$u(['ss' => $f['ss'] == 'debt' ? '' : 'debt']).'"><i class="fal fa-wallet"></i> Қарыз</a>';
+			$pms = ['' => ['fa-th-large', 'Барлық төлем'], 'cash' => ['fa-money-bill-wave', 'Қолма-қол'], 'qr' => ['fa-qrcode', 'Kaspi QR'], 'transfer' => ['fa-credit-card', 'Карта / аударым'], 'mixed' => ['fa-layer-group', 'Аралас']];
+			$pi = array_search($f['pm'], array_keys($pms), true);
+			$h .= '<div class="sl_seg" style="--i:'.(int)($pi === false ? 0 : $pi).'" role="group" aria-label="Төлем түрі"><span class="sl_seg_sl"'.($pi === false ? ' hidden' : '').'></span>';
+			foreach ($pms as $k => $p) $h .= '<a class="sl_seg_i'.((string)$f['pm'] === (string)$k ? ' sl_seg_act' : '').'" href="'.$u(['pm' => $k]).'" title="'.self::h($p[1]).'" aria-label="'.self::h($p[1]).'"><i class="fal '.$p[0].'"></i></a>';
+			$h .= '</div>';
+			$h .= '<select name="cashier" class="sl_sel" aria-label="Кассир"><option value="">Кассир: барлығы</option>';
+			foreach ($cashiers as $k => $n) $h .= '<option value="'.(int)$k.'"'.((int)$f['cashier'] === (int)$k ? ' selected' : '').'>'.self::h($n).'</option>';
+			$h .= '</select>';
 			$on = $f['cashier'] || $f['pm'] || $f['ss'] || (string)$f['q'] !== '' || $f['d1'] !== self::today() || $f['d2'] !== self::today();
-			$h .= '<button type="submit" class="sl_go"><i class="far fa-search"></i><span>Көрсету</span></button>';
-			if ($on) $h .= '<a class="sl_rs" href="?" title="Сүзгіні тазалау"><i class="far fa-times"></i><span>Тазалау</span></a>';
+			if ($on) $h .= '<a class="sl_rs" href="?'.self::h(http_build_query(array_filter($hidden, function ($v) { return (string)$v !== '' && (string)$v !== '0'; }))).'" title="Сүзгіні тазалау"><i class="far fa-times"></i><span>Тазалау</span></a>';
+			if ($view) $h .= '<div class="sl_seg sl_vw" style="--i:'.($view == 'card' ? 1 : 0).'" role="group" aria-label="Көрініс"><span class="sl_seg_sl"></span>'
+				.'<button type="button" class="sl_seg_i sl_vw_i'.($view == 'list' ? ' sl_seg_act' : '').'" data-v="list" title="Тізім" aria-label="Тізім"><i class="far fa-list"></i></button>'
+				.'<button type="button" class="sl_seg_i sl_vw_i'.($view == 'card' ? ' sl_seg_act' : '').'" data-v="card" title="Карточка" aria-label="Карточка"><i class="far fa-th-large"></i></button></div>';
+			$h .= '<label class="sl_q"><button type="submit" class="sl_qb" aria-label="Іздеу"><i class="far fa-search"></i></button><input type="search" name="q" value="'.self::h($f['q']).'" placeholder="Чек, телефон" aria-label="Чек № не телефон"></label>';
 			$h .= '</form>';
 			return $h;
 		}
