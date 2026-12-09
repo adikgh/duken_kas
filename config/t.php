@@ -6,6 +6,7 @@ class t {
 
 	public static $words = null;
 	public static $ok = null;
+	public static $seeded = false;
 
 	public function __construct() { }
 
@@ -29,6 +30,16 @@ class t {
 		while ($r = mysqli_fetch_assoc($q)) {
 			if ($r['lang'] == 'kz') self::$words['kz'][$r['name']] = $r['txt'];
 			if ($r['lang'] == $lang) self::$words['cur'][$r['name']] = $r['txt'];
+		}
+		// жаңа аудармалар (config/words/*.json) базада әлі жоқ болса, бір рет салып, қайта жүктейміз
+		if (is_file(__DIR__.'/words_seed.php')) {
+			require_once __DIR__.'/words_seed.php';
+			if (!isset(self::$words['kz']['w:_'.words_seed::VER]) && empty(self::$seeded)) {
+				self::$seeded = true;
+				words_seed::run(self::$words['kz']);
+				self::$words = null;
+				return self::load();
+			}
 		}
 		return self::$words;
 	}

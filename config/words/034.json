@@ -1,0 +1,4888 @@
+{
+"Not rung up": {
+"kz": "Ұрылмаған",
+"ru": "Не пробит",
+"en": "Not rung up",
+"uz": "Urilmagan",
+"ky": "Урулбаган"
+},
+"Incoming goods": {
+"kz": "Кіріс тауарлары",
+"ru": "Товары прихода",
+"en": "Incoming goods",
+"uz": "Kirim tovarlari",
+"ky": "Кирим товарлары"
+},
+"Kaspi (rest)": {
+"kz": "Kaspi (қалғаны)",
+"ru": "Kaspi (остаток)",
+"en": "Kaspi (rest)",
+"uz": "Kaspi (qolgani)",
+"ky": "Kaspi (калганы)"
+},
+"Report": {
+"kz": "Есеп",
+"ru": "Отчёт",
+"en": "Report",
+"uz": "Hisobot",
+"ky": "Отчет"
+},
+"Make copy": {
+"kz": "Көшірме жасау",
+"ru": "Сделать копию",
+"en": "Make a copy",
+"uz": "Nusxa yaratish",
+"ky": "Көчүрмө жасоо"
+},
+"Send to archive": {
+"kz": "Архивке жіберу",
+"ru": "Отправить в архив",
+"en": "Send to archive",
+"uz": "Arxivga yuborish",
+"ky": "Архивге жөнөтүү"
+},
+"No price": {
+"kz": "Бағасы жоқ",
+"ru": "Нет цены",
+"en": "No price",
+"uz": "Narxi yo‘q",
+"ky": "Баасы жок"
+},
+"Name (kazakh)": {
+"kz": "Атауы (қазақша)",
+"ru": "Название (на казахском)",
+"en": "Name (Kazakh)",
+"uz": "Nomi (qozoqcha)",
+"ky": "Аталышы (казакча)"
+},
+"Bold red": {
+"kz": "Қалың қызыл",
+"ru": "Жирный красный",
+"en": "Bold red",
+"uz": "Qalin qizil",
+"ky": "Калың кызыл"
+},
+"Clear": {
+"kz": "Тазалау",
+"ru": "Очистить",
+"en": "Clear",
+"uz": "Tozalash",
+"ky": "Тазалоо"
+},
+"Name (russian)": {
+"kz": "Атауы (орысша)",
+"ru": "Название (на русском)",
+"en": "Name (Russian)",
+"uz": "Nomi (ruscha)",
+"ky": "Аталышы (орусча)"
+},
+"If empty, kazakh name is used": {
+"kz": "Бос қалса, қазақшасы жазылады",
+"ru": "Если пусто, будет казахское название",
+"en": "If empty, the Kazakh name is used",
+"uz": "Bo‘sh qolsa, qozoqchasi yoziladi",
+"ky": "Бош калса, казакчасы жазылат"
+},
+"No catalog": {
+"kz": "Каталогсыз",
+"ru": "Без каталога",
+"en": "No catalog",
+"uz": "Katalogsiz",
+"ky": "Каталогсуз"
+},
+"Error, try again": {
+"kz": "Қате, қайта көріңіз",
+"ru": "Ошибка, попробуйте снова",
+"en": "Error, try again",
+"uz": "Xato, qayta urinib ko‘ring",
+"ky": "Ката, кайра аракет кылыңыз"
+},
+"Add raw material": {
+"kz": "Шикізат қосу",
+"ru": "Добавить сырьё",
+"en": "Add raw material",
+"uz": "Xomashyo qo‘shish",
+"ky": "Чийки зат кошуу"
+},
+"Edit raw material": {
+"kz": "Шикізатты өзгерту",
+"ru": "Изменить сырьё",
+"en": "Edit raw material",
+"uz": "Xomashyoni o‘zgartirish",
+"ky": "Чийки затты өзгөртүү"
+},
+"Added": {
+"kz": "Қосылды",
+"ru": "Добавлено",
+"en": "Added",
+"uz": "Qo‘shildi",
+"ky": "Кошулду"
+},
+"Already exists": {
+"kz": "Мұндай атау бар",
+"ru": "Такое название уже есть",
+"en": "This name already exists",
+"uz": "Bunday nom bor",
+"ky": "Мындай аталыш бар"
+},
+"per unit": {
+"kz": "үшін",
+"ru": "за",
+"en": "per",
+"uz": "uchun",
+"ky": "үчүн"
+},
+"No raw materials yet": {
+"kz": "Әзірге шикізат жоқ",
+"ru": "Пока нет сырья",
+"en": "No raw materials yet",
+"uz": "Hozircha xomashyo yo‘q",
+"ky": "Азырынча чийки зат жок"
+},
+"For example: Flour": {
+"kz": "Мысалы: Ұн",
+"ru": "Например: Мука",
+"en": "For example: Flour",
+"uz": "Masalan: Un",
+"ky": "Мисалы: Ун"
+},
+"Unit": {
+"kz": "Өлшем",
+"ru": "Ед. изм.",
+"en": "Unit",
+"uz": "O‘lchov",
+"ky": "Өлчөм"
+},
+"Cost sheet": {
+"kz": "Себес",
+"ru": "Себес",
+"en": "Cost sheet",
+"uz": "Tannarx",
+"ky": "Өздүк нарк"
+},
+"Apartment:": {
+"kz": "Кв:",
+"ru": "Кв:",
+"en": "Apt:",
+"uz": "Xon.:",
+"ky": "Кв:"
+},
+"Add to composition": {
+"kz": "Құрамға қосу",
+"ru": "Добавить в состав",
+"en": "Add to recipe",
+"uz": "Tarkibga qo‘shish",
+"ky": "Курамга кошуу"
+},
+"Choose ingredient": {
+"kz": "Құрамды таңдаңыз",
+"ru": "Выберите ингредиент",
+"en": "Choose ingredient",
+"uz": "Ingrediyentni tanlang",
+"ky": "Курамды тандаңыз"
+},
+"No ingredients yet": {
+"kz": "Әзірге құрам жоқ",
+"ru": "Пока нет ингредиентов",
+"en": "No ingredients yet",
+"uz": "Hozircha ingrediyent yo‘q",
+"ky": "Азырынча курам жок"
+},
+"Add new": {
+"kz": "Жаңасын қосу",
+"ru": "Добавить новый",
+"en": "Add new",
+"uz": "Yangisini qo‘shish",
+"ky": "Жаңысын кошуу"
+},
+"For example: Cheese": {
+"kz": "Мысалы: Сыр",
+"ru": "Например: Сыр",
+"en": "For example: Cheese",
+"uz": "Masalan: Pishloq",
+"ky": "Мисалы: Сыр"
+},
+"Create": {
+"kz": "Жасау",
+"ru": "Создать",
+"en": "Create",
+"uz": "Yaratish",
+"ky": "Түзүү"
+},
+"Change quantity": {
+"kz": "Санын өзгерту",
+"ru": "Изменить количество",
+"en": "Change quantity",
+"uz": "Sonini o‘zgartirish",
+"ky": "Санын өзгөртүү"
+},
+"Enter quantity": {
+"kz": "Санын жазыңыз",
+"ru": "Введите количество",
+"en": "Enter quantity",
+"uz": "Sonini kiriting",
+"ky": "Санын жазыңыз"
+},
+"Remove from composition?": {
+"kz": "Құрамнан алып тастайық па?",
+"ru": "Удалить из состава?",
+"en": "Remove from recipe?",
+"uz": "Tarkibdan olib tashlaymizmi?",
+"ky": "Курамдан алып салалыбы?"
+},
+"Courier reports": {
+"kz": "Курьер есептері",
+"ru": "Отчёты курьеров",
+"en": "Courier reports",
+"uz": "Kuryer hisobotlari",
+"ky": "Курьер отчеттору"
+},
+"Add ingredient": {
+"kz": "Құрам қосу",
+"ru": "Добавить ингредиент",
+"en": "Add ingredient",
+"uz": "Ingrediyent qo‘shish",
+"ky": "Курам кошуу"
+},
+"Edit ingredient": {
+"kz": "Құрамды өзгерту",
+"ru": "Изменить ингредиент",
+"en": "Edit ingredient",
+"uz": "Ingrediyentni o‘zgartirish",
+"ky": "Курамды өзгөртүү"
+},
+"No saved reports this month": {
+"kz": "Бұл айда сақталған есеп жоқ. Касса бетінде «Сақтау» батырмасын басыңыз.",
+"ru": "В этом месяце нет сохранённых отчётов. Нажмите «Сохранить» на странице кассы.",
+"en": "No saved reports this month. Press “Save” on the cash desk page.",
+"uz": "Bu oyda saqlangan hisobot yo‘q. Kassa sahifasida «Saqlash» tugmasini bosing.",
+"ky": "Бул айда сакталган отчет жок. Касса барагында «Сактоо» баскычын басыңыз."
+},
+"Save all": {
+"kz": "Барлығын сақтау",
+"ru": "Сохранить всё",
+"en": "Save all",
+"uz": "Hammasini saqlash",
+"ky": "Баарын сактоо"
+},
+"Cards / list": {
+"kz": "Карточка / тізім",
+"ru": "Карточки / список",
+"en": "Cards / list",
+"uz": "Kartochka / ro‘yxat",
+"ky": "Карточка / тизме"
+},
+"Delivery map": {
+"kz": "Жеткізу картасы",
+"ru": "Карта доставки",
+"en": "Delivery map",
+"uz": "Yetkazib berish xaritasi",
+"ky": "Жеткирүү картасы"
+},
+"Block / entrance:": {
+"kz": "Блок / подъезд:",
+"ru": "Блок / подъезд:",
+"en": "Block / entrance:",
+"uz": "Blok / podyezd:",
+"ky": "Блок / подъезд:"
+},
+"Floor:": {
+"kz": "Этаж:",
+"ru": "Этаж:",
+"en": "Floor:",
+"uz": "Qavat:",
+"ky": "Кабат:"
+},
+"Map": {
+"kz": "Карта",
+"ru": "Карта",
+"en": "Map",
+"uz": "Xarita",
+"ky": "Карта"
+},
+"Floor / apt:": {
+"kz": "Этаж / кв:",
+"ru": "Этаж / кв:",
+"en": "Floor / apt:",
+"uz": "Qavat / xon.:",
+"ky": "Кабат / кв:"
+},
+"Floor / apt": {
+"kz": "Этаж / кв",
+"ru": "Этаж / кв",
+"en": "Floor / apt",
+"uz": "Qavat / xon.",
+"ky": "Кабат / кв"
+},
+"Prepay type": {
+"kz": "Предоплата түрі",
+"ru": "Тип предоплаты",
+"en": "Prepayment type",
+"uz": "Oldindan to‘lov turi",
+"ky": "Алдын ала төлөм түрү"
+},
+"Closed order": {
+"kz": "Жабық тапсырыс",
+"ru": "Закрытый заказ",
+"en": "Closed order",
+"uz": "Yopiq buyurtma",
+"ky": "Жабык буйрутма"
+},
+"Closed order cannot be edited": {
+"kz": "Жабық тапсырысты өзгертуге болмайды",
+"ru": "Закрытый заказ нельзя изменить",
+"en": "Closed order cannot be edited",
+"uz": "Yopiq buyurtmani o‘zgartirib bo‘lmaydi",
+"ky": "Жабык буйрутманы өзгөртүүгө болбойт"
+},
+"Search street": {
+"kz": "Көшені іздеу",
+"ru": "Поиск улицы",
+"en": "Search street",
+"uz": "Ko‘chani qidirish",
+"ky": "Көчөнү издөө"
+},
+"up to 7 days": {
+"kz": "7 күнге дейін",
+"ru": "до 7 дней",
+"en": "up to 7 days",
+"uz": "7 kungacha",
+"ky": "7 күнгө чейин"
+},
+"Pre-order for a set time": {
+"kz": "Алдын-ала тапсырыс, уақытын таңдаңыз",
+"ru": "Предзаказ, выберите время",
+"en": "Pre-order, choose a time",
+"uz": "Oldindan buyurtma, vaqtini tanlang",
+"ky": "Алдын ала буйрутма, убактысын тандаңыз"
+},
+"Time": {
+"kz": "Уақыты",
+"ru": "Время",
+"en": "Time",
+"uz": "Vaqti",
+"ky": "Убактысы"
+},
+"Hour": {
+"kz": "Сағат",
+"ru": "Час",
+"en": "Hour",
+"uz": "Soat",
+"ky": "Саат"
+},
+"Minute": {
+"kz": "Минут",
+"ru": "Минута",
+"en": "Minute",
+"uz": "Daqiqa",
+"ky": "Мүнөт"
+},
+"Morning": {
+"kz": "Таңғы",
+"ru": "Утро",
+"en": "Morning",
+"uz": "Ertalab",
+"ky": "Эртең мененки"
+},
+"Afternoon": {
+"kz": "Түскі",
+"ru": "День",
+"en": "Afternoon",
+"uz": "Kunduzi",
+"ky": "Түшкү"
+},
+"Evening": {
+"kz": "Кешкі",
+"ru": "Вечер",
+"en": "Evening",
+"uz": "Kechqurun",
+"ky": "Кечки"
+},
+"Notes if needed": {
+"kz": "Қосымша қажет болса жазыңыз",
+"ru": "Допишите, если нужно",
+"en": "Notes if needed",
+"uz": "Kerak bo‘lsa, qo‘shimcha yozing",
+"ky": "Керек болсо, кошумча жазыңыз"
+},
+"No streets yet": {
+"kz": "Бұл точкаға көше әлі қосылмаған",
+"ru": "Для этой точки улицы ещё не добавлены",
+"en": "No streets added for this branch yet",
+"uz": "Bu filialga hali ko‘cha qo‘shilmagan",
+"ky": "Бул филиалга көчө али кошула элек"
+},
+"Street not found": {
+"kz": "«%s» бойынша көше табылмады",
+"ru": "Улица по «%s» не найдена",
+"en": "No street found for “%s”",
+"uz": "«%s» bo‘yicha ko‘cha topilmadi",
+"ky": "«%s» боюнча көчө табылган жок"
+},
+"Unpaid order cannot be completed": {
+"kz": "Төленбеген тапсырысты аяқтауға болмайды",
+"ru": "Неоплаченный заказ нельзя завершить",
+"en": "Unpaid order cannot be completed",
+"uz": "To‘lanmagan buyurtmani yakunlab bo‘lmaydi",
+"ky": "Төлөнбөгөн буйрутманы аяктоого болбойт"
+},
+"Delivery zones": {
+"kz": "Жеткізу аймақтары",
+"ru": "Зоны доставки",
+"en": "Delivery zones",
+"uz": "Yetkazib berish hududlari",
+"ky": "Жеткирүү аймактары"
+},
+"Paid": {
+"kz": "Төледі",
+"ru": "Оплатил",
+"en": "Paid",
+"uz": "To‘ladi",
+"ky": "Төлөдү"
+},
+"How did they pay?": {
+"kz": "Немен төледі?",
+"ru": "Чем оплатил?",
+"en": "How did they pay?",
+"uz": "Nima bilan to‘ladi?",
+"ky": "Эмне менен төлөдү?"
+},
+"Left": {
+"kz": "Қалды",
+"ru": "Осталось",
+"en": "Left",
+"uz": "Qoldi",
+"ky": "Калды"
+},
+"Completed order: only admin can change": {
+"kz": "Аяқталған тапсырысты тек admin өзгертеді",
+"ru": "Завершённый заказ меняет только admin",
+"en": "Completed order: only admin can change",
+"uz": "Yakunlangan buyurtmani faqat admin o‘zgartiradi",
+"ky": "Аяктаган буйрутманы admin гана өзгөртөт"
+},
+"Kept money": {
+"kz": "Бізде қалды",
+"ru": "Осталось у нас",
+"en": "Kept by us",
+"uz": "Bizda qoldi",
+"ky": "Бизде калды"
+},
+"Change status (admin)": {
+"kz": "Статусты өзгерту (admin)",
+"ru": "Изменить статус (admin)",
+"en": "Change status (admin)",
+"uz": "Statusni o‘zgartirish (admin)",
+"ky": "Статусту өзгөртүү (admin)"
+},
+"Paid by": {
+"kz": "Төлем түрі",
+"ru": "Способ оплаты",
+"en": "Payment type",
+"uz": "To‘lov turi",
+"ky": "Төлөм түрү"
+},
+"P&L": {
+"kz": "РНП",
+"ru": "РНП",
+"en": "Pulse report",
+"uz": "RNP",
+"ky": "РНП"
+},
+"Cost price": {
+"kz": "Себес",
+"ru": "Себес",
+"en": "Cost price",
+"uz": "Tannarx",
+"ky": "Өздүк нарк"
+},
+"Cost": {
+"kz": "Өзіндік құны",
+"ru": "Себестоимость",
+"en": "Cost",
+"uz": "Tannarxi",
+"ky": "Өздүк наркы"
+},
+"Profit": {
+"kz": "Пайда",
+"ru": "Прибыль",
+"en": "Profit",
+"uz": "Foyda",
+"ky": "Пайда"
+},
+"Remove": {
+"kz": "Алып тастау",
+"ru": "Убрать",
+"en": "Remove",
+"uz": "Olib tashlash",
+"ky": "Алып салуу"
+},
+"Total cost": {
+"kz": "Барлығы өзіндік құны",
+"ru": "Итого себестоимость",
+"en": "Total cost",
+"uz": "Jami tannarx",
+"ky": "Жалпы өздүк нарк"
+},
+"cost hint": {
+"kz": "Өзіндік құны = саны × құрамның бағасы. Бағасы 1 кг (1 л) үшін жазылса, мөлшері граммен (мл) жазылады және 1000-ға бөлінеді.",
+"ru": "Себестоимость = количество × цена ингредиента. Если цена указана за 1 кг (1 л), количество пишется в граммах (мл) и делится на 1000.",
+"en": "Cost = quantity × ingredient price. If the price is per 1 kg (1 l), the amount is entered in grams (ml) and divided by 1000.",
+"uz": "Tannarx = miqdor × ingrediyent narxi. Narx 1 kg (1 l) uchun yozilsa, miqdor grammda (ml) yoziladi va 1000 ga bo‘linadi.",
+"ky": "Өздүк нарк = саны × курамдын баасы. Баасы 1 кг (1 л) үчүн жазылса, өлчөмү грамм (мл) менен жазылат жана 1000ге бөлүнөт."
+},
+"PnL report": {
+"kz": "ОПиУ",
+"ru": "ОПиУ",
+"en": "P&L report",
+"uz": "Foyda va zarar",
+"ky": "ОПиУ"
+},
+"Pulse report": {
+"kz": "РНП",
+"ru": "РНП",
+"en": "Pulse report",
+"uz": "RNP",
+"ky": "РНП"
+},
+"Daily": {
+"kz": "Күндік",
+"ru": "Дневной",
+"en": "Daily",
+"uz": "Kunlik",
+"ky": "Күндүк"
+},
+"Weekly": {
+"kz": "Апталық",
+"ru": "Недельный",
+"en": "Weekly",
+"uz": "Haftalik",
+"ky": "Жумалык"
+},
+"Monthly": {
+"kz": "Айлық",
+"ru": "Месячный",
+"en": "Monthly",
+"uz": "Oylik",
+"ky": "Айлык"
+},
+"Yearly": {
+"kz": "Жылдық",
+"ru": "Годовой",
+"en": "Yearly",
+"uz": "Yillik",
+"ky": "Жылдык"
+},
+"Purchases": {
+"kz": "Закуп",
+"ru": "Закуп",
+"en": "Purchases",
+"uz": "Xarid",
+"ky": "Закуп"
+},
+"Cashback balance": {
+"kz": "Жиналған кэшбэк",
+"ru": "Накопленный кэшбэк",
+"en": "Cashback balance",
+"uz": "To‘plangan keshbek",
+"ky": "Топтолгон кэшбэк"
+},
+"Gift": {
+"kz": "Сыйлық",
+"ru": "Подарок",
+"en": "Gift",
+"uz": "Sovg‘a",
+"ky": "Белек"
+},
+"orders done": {
+"kz": "тапсырыс жасалған",
+"ru": "заказов сделано",
+"en": "orders done",
+"uz": "buyurtma qilingan",
+"ky": "буйрутма жасалды"
+},
+"-th order": {
+"kz": "-шы тапсырыс",
+"ru": "-й заказ",
+"en": "-th order",
+"uz": "-chi buyurtma",
+"ky": "-чи буйрутма"
+},
+"orders left after this one": {
+"kz": "тапсырыс қалды (осыдан кейін)",
+"ru": "заказов осталось (после этого)",
+"en": "orders left after this one",
+"uz": "buyurtma qoldi (bundan keyin)",
+"ky": "буйрутма калды (мындан кийин)"
+},
+"Every": {
+"kz": "Әр",
+"ru": "Каждый",
+"en": "Every",
+"uz": "Har",
+"ky": "Ар"
+},
+"-th": {
+"kz": "-шы",
+"ru": "-й",
+"en": "-th",
+"uz": "-chi",
+"ky": "-чи"
+},
+"Reopen": {
+"kz": "Ашу",
+"ru": "Открыть",
+"en": "Reopen",
+"uz": "Ochish",
+"ky": "Ачуу"
+},
+"Days": {
+"kz": "Күн",
+"ru": "Дни",
+"en": "Days",
+"uz": "Kun",
+"ky": "Күн"
+},
+"By day": {
+"kz": "Күндер бойынша",
+"ru": "По дням",
+"en": "By day",
+"uz": "Kunlar bo‘yicha",
+"ky": "Күндөр боюнча"
+},
+"Date": {
+"kz": "Күні",
+"ru": "Дата",
+"en": "Date",
+"uz": "Sana",
+"ky": "Күнү"
+},
+"Accepted": {
+"kz": "Қабылдады",
+"ru": "Принял",
+"en": "Accepted",
+"uz": "Qabul qildi",
+"ky": "Кабыл алды"
+},
+"Show photos": {
+"kz": "Фотоларды көрсету",
+"ru": "Показать фото",
+"en": "Show photos",
+"uz": "Fotolarni ko‘rsatish",
+"ky": "Сүрөттөрдү көрсөтүү"
+},
+"Raw and goods": {
+"kz": "Шикізат (тауар)",
+"ru": "Сырьё (товар)",
+"en": "Raw material (goods)",
+"uz": "Xomashyo (tovar)",
+"ky": "Чийки зат (товар)"
+},
+"Click to add photo": {
+"kz": "Басып фото қосыңыз",
+"ru": "Нажмите, чтобы добавить фото",
+"en": "Click to add photo",
+"uz": "Bosib foto qo‘shing",
+"ky": "Басып сүрөт кошуңуз"
+},
+"Delete photo": {
+"kz": "Фотоны өшіру",
+"ru": "Удалить фото",
+"en": "Delete photo",
+"uz": "Fotoni o‘chirish",
+"ky": "Сүрөттү өчүрүү"
+},
+"Live · saved automatically at 06:00": {
+"kz": "Тірі есеп · 06:00-де өзі сақталады",
+"ru": "Живой отчёт · сохраняется сам в 06:00",
+"en": "Live · saved automatically at 06:00",
+"uz": "Jonli hisobot · 06:00 da o‘zi saqlanadi",
+"ky": "Жандуу отчет · 06:00дө өзү сакталат"
+},
+"Description": {
+"kz": "Сипаттамасы",
+"ru": "Описание",
+"en": "Description",
+"uz": "Tavsif",
+"ky": "Сүрөттөмө"
+},
+"QR menu": {
+"kz": "QR меню",
+"ru": "QR-меню",
+"en": "QR menu",
+"uz": "QR menyu",
+"ky": "QR меню"
+},
+"Profile": {
+"kz": "Жеке деректер",
+"ru": "Личные данные",
+"en": "Profile",
+"uz": "Shaxsiy ma’lumotlar",
+"ky": "Жеке маалыматтар"
+},
+"Saved report": {
+"kz": "Сақталған есеп",
+"ru": "Сохранённый отчёт",
+"en": "Saved report",
+"uz": "Saqlangan hisobot",
+"ky": "Сакталган отчет"
+},
+"auto": {
+"kz": "автомат",
+"ru": "авто",
+"en": "auto",
+"uz": "avtomat",
+"ky": "автомат"
+},
+"Re-save": {
+"kz": "Қайта сақтау",
+"ru": "Пересохранить",
+"en": "Re-save",
+"uz": "Qayta saqlash",
+"ky": "Кайра сактоо"
+},
+"Orders changed after saving": {
+"kz": "Сақталғаннан кейін тапсырыс өзгерді",
+"ru": "После сохранения заказы изменились",
+"en": "Orders changed after saving",
+"uz": "Saqlangandan keyin buyurtma o‘zgardi",
+"ky": "Сакталгандан кийин буйрутма өзгөрдү"
+},
+"Past days from saved reports": {
+"kz": "Өткен күндер — сақталған есептен",
+"ru": "Прошлые дни — из сохранённых отчётов",
+"en": "Past days are from saved reports",
+"uz": "O‘tgan kunlar — saqlangan hisobotdan",
+"ky": "Өткөн күндөр — сакталган отчеттон"
+},
+", today live": {
+"kz": ", бүгін — тірі",
+"ru": ", сегодня — живой",
+"en": ", today is live",
+"uz": ", bugun — jonli",
+"ky": ", бүгүн — жандуу"
+},
+"-th order is a gift": {
+"kz": "-шы тапсырыс — сыйлық",
+"ru": "-й заказ — подарок",
+"en": "-th order is a gift",
+"uz": "-chi buyurtma — sovg‘a",
+"ky": "-чи буйрутма — белек"
+},
+"Next gift": {
+"kz": "Келесі сыйлық",
+"ru": "Следующий подарок",
+"en": "Next gift",
+"uz": "Keyingi sovg‘a",
+"ky": "Кийинки белек"
+},
+"The very next order": {
+"kz": "Келесі тапсырыста",
+"ru": "В следующем заказе",
+"en": "On the next order",
+"uz": "Keyingi buyurtmada",
+"ky": "Кийинки буйрутмада"
+},
+"Choose all branches": {
+"kz": "Барлық точка таңдаңыз",
+"ru": "Выберите все точки",
+"en": "Choose all branches",
+"uz": "Barcha filiallarni tanlang",
+"ky": "Бардык филиалдарды тандаңыз"
+},
+"Receipt": {
+"kz": "Чек",
+"ru": "Чек",
+"en": "Receipt",
+"uz": "Chek",
+"ky": "Чек"
+},
+"Promotion": {
+"kz": "Акция",
+"ru": "Акция",
+"en": "Promotion",
+"uz": "Aksiya",
+"ky": "Акция"
+},
+"Promotion discount": {
+"kz": "Акция жеңілдігі",
+"ru": "Скидка по акции",
+"en": "Promotion discount",
+"uz": "Aksiya chegirmasi",
+"ky": "Акция арзандатуусу"
+},
+"Promotions": {
+"kz": "Акциялар",
+"ru": "Акции",
+"en": "Promotions",
+"uz": "Aksiyalar",
+"ky": "Акциялар"
+},
+"Copy client cabinet link": {
+"kz": "Жеке кабинет сілтемесін көшіру",
+"ru": "Скопировать ссылку на личный кабинет",
+"en": "Copy client account link",
+"uz": "Shaxsiy kabinet havolasini nusxalash",
+"ky": "Жеке кабинет шилтемесин көчүрүү"
+},
+"Cabinet": {
+"kz": "Кабинет",
+"ru": "Кабинет",
+"en": "Account",
+"uz": "Kabinet",
+"ky": "Кабинет"
+},
+"Send cabinet link via WhatsApp": {
+"kz": "Кабинет сілтемесін WhatsApp-қа жіберу",
+"ru": "Отправить ссылку на кабинет в WhatsApp",
+"en": "Send account link via WhatsApp",
+"uz": "Kabinet havolasini WhatsApp’ga yuborish",
+"ky": "Кабинет шилтемесин WhatsApp'ка жөнөтүү"
+},
+"Cashier": {
+"kz": "Кассир",
+"ru": "Кассир",
+"en": "Cashier",
+"uz": "Kassir",
+"ky": "Кассир"
+},
+"Cash desk": {
+"kz": "Касса",
+"ru": "Касса",
+"en": "Cash desk",
+"uz": "Kassa",
+"ky": "Касса"
+},
+"Choose your name": {
+"kz": "Атыңызды таңдаңыз",
+"ru": "Выберите своё имя",
+"en": "Choose your name",
+"uz": "Ismingizni tanlang",
+"ky": "Атыңызды тандаңыз"
+},
+"Enter your 4-digit code": {
+"kz": "4 таңбалы кодыңызды енгізіңіз",
+"ru": "Введите 4-значный код",
+"en": "Enter your 4-digit code",
+"uz": "4 xonali kodingizni kiriting",
+"ky": "4 орундуу кодуңузду киргизиңиз"
+},
+"Start taking orders": {
+"kz": "Тапсырыс қабылдай бастаңыз",
+"ru": "Начинайте принимать заказы",
+"en": "Start taking orders",
+"uz": "Buyurtma qabul qilishni boshlang",
+"ky": "Буйрутма кабыл ала баштаңыз"
+},
+"Who is working?": {
+"kz": "Кім жұмыс істейді?",
+"ru": "Кто работает?",
+"en": "Who is working?",
+"uz": "Kim ishlaydi?",
+"ky": "Ким иштейт?"
+},
+"Choose your name to sign in": {
+"kz": "Кіру үшін атыңызды таңдаңыз",
+"ru": "Выберите имя для входа",
+"en": "Choose your name to sign in",
+"uz": "Kirish uchun ismingizni tanlang",
+"ky": "Кирүү үчүн атыңызды тандаңыз"
+},
+"Another person": {
+"kz": "Басқа адам",
+"ru": "Другой человек",
+"en": "Another person",
+"uz": "Boshqa odam",
+"ky": "Башка адам"
+},
+"Enter your personal code": {
+"kz": "Жеке кодыңызды енгізіңіз",
+"ru": "Введите личный код",
+"en": "Enter your personal code",
+"uz": "Shaxsiy kodingizni kiriting",
+"ky": "Жеке кодуңузду киргизиңиз"
+},
+"Wrong code, try again": {
+"kz": "Код қате, қайта енгізіңіз",
+"ru": "Неверный код, введите снова",
+"en": "Wrong code, try again",
+"uz": "Kod xato, qayta kiriting",
+"ky": "Код туура эмес, кайра киргизиңиз"
+},
+"Erase": {
+"kz": "Өшіру",
+"ru": "Стереть",
+"en": "Erase",
+"uz": "O‘chirish",
+"ky": "Өчүрүү"
+},
+"Made at #gprog": {
+"kz": "#gprog-та жасалған",
+"ru": "Сделано в #gprog",
+"en": "Made at #gprog",
+"uz": "#gprog’da yaratilgan",
+"ky": "#gprog'до жасалган"
+},
+"Wrong link": {
+"kz": "Сілтеме қате",
+"ru": "Неверная ссылка",
+"en": "Wrong link",
+"uz": "Havola xato",
+"ky": "Шилтеме туура эмес"
+},
+"Open the cash desk with your company link.": {
+"kz": "Кассаны компанияңыздың сілтемесі арқылы ашыңыз.",
+"ru": "Откройте кассу по ссылке вашей компании.",
+"en": "Open the cash desk with your company link.",
+"uz": "Kassani kompaniyangiz havolasi orqali oching.",
+"ky": "Кассаны компанияңыздын шилтемеси аркылуу ачыңыз."
+},
+"Cashback": {
+"kz": "Кэшбэк",
+"ru": "Кэшбэк",
+"en": "Cashback",
+"uz": "Keshbek",
+"ky": "Кэшбэк"
+},
+"Cashback used": {
+"kz": "Кэшбэкпен",
+"ru": "Кэшбэком",
+"en": "Paid with cashback",
+"uz": "Keshbek bilan",
+"ky": "Кэшбэк менен"
+},
+"Orders changed": {
+"kz": "Тапсырыс өзгерді",
+"ru": "Заказ изменён",
+"en": "Orders changed",
+"uz": "Buyurtma o‘zgardi",
+"ky": "Буйрутма өзгөрдү"
+},
+"cs:_v3": {
+"kz": "1",
+"ru": "1",
+"en": "1",
+"uz": "1",
+"ky": "1"
+},
+"Accept": {
+"kz": "Қабылдау",
+"ru": "Принять",
+"en": "Accept",
+"uz": "Qabul qilish",
+"ky": "Кабыл алуу"
+},
+"Accept order": {
+"kz": "Тапсырысты қабылдау",
+"ru": "Принять заказ",
+"en": "Accept order",
+"uz": "Buyurtmani qabul qilish",
+"ky": "Буйрутманы кабыл алуу"
+},
+"Order from the website": {
+"kz": "Сайттан келген тапсырыс",
+"ru": "Заказ с сайта",
+"en": "Order from the website",
+"uz": "Saytdan kelgan buyurtma",
+"ky": "Сайттан келген буйрутма"
+},
+"No prepayment": {
+"kz": "Предоплатасыз",
+"ru": "Без предоплаты",
+"en": "No prepayment",
+"uz": "Oldindan to‘lovsiz",
+"ky": "Алдын ала төлөмсүз"
+},
+"Pays later": {
+"kz": "Кейін төлейді",
+"ru": "Оплатит позже",
+"en": "Pays later",
+"uz": "Keyin to‘laydi",
+"ky": "Кийин төлөйт"
+},
+"Full": {
+"kz": "Толық",
+"ru": "Полная",
+"en": "Full",
+"uz": "To‘liq",
+"ky": "Толук"
+},
+"Payment after the meal": {
+"kz": "Төлем кейін, «Төледі» батырмасымен",
+"ru": "Оплата позже, кнопкой «Оплатил»",
+"en": "Payment later, with the “Paid” button",
+"uz": "To‘lov keyin, «To‘ladi» tugmasi bilan",
+"ky": "Төлөм кийин, «Төлөдү» баскычы менен"
+},
+"Print receipt": {
+"kz": "Чек шығару",
+"ru": "Печать чека",
+"en": "Print receipt",
+"uz": "Chek chiqarish",
+"ky": "Чек чыгаруу"
+},
+"Cancel": {
+"kz": "Бас тарту",
+"ru": "Отмена",
+"en": "Cancel",
+"uz": "Bekor qilish",
+"ky": "Жокко чыгаруу"
+},
+"Subscription expired": {
+"kz": "Қолдану мерзімі аяқталды",
+"ru": "Срок использования истёк",
+"en": "Subscription expired",
+"uz": "Foydalanish muddati tugadi",
+"ky": "Колдонуу мөөнөтү бүттү"
+},
+"Dear client, your period of use has ended. Please contact us to extend it.": {
+"kz": "Құрметті клиент, сіздің қолдану уақытыңыз аяқталған. Ұзарту үшін бізге хабарласыңыз.",
+"ru": "Уважаемый клиент, срок использования закончился. Для продления свяжитесь с нами.",
+"en": "Dear client, your period of use has ended. Please contact us to extend it.",
+"uz": "Hurmatli mijoz, foydalanish muddatingiz tugadi. Uzaytirish uchun biz bilan bog‘laning.",
+"ky": "Урматтуу кардар, колдонуу мөөнөтүңүз бүттү. Узартуу үчүн биз менен байланышыңыз."
+},
+"Plan expired": {
+"kz": "Жазылым мерзімі өтті",
+"ru": "Срок подписки истёк",
+"en": "Plan expired",
+"uz": "Obuna muddati o‘tdi",
+"ky": "Жазылуу мөөнөтү өттү"
+},
+"Pay": {
+"kz": "Төлеу",
+"ru": "Оплатить",
+"en": "Pay",
+"uz": "To‘lash",
+"ky": "Төлөө"
+},
+"Active": {
+"kz": "Белсенді",
+"ru": "Активна",
+"en": "Active",
+"uz": "Faol",
+"ky": "Активдүү"
+},
+"Ends soon": {
+"kz": "Жақында бітеді",
+"ru": "Скоро закончится",
+"en": "Ends soon",
+"uz": "Tez orada tugaydi",
+"ky": "Жакында бүтөт"
+},
+"Expired": {
+"kz": "Мерзімі өтті",
+"ru": "Срок истёк",
+"en": "Expired",
+"uz": "Muddati o‘tdi",
+"ky": "Мөөнөтү өттү"
+},
+"Not connected": {
+"kz": "Қосылмаған",
+"ru": "Не подключена",
+"en": "Not connected",
+"uz": "Ulanmagan",
+"ky": "Кошулган эмес"
+},
+"%d days overdue": {
+"kz": "%d күн өтті",
+"ru": "Просрочено на %d дн.",
+"en": "%d days overdue",
+"uz": "%d kun o‘tdi",
+"ky": "%d күн өттү"
+},
+"Cash desks": {
+"kz": "Касса",
+"ru": "Кассы",
+"en": "Cash desks",
+"uz": "Kassalar",
+"ky": "Кассалар"
+},
+"Branches": {
+"kz": "Филиал",
+"ru": "Филиалы",
+"en": "Branches",
+"uz": "Filiallar",
+"ky": "Филиалдар"
+},
+"Orders per month": {
+"kz": "Тапсырыс / ай",
+"ru": "Заказы / мес",
+"en": "Orders / month",
+"uz": "Buyurtma / oy",
+"ky": "Буйрутма / ай"
+},
+"Your plan": {
+"kz": "Сіздің тарифіңіз",
+"ru": "Ваш тариф",
+"en": "Your plan",
+"uz": "Sizning tarifingiz",
+"ky": "Сиздин тарифиңиз"
+},
+"Tariff": {
+"kz": "Тариф",
+"ru": "Тариф",
+"en": "Plan",
+"uz": "Tarif",
+"ky": "Тариф"
+},
+"Paid until": {
+"kz": "Төленген мерзім",
+"ru": "Оплачено до",
+"en": "Paid until",
+"uz": "To‘langan muddat",
+"ky": "Төлөнгөн мөөнөт"
+},
+"Days left": {
+"kz": "Қалған күн",
+"ru": "Осталось дней",
+"en": "Days left",
+"uz": "Qolgan kun",
+"ky": "Калган күн"
+},
+"Tariffs": {
+"kz": "Тарифтер",
+"ru": "Тарифы",
+"en": "Plans",
+"uz": "Tariflar",
+"ky": "Тарифтер"
+},
+"Current": {
+"kz": "Қазіргі",
+"ru": "Текущий",
+"en": "Current",
+"uz": "Joriy",
+"ky": "Учурдагы"
+},
+"mo.": {
+"kz": "ай",
+"ru": "мес.",
+"en": "mo.",
+"uz": "oy",
+"ky": "ай"
+},
+"Longer payment gets gift months: 6 → +1, 12 → +2, 24 → +6.": {
+"kz": "Ұзақ мерзімге төлесеңіз сыйлық ай қосылады: 6 ай → +1, 12 ай → +2, 24 ай → +6.",
+"ru": "При оплате на долгий срок — месяцы в подарок: 6 мес → +1, 12 мес → +2, 24 мес → +6.",
+"en": "Pay for longer and get gift months: 6 mo → +1, 12 mo → +2, 24 mo → +6.",
+"uz": "Uzoq muddatga to‘lasangiz sovg‘a oy qo‘shiladi: 6 oy → +1, 12 oy → +2, 24 oy → +6.",
+"ky": "Узак мөөнөткө төлөсөңүз белек ай кошулат: 6 ай → +1, 12 ай → +2, 24 ай → +6."
+},
+"Payment QR": {
+"kz": "Төлем QR коды",
+"ru": "QR-код для оплаты",
+"en": "Payment QR code",
+"uz": "To‘lov QR kodi",
+"ky": "Төлөм QR коду"
+},
+"Scan the QR code or open the payment link. Specify your company name in the comment.": {
+"kz": "QR кодты сканерлеңіз не төлем сілтемесін ашыңыз. Түсініктемеге компания атауын жазыңыз.",
+"ru": "Отсканируйте QR-код или откройте ссылку на оплату. В комментарии укажите название компании.",
+"en": "Scan the QR code or open the payment link. Specify your company name in the comment.",
+"uz": "QR kodni skanerlang yoki to‘lov havolasini oching. Izohga kompaniya nomini yozing.",
+"ky": "QR кодду сканерлеңиз же төлөм шилтемесин ачыңыз. Комментарийге компаниянын аталышын жазыңыз."
+},
+"Pay via Kaspi": {
+"kz": "Kaspi арқылы төлеу",
+"ru": "Оплатить через Kaspi",
+"en": "Pay via Kaspi",
+"uz": "Kaspi orqali to‘lash",
+"ky": "Kaspi аркылуу төлөө"
+},
+"After paying, send the receipt to WhatsApp": {
+"kz": "Төлегеннен кейін чекті WhatsApp-қа жіберіңіз",
+"ru": "После оплаты отправьте чек в WhatsApp",
+"en": "After paying, send the receipt to WhatsApp",
+"uz": "To‘lagandan keyin chekni WhatsApp’ga yuboring",
+"ky": "Төлөгөндөн кийин чекти WhatsApp'ка жөнөтүңүз"
+},
+"We will extend the subscription after checking it.": {
+"kz": "Тексерген соң жазылымды ұзартамыз.",
+"ru": "Продлим подписку после проверки.",
+"en": "We will extend the subscription after checking it.",
+"uz": "Tekshirgach, obunani uzaytiramiz.",
+"ky": "Текшергенден кийин жазылууну узартабыз."
+},
+"Send receipt on WhatsApp": {
+"kz": "Чекті WhatsApp-қа жіберу",
+"ru": "Отправить чек в WhatsApp",
+"en": "Send receipt via WhatsApp",
+"uz": "Chekni WhatsApp’ga yuborish",
+"ky": "Чекти WhatsApp'ка жөнөтүү"
+},
+"%d days left": {
+"kz": "%d күн қалды",
+"ru": "Осталось %d дн.",
+"en": "%d days left",
+"uz": "%d kun qoldi",
+"ky": "%d күн калды"
+},
+"More menu": {
+"kz": "Тағы",
+"ru": "Ещё",
+"en": "More",
+"uz": "Yana",
+"ky": "Дагы"
+},
+"My (client cabinet)": {
+"kz": "My (клиент кабинеті)",
+"ru": "My (кабинет клиента)",
+"en": "My (client account)",
+"uz": "My (mijoz kabineti)",
+"ky": "My (кардар кабинети)"
+},
+"Modules": {
+"kz": "Модульдер",
+"ru": "Модули",
+"en": "Modules",
+"uz": "Modullar",
+"ky": "Модулдар"
+},
+"0 = unlimited": {
+"kz": "0 = шексіз",
+"ru": "0 = без ограничений",
+"en": "0 = unlimited",
+"uz": "0 = cheksiz",
+"ky": "0 = чексиз"
+},
+"ob:_v1": {
+"kz": "1",
+"ru": "1",
+"en": "1",
+"uz": "1",
+"ky": "1"
+},
+"Plan free": {
+"kz": "Free",
+"ru": "Free",
+"en": "Free",
+"uz": "Free",
+"ky": "Free"
+},
+"Plan free days": {
+"kz": "%d күн тегін",
+"ru": "%d дней бесплатно",
+"en": "%d days free",
+"uz": "%d kun bepul",
+"ky": "%d күн акысыз"
+},
+"Today is still open · the report is saved at 06:00": {
+"kz": "Бүгінгі күн әлі жабылмаған · есеп 06:00-де сақталады",
+"ru": "Сегодняшний день ещё не закрыт · отчёт сохранится в 06:00",
+"en": "Today is still open · the report is saved at 06:00",
+"uz": "Bugungi kun hali yopilmagan · hisobot 06:00 da saqlanadi",
+"ky": "Бүгүнкү күн али жабыла элек · отчет 06:00дө сакталат"
+},
+"The subscription is not connected yet. Choose a tariff below and pay, we will connect it.": {
+"kz": "Жазылым әлі қосылмаған. Төменнен тарифті таңдап төлеңіз, біз қосып береміз.",
+"ru": "Подписка ещё не подключена. Выберите тариф ниже и оплатите, мы подключим.",
+"en": "The subscription is not connected yet. Choose a plan below and pay, we will connect it.",
+"uz": "Obuna hali ulanmagan. Quyidan tarifni tanlab to‘lang, biz ulab beramiz.",
+"ky": "Жазылуу али кошула элек. Төмөндөн тарифти тандап төлөңүз, биз кошуп беребиз."
+},
+"No staff for the cash desk yet. Add a Manager or Cashier in the admin panel.": {
+"kz": "Кассаға кіретін қызметкер әлі жоқ. Админнен Менеджер не Кассир қосыңыз.",
+"ru": "Пока нет сотрудников для входа в кассу. Добавьте Менеджера или Кассира в админке.",
+"en": "No staff for the cash desk yet. Add a Manager or Cashier in the admin panel.",
+"uz": "Kassaga kiradigan xodim hali yo‘q. Admin paneldan Menejer yoki Kassir qo‘shing.",
+"ky": "Кассага кире турган кызматкер али жок. Админ панелден Менеджер же Кассир кошуңуз."
+},
+"The subscription is not connected yet. Pay and send the receipt, we will connect it.": {
+"kz": "Жазылым әлі қосылмаған. Төлеп, чекті жіберіңіз, біз қосып береміз.",
+"ru": "Подписка ещё не подключена. Оплатите и отправьте чек, мы подключим.",
+"en": "The subscription is not connected yet. Pay and send the receipt, we will connect it.",
+"uz": "Obuna hali ulanmagan. To‘lab, chekni yuboring, biz ulab beramiz.",
+"ky": "Жазылуу али кошула элек. Төлөп, чекти жөнөтүңүз, биз кошуп беребиз."
+},
+"Open cash desk": {
+"kz": "Кассаға кіру",
+"ru": "Войти в кассу",
+"en": "Open cash desk",
+"uz": "Kassaga kirish",
+"ky": "Кассага кирүү"
+},
+"The owner cannot be added": {
+"kz": "Иесін қосуға болмайды",
+"ru": "Владельца нельзя добавить",
+"en": "The owner cannot be added",
+"uz": "Egasini qo‘shib bo‘lmaydi",
+"ky": "Ээсин кошууга болбойт"
+},
+"This person is the owner, the role is not changed": {
+"kz": "Бұл адам — иесі, рөлі өзгертілмейді",
+"ru": "Этот человек — владелец, роль не меняется",
+"en": "This person is the owner, the role is not changed",
+"uz": "Bu odam — egasi, roli o‘zgartirilmaydi",
+"ky": "Бул адам — ээси, ролу өзгөртүлбөйт"
+},
+"Auto stop when out of stock": {
+"kz": "Шикізат бітсе, автомат стоп",
+"ru": "Автостоп, если сырьё закончилось",
+"en": "Auto stop when out of stock",
+"uz": "Xomashyo tugasa, avtomatik stop",
+"ky": "Чийки зат бүтсө, автомат стоп"
+},
+"On stop now": {
+"kz": "Қазір стопта",
+"ru": "Сейчас на стопе",
+"en": "On stop now",
+"uz": "Hozir stopda",
+"ky": "Азыр стопто"
+},
+"Nothing on stop": {
+"kz": "Стопта ештеңе жоқ, бәрі сатылады",
+"ru": "На стопе ничего нет, всё продаётся",
+"en": "Nothing on stop, everything is on sale",
+"uz": "Stopda hech narsa yo‘q, hammasi sotiladi",
+"ky": "Стопто эч нерсе жок, баары сатылат"
+},
+"Put on stop": {
+"kz": "Стопқа қою",
+"ru": "Поставить на стоп",
+"en": "Put on stop",
+"uz": "Stopga qo‘yish",
+"ky": "Стопко коюу"
+},
+"Stop": {
+"kz": "Стоп",
+"ru": "Стоп",
+"en": "Stop",
+"uz": "Stop",
+"ky": "Стоп"
+},
+"Manual": {
+"kz": "Қолмен",
+"ru": "Вручную",
+"en": "Manual",
+"uz": "Qo‘lda",
+"ky": "Кол менен"
+},
+"Remove from stop": {
+"kz": "Стоптан алу",
+"ru": "Снять со стопа",
+"en": "Remove from stop",
+"uz": "Stopdan olish",
+"ky": "Стоптон алуу"
+},
+"Out of raw warning": {
+"kz": "Шикізаты бітті, бірақ сатылып жатыр",
+"ru": "Сырьё закончилось, но продаётся",
+"en": "Out of raw material, but still selling",
+"uz": "Xomashyo tugadi, lekin sotilmoqda",
+"ky": "Чийки зат бүттү, бирок сатылып жатат"
+},
+"Out of": {
+"kz": "Бітті",
+"ru": "Закончилось",
+"en": "Out of stock",
+"uz": "Tugadi",
+"ky": "Бүттү"
+},
+"Out of raw note": {
+"kz": "Қалдық дұрыс емес болса, Закуп ▸ Ревизия арқылы түзетіңіз.",
+"ru": "Если остаток неверный, исправьте через Закуп ▸ Ревизия.",
+"en": "If the stock is wrong, fix it via Purchases ▸ Inventory check.",
+"uz": "Qoldiq noto‘g‘ri bo‘lsa, Xarid ▸ Reviziya orqali tuzating.",
+"ky": "Калдык туура эмес болсо, Закуп ▸ Ревизия аркылуу оңдоңуз."
+},
+"Out of stock raw": {
+"kz": "Қалдығы 0 шикізат",
+"ru": "Сырьё с нулевым остатком",
+"en": "Out of stock raw materials",
+"uz": "Qoldig‘i 0 xomashyo",
+"ky": "Калдыгы 0 чийки зат"
+},
+"and more": {
+"kz": "және тағы",
+"ru": "и ещё",
+"en": "and more",
+"uz": "va yana",
+"ky": "жана дагы"
+},
+"Show all": {
+"kz": "Барлығын көрсету",
+"ru": "Показать все",
+"en": "Show all",
+"uz": "Hammasini ko‘rsatish",
+"ky": "Баарын көрсөтүү"
+},
+"cs:_v1": {
+"kz": "1",
+"ru": "1",
+"en": "1",
+"uz": "1",
+"ky": "1"
+},
+"Plan ends in %d days": {
+"kz": "Жазылым %d күнде бітеді",
+"ru": "Подписка закончится через %d дн.",
+"en": "Plan ends in %d days",
+"uz": "Obuna %d kunda tugaydi",
+"ky": "Жазылуу %d күндө бүтөт"
+},
+"QR code will be added soon": {
+"kz": "QR код жақында қосылады",
+"ru": "QR-код скоро будет добавлен",
+"en": "QR code will be added soon",
+"uz": "QR kod tez orada qo‘shiladi",
+"ky": "QR код жакында кошулат"
+},
+"Payment link will be added soon": {
+"kz": "Төлем сілтемесі жақында қосылады",
+"ru": "Ссылка на оплату скоро будет добавлена",
+"en": "Payment link will be added soon",
+"uz": "To‘lov havolasi tez orada qo‘shiladi",
+"ky": "Төлөм шилтемеси жакында кошулат"
+},
+"Plan popular": {
+"kz": "★ Танымал",
+"ru": "★ Популярный",
+"en": "★ Popular",
+"uz": "★ Ommabop",
+"ky": "★ Популярдуу"
+},
+"xp:Online payment": {
+"kz": "Онлайн төлем (Kaspi)",
+"ru": "Онлайн-оплата (Kaspi)",
+"en": "Online payment (Kaspi)",
+"uz": "Onlayn to‘lov (Kaspi)",
+"ky": "Онлайн төлөм (Kaspi)"
+},
+"Telegram bot": {
+"kz": "Telegram бот",
+"ru": "Telegram-бот",
+"en": "Telegram bot",
+"uz": "Telegram bot",
+"ky": "Telegram бот"
+},
+"xp:cat Main": {
+"kz": "Негізгі",
+"ru": "Основное",
+"en": "Main",
+"uz": "Asosiy",
+"ky": "Негизги"
+},
+"xp:cat Pay": {
+"kz": "Онлайн төлем",
+"ru": "Онлайн-оплата",
+"en": "Online payment",
+"uz": "Onlayn to‘lov",
+"ky": "Онлайн төлөм"
+},
+"xp:cat Notify": {
+"kz": "Хабарламалар",
+"ru": "Уведомления",
+"en": "Notifications",
+"uz": "Bildirishnomalar",
+"ky": "Билдирмелер"
+},
+"xp:Payments": {
+"kz": "Онлайн төлемдер",
+"ru": "Онлайн-платежи",
+"en": "Online payments",
+"uz": "Onlayn to‘lovlar",
+"ky": "Онлайн төлөмдөр"
+},
+"xp:Prepay": {
+"kz": "Предоплата",
+"ru": "Предоплата",
+"en": "Prepayment",
+"uz": "Oldindan to‘lov",
+"ky": "Алдын ала төлөм"
+},
+"xp:Prepay note": {
+"kz": "Клиент төмендегі соманы төлейді, қалғанын алғанда. Тек жеткізу мен өзі алып кетуге.",
+"ru": "Клиент платит сумму ниже, остальное — при получении. Только для доставки и самовывоза.",
+"en": "The client pays the amount below, the rest on receipt. Delivery and pickup only.",
+"uz": "Mijoz quyidagi summani to‘laydi, qolganini olganda. Faqat yetkazib berish va olib ketish uchun.",
+"ky": "Кардар төмөнкү сумманы төлөйт, калганын алганда. Жеткирүү жана алып кетүү үчүн гана."
+},
+"xp:Prepay sum": {
+"kz": "Предоплата сомасы",
+"ru": "Сумма предоплаты",
+"en": "Prepayment amount",
+"uz": "Oldindan to‘lov summasi",
+"ky": "Алдын ала төлөм суммасы"
+},
+"xp:Full": {
+"kz": "Толық төлеу",
+"ru": "Полная оплата",
+"en": "Full payment",
+"uz": "To‘liq to‘lov",
+"ky": "Толук төлөө"
+},
+"xp:Full note": {
+"kz": "Клиент бүкіл соманы бірден төлейді.",
+"ru": "Клиент сразу оплачивает всю сумму.",
+"en": "The client pays the full amount at once.",
+"uz": "Mijoz butun summani darhol to‘laydi.",
+"ky": "Кардар бүт сумманы дароо төлөйт."
+},
+"xp:Later": {
+"kz": "Алғанда төлеу (Kaspi-сіз)",
+"ru": "Оплата при получении (без Kaspi)",
+"en": "Pay on receipt (without Kaspi)",
+"uz": "Olganda to‘lash (Kaspi’siz)",
+"ky": "Алганда төлөө (Kaspi-сиз)"
+},
+"xp:Later note": {
+"kz": "Өшік болса, тапсырыс төлемсіз берілмейді.",
+"ru": "Если выключено, заказ без оплаты не выдаётся.",
+"en": "If off, the order is not given out without payment.",
+"uz": "O‘chiq bo‘lsa, buyurtma to‘lovsiz berilmaydi.",
+"ky": "Өчүк болсо, буйрутма төлөмсүз берилбейт."
+},
+"One bot for the whole system: orders go to each company group.": {
+"kz": "Бүкіл жүйеге бір бот: тапсырыстар әр компанияның тобына барады.",
+"ru": "Один бот на всю систему: заказы уходят в группу каждой компании.",
+"en": "One bot for the whole system: orders go to each company group.",
+"uz": "Butun tizim uchun bitta bot: buyurtmalar har bir kompaniya guruhiga boradi.",
+"ky": "Бүт системага бир бот: буйрутмалар ар бир компаниянын тобуна барат."
+},
+"Save the bot? The webhook is registered again.": {
+"kz": "Ботты сақтаймыз ба? Webhook қайта тіркеледі.",
+"ru": "Сохранить бота? Webhook будет зарегистрирован заново.",
+"en": "Save the bot? The webhook will be registered again.",
+"uz": "Botni saqlaymizmi? Webhook qayta ro‘yxatdan o‘tkaziladi.",
+"ky": "Ботту сактайлыбы? Webhook кайра катталат."
+},
+"Bot": {
+"kz": "Бот",
+"ru": "Бот",
+"en": "Bot",
+"uz": "Bot",
+"ky": "Бот"
+},
+"Bot token from BotFather": {
+"kz": "BotFather берген бот токені",
+"ru": "Токен бота от BotFather",
+"en": "Bot token from BotFather",
+"uz": "BotFather bergan bot tokeni",
+"ky": "BotFather берген бот токени"
+},
+"The bot name is read from Telegram automatically. Nothing is written to files or git.": {
+"kz": "Бот аты Telegram-нан өзі алынады. Файлға да, git-ке де ештеңе жазылмайды.",
+"ru": "Имя бота берётся из Telegram автоматически. В файлы и git ничего не записывается.",
+"en": "The bot name is read from Telegram automatically. Nothing is written to files or git.",
+"uz": "Bot nomi Telegram’dan avtomatik olinadi. Faylga ham, git’ga ham hech narsa yozilmaydi.",
+"ky": "Боттун аты Telegram-дан өзү алынат. Файлга да, git-ке да эч нерсе жазылбайт."
+},
+"Connection": {
+"kz": "Байланыс",
+"ru": "Подключение",
+"en": "Connection",
+"uz": "Ulanish",
+"ky": "Байланыш"
+},
+"none (local: use «Check»)": {
+"kz": "жоқ (локал: «Тексеру» басыңыз)",
+"ru": "нет (локально: нажмите «Проверить»)",
+"en": "none (local: press «Check»)",
+"uz": "yo‘q (lokal: «Tekshirish»ni bosing)",
+"ky": "жок (локалдык: «Текшерүү» басыңыз)"
+},
+"Telegram refused the token": {
+"kz": "Telegram токенді қабылдамады",
+"ru": "Telegram не принял токен",
+"en": "Telegram refused the token",
+"uz": "Telegram tokenni qabul qilmadi",
+"ky": "Telegram токенди кабыл алган жок"
+},
+"Register webhook again": {
+"kz": "Webhook-ты қайта тіркеу",
+"ru": "Перерегистрировать webhook",
+"en": "Register webhook again",
+"uz": "Webhook’ni qayta ro‘yxatdan o‘tkazish",
+"ky": "Webhook-ту кайра каттоо"
+},
+"Company groups": {
+"kz": "Компания топтары",
+"ru": "Группы компаний",
+"en": "Company groups",
+"uz": "Kompaniya guruhlari",
+"ky": "Компания топтору"
+},
+"Group": {
+"kz": "Топ",
+"ru": "Группа",
+"en": "Group",
+"uz": "Guruh",
+"ky": "Топ"
+},
+"Sending": {
+"kz": "Жіберу",
+"ru": "Отправка",
+"en": "Sending",
+"uz": "Yuborish",
+"ky": "Жөнөтүү"
+},
+"On": {
+"kz": "Қосулы",
+"ru": "Вкл.",
+"en": "On",
+"uz": "Yoqilgan",
+"ky": "Күйүк"
+},
+"If the bot is abused": {
+"kz": "Бот бұзылса не токен тарап кетсе",
+"ru": "Если бот взломан или токен утёк",
+"en": "If the bot is hacked or the token leaked",
+"uz": "Bot buzilsa yoki token tarqalib ketsa",
+"ky": "Бот бузулса же токен таралып кетсе"
+},
+"BotFather → /revoke → choose the bot (or /newbot for a new one).": {
+"kz": "BotFather → /revoke → ботты таңдаңыз (не жаңа бот үшін /newbot).",
+"ru": "BotFather → /revoke → выберите бота (или /newbot для нового).",
+"en": "BotFather → /revoke → choose the bot (or /newbot for a new one).",
+"uz": "BotFather → /revoke → botni tanlang (yoki yangi bot uchun /newbot).",
+"ky": "BotFather → /revoke → ботту тандаңыз (же жаңы бот үчүн /newbot)."
+},
+"Paste the new token above and save.": {
+"kz": "Жаңа токенді жоғарыға қойып, «Сақтау» басыңыз.",
+"ru": "Вставьте новый токен выше и нажмите «Сохранить».",
+"en": "Paste the new token above and press «Save».",
+"uz": "Yangi tokenni yuqoriga qo‘yib, «Saqlash»ni bosing.",
+"ky": "Жаңы токенди жогоруга коюп, «Сактоо» басыңыз."
+},
+"If it is a new bot, add it to each group again with «Add to group» in company settings. The group ID is saved by itself.": {
+"kz": "Жаңа бот болса, компания баптауындағы «Топқа қосу» батырмасымен әр топқа қайта қосыңыз. Топ ID-ы өзі жазылады.",
+"ru": "Если бот новый, снова добавьте его в каждую группу кнопкой «Добавить в группу» в настройках компании. ID группы сохранится сам.",
+"en": "If it is a new bot, add it to each group again with «Add to group» in company settings. The group ID is saved by itself.",
+"uz": "Yangi bot bo‘lsa, kompaniya sozlamalaridagi «Guruhga qo‘shish» tugmasi bilan har bir guruhga qayta qo‘shing. Guruh ID si o‘zi yoziladi.",
+"ky": "Жаңы бот болсо, компаниянын жөндөөлөрүндөгү «Топко кошуу» баскычы менен ар бир топко кайра кошуңуз. Топтун ID-си өзү жазылат."
+},
+"The bot answers only the one-time link code in a group. Other commands and chats are ignored.": {
+"kz": "Бот тек топтағы бір реттік қосу кодына жауап береді. Басқа командалар мен чаттар еленбейді.",
+"ru": "Бот отвечает только на одноразовый код подключения в группе. Другие команды и чаты игнорируются.",
+"en": "The bot answers only the one-time link code in a group. Other commands and chats are ignored.",
+"uz": "Bot faqat guruhdagi bir martalik ulanish kodiga javob beradi. Boshqa buyruqlar va chatlar e’tiborsiz qoldiriladi.",
+"ky": "Бот топтогу бир жолку кошуу кодуна гана жооп берет. Башка буйруктар жана чаттар эске алынбайт."
+},
+"Waiting updates": {
+"kz": "Күтіп тұрған",
+"ru": "Ожидают",
+"en": "Waiting",
+"uz": "Kutayotgan",
+"ky": "Күтүүдө"
+},
+"Orders group": {
+"kz": "Тапсырыс тобы",
+"ru": "Группа заказов",
+"en": "Orders group",
+"uz": "Buyurtmalar guruhi",
+"ky": "Буйрутма тобу"
+},
+"Disconnect the group? Orders stop going to Telegram.": {
+"kz": "Топты ажыратамыз ба? Тапсырыстар Telegram-ға бармайды.",
+"ru": "Отключить группу? Заказы перестанут приходить в Telegram.",
+"en": "Disconnect the group? Orders will stop going to Telegram.",
+"uz": "Guruhni uzamizmi? Buyurtmalar Telegram’ga bormaydi.",
+"ky": "Топту ажыратабызбы? Буйрутмалар Telegram-га барбайт."
+},
+"Reports group": {
+"kz": "Есеп тобы",
+"ru": "Группа отчётов",
+"en": "Reports group",
+"uz": "Hisobotlar guruhi",
+"ky": "Отчет тобу"
+},
+"Disconnect the reports group? Reports go to the orders group.": {
+"kz": "Есеп тобын ажыратамыз ба? Есептер тапсырыс тобына барады.",
+"ru": "Отключить группу отчётов? Отчёты будут уходить в группу заказов.",
+"en": "Disconnect the reports group? Reports go to the orders group.",
+"uz": "Hisobotlar guruhini uzamizmi? Hisobotlar buyurtmalar guruhiga boradi.",
+"ky": "Отчет тобун ажыратабызбы? Отчеттор буйрутма тобуна барат."
+},
+"If empty, reports go to the orders group.": {
+"kz": "Бос болса, есептер тапсырыс тобына барады.",
+"ru": "Если пусто, отчёты уходят в группу заказов.",
+"en": "If empty, reports go to the orders group.",
+"uz": "Bo‘sh bo‘lsa, hisobotlar buyurtmalar guruhiga boradi.",
+"ky": "Бош болсо, отчеттор буйрутма тобуна барат."
+},
+"Telegram groups": {
+"kz": "Telegram топтары",
+"ru": "Группы Telegram",
+"en": "Telegram groups",
+"uz": "Telegram guruhlari",
+"ky": "Telegram топтору"
+},
+"Group connected": {
+"kz": "Топ қосылған",
+"ru": "Группа подключена",
+"en": "Group connected",
+"uz": "Guruh ulangan",
+"ky": "Топ кошулган"
+},
+"Create a group in Telegram first. Then press the button, choose the group, and add the bot. The group ID is saved by itself. The link works for 24 hours.": {
+"kz": "Алдымен Telegram-да топ ашыңыз. Сосын батырманы басып, топты таңдап, ботты қосыңыз. Топ ID-ы өзі жазылады. Сілтеме 24 сағат жұмыс істейді.",
+"ru": "Сначала создайте группу в Telegram. Затем нажмите кнопку, выберите группу и добавьте бота. ID группы сохранится сам. Ссылка действует 24 часа.",
+"en": "Create a group in Telegram first. Then press the button, choose the group, and add the bot. The group ID is saved by itself. The link works for 24 hours.",
+"uz": "Avval Telegram’da guruh oching. So‘ng tugmani bosib, guruhni tanlab, botni qo‘shing. Guruh ID si o‘zi yoziladi. Havola 24 soat ishlaydi.",
+"ky": "Алгач Telegram-да топ ачыңыз. Анан баскычты басып, топту тандап, ботту кошуңуз. Топтун ID-си өзү жазылат. Шилтеме 24 саат иштейт."
+},
+"Change group": {
+"kz": "Топты ауыстыру",
+"ru": "Сменить группу",
+"en": "Change group",
+"uz": "Guruhni almashtirish",
+"ky": "Топту алмаштыруу"
+},
+"Check": {
+"kz": "Тексеру",
+"ru": "Проверить",
+"en": "Check",
+"uz": "Tekshirish",
+"ky": "Текшерүү"
+},
+"Disconnect": {
+"kz": "Ажырату",
+"ru": "Отключить",
+"en": "Disconnect",
+"uz": "Uzish",
+"ky": "Ажыратуу"
+},
+"No group": {
+"kz": "Топ жоқ",
+"ru": "Нет группы",
+"en": "No group",
+"uz": "Guruh yo‘q",
+"ky": "Топ жок"
+},
+"Add to group": {
+"kz": "Топқа қосу",
+"ru": "Добавить в группу",
+"en": "Add to group",
+"uz": "Guruhga qo‘shish",
+"ky": "Топко кошуу"
+},
+"Night": {
+"kz": "Түнгі",
+"ru": "Ночной",
+"en": "Night",
+"uz": "Tungi",
+"ky": "Түнкү"
+},
+"Kept": {
+"kz": "Бізде қалды",
+"ru": "Осталось у нас",
+"en": "Kept",
+"uz": "Bizda qoldi",
+"ky": "Бизде калды"
+},
+"Split": {
+"kz": "Бөлінді",
+"ru": "Разделено",
+"en": "Split",
+"uz": "Bo‘lindi",
+"ky": "Бөлүндү"
+},
+"Rest": {
+"kz": "Қалғаны",
+"ru": "Остаток",
+"en": "Rest",
+"uz": "Qolgani",
+"ky": "Калганы"
+},
+"Client pays": {
+"kz": "Клиент төлейді",
+"ru": "Клиент платит",
+"en": "Client pays",
+"uz": "Mijoz to‘laydi",
+"ky": "Кардар төлөйт"
+},
+"Changed": {
+"kz": "Өзгертілген",
+"ru": "Изменён",
+"en": "Changed",
+"uz": "O‘zgartirilgan",
+"ky": "Өзгөртүлгөн"
+},
+"After 1 hour": {
+"kz": "1 сағаттан соң",
+"ru": "Через 1 час",
+"en": "After 1 hour",
+"uz": "1 soatdan keyin",
+"ky": "1 сааттан кийин"
+},
+"Items or sum changed": {
+"kz": "Құрамы не сомасы өзгерген",
+"ru": "Изменён состав или сумма",
+"en": "Items or sum changed",
+"uz": "Tarkibi yoki summasi o‘zgargan",
+"ky": "Курамы же суммасы өзгөргөн"
+},
+"bt:_v1": {
+"kz": "1",
+"ru": "1",
+"en": "1",
+"uz": "1",
+"ky": "1"
+},
+"cs:_v4": {
+"kz": "1",
+"ru": "1",
+"en": "1",
+"uz": "1",
+"ky": "1"
+},
+"Companies": {
+"kz": "Компаниялар",
+"ru": "Компании",
+"en": "Companies",
+"uz": "Kompaniyalar",
+"ky": "Компаниялар"
+},
+"Subscription": {
+"kz": "Жазылым",
+"ru": "Подписка",
+"en": "Subscription",
+"uz": "Obuna",
+"ky": "Жазылуу"
+},
+"You can only view. Only the owner, developer and admin can change settings.": {
+"kz": "Тек көре аласыз. Баптауды иесі, әзірлеуші және админ өзгертеді.",
+"ru": "Только просмотр. Настройки меняют владелец, разработчик и админ.",
+"en": "You can only view. Only the owner, developer and admin can change settings.",
+"uz": "Faqat ko‘rishingiz mumkin. Sozlamalarni egasi, dasturchi va admin o‘zgartiradi.",
+"ky": "Көрүү гана мүмкүн. Жөндөөлөрдү ээси, иштеп чыгуучу жана админ өзгөртөт."
+},
+"General": {
+"kz": "Негізгі",
+"ru": "Основное",
+"en": "General",
+"uz": "Asosiy",
+"ky": "Негизги"
+},
+"Company name": {
+"kz": "Компания атауы",
+"ru": "Название компании",
+"en": "Company name",
+"uz": "Kompaniya nomi",
+"ky": "Компаниянын аты"
+},
+"City": {
+"kz": "Қала",
+"ru": "Город",
+"en": "City",
+"uz": "Shahar",
+"ky": "Шаар"
+},
+"Company code": {
+"kz": "Компания коды",
+"ru": "Код компании",
+"en": "Company code",
+"uz": "Kompaniya kodi",
+"ky": "Компаниянын коду"
+},
+"Used in links and sign-in. Change it carefully.": {
+"kz": "Сілтеме мен кіруде қолданылады. Абайлап өзгертіңіз.",
+"ru": "Используется в ссылках и при входе. Меняйте осторожно.",
+"en": "Used in links and sign-in. Change it carefully.",
+"uz": "Havola va kirishda ishlatiladi. Ehtiyotkorlik bilan o‘zgartiring.",
+"ky": "Шилтемеде жана кирүүдө колдонулат. Абайлап өзгөртүңүз."
+},
+"Business type": {
+"kz": "Бизнес түрі",
+"ru": "Тип бизнеса",
+"en": "Business type",
+"uz": "Biznes turi",
+"ky": "Бизнес түрү"
+},
+"Only the mark. To change the settings, use «Apply» in the Business type card.": {
+"kz": "Тек белгі. Баптауларды өзгерту үшін «Бизнес түрі» картасындағы «Қолдану» батырмасын басыңыз.",
+"ru": "Только отметка. Чтобы изменить настройки, нажмите «Применить» в карточке «Тип бизнеса».",
+"en": "Only a label. To change the settings, press «Apply» in the «Business type» card.",
+"uz": "Faqat belgi. Sozlamalarni o‘zgartirish uchun «Biznes turi» kartasidagi «Qo‘llash» tugmasini bosing.",
+"ky": "Белги гана. Жөндөөлөрдү өзгөртүү үчүн «Бизнес түрү» картасындагы «Колдонуу» баскычын басыңыз."
+},
+"Sushi": {
+"kz": "Суши",
+"ru": "Суши",
+"en": "Sushi",
+"uz": "Sushi",
+"ky": "Суши"
+},
+"Restaurant": {
+"kz": "Ресторан",
+"ru": "Ресторан",
+"en": "Restaurant",
+"uz": "Restoran",
+"ky": "Ресторан"
+},
+"Lavash / doner": {
+"kz": "Лаваш / донер",
+"ru": "Лаваш / донер",
+"en": "Lavash / doner",
+"uz": "Lavash / doner",
+"ky": "Лаваш / донер"
+},
+"Burger place": {
+"kz": "Бургерная",
+"ru": "Бургерная",
+"en": "Burger place",
+"uz": "Burgerxona",
+"ky": "Бургерхана"
+},
+"Pizzeria": {
+"kz": "Пиццерия",
+"ru": "Пиццерия",
+"en": "Pizzeria",
+"uz": "Pitsseriya",
+"ky": "Пиццерия"
+},
+"Express point": {
+"kz": "Экспресс-точка",
+"ru": "Экспресс-точка",
+"en": "Express point",
+"uz": "Ekspress nuqta",
+"ky": "Экспресс-точка"
+},
+"Food court point": {
+"kz": "Фудкорт точкасы",
+"ru": "Точка на фудкорте",
+"en": "Food court point",
+"uz": "Fudkort nuqtasi",
+"ky": "Фудкорт точкасы"
+},
+"Pastry shop": {
+"kz": "Кондитерская",
+"ru": "Кондитерская",
+"en": "Pastry shop",
+"uz": "Qandolatxona",
+"ky": "Кондитердик"
+},
+"Catering / banquet": {
+"kz": "Кейтеринг / банкет",
+"ru": "Кейтеринг / банкет",
+"en": "Catering / banquet",
+"uz": "Keytering / banket",
+"ky": "Кейтеринг / банкет"
+},
+"Wholesale / warehouse": {
+"kz": "Опт / қойма",
+"ru": "Опт / склад",
+"en": "Wholesale / warehouse",
+"uz": "Ulgurji / ombor",
+"ky": "Дүң / кампа"
+},
+"Yandex city": {
+"kz": "Яндекс қаласы",
+"ru": "Город для Яндекса",
+"en": "Yandex city",
+"uz": "Yandex shahri",
+"ky": "Яндекс шаары"
+},
+"City name for Yandex maps and delivery": {
+"kz": "Яндекс карта мен жеткізуге арналған қала атауы",
+"ru": "Название города для Яндекс Карт и доставки",
+"en": "City name for Yandex maps and delivery",
+"uz": "Yandex xaritasi va yetkazib berish uchun shahar nomi",
+"ky": "Яндекс карта жана жеткирүү үчүн шаардын аты"
+},
+"Order types": {
+"kz": "Тапсырыс түрлері",
+"ru": "Типы заказов",
+"en": "Order types",
+"uz": "Buyurtma turlari",
+"ky": "Буйрутма түрлөрү"
+},
+"Default type": {
+"kz": "Стандарт түрі",
+"ru": "Тип по умолчанию",
+"en": "Default type",
+"uz": "Standart tur",
+"ky": "Демейки түр"
+},
+"Opens first in the cashbox. Must be one of the enabled types.": {
+"kz": "Кассада бірінші ашылады. Қосулы түрлердің бірі болуы керек.",
+"ru": "Открывается первым в кассе. Должен быть одним из включённых типов.",
+"en": "Opens first at the cash desk. Must be one of the enabled types.",
+"uz": "Kassada birinchi ochiladi. Yoqilgan turlardan biri bo‘lishi kerak.",
+"ky": "Кассада биринчи ачылат. Күйгүзүлгөн түрлөрдүн бири болушу керек."
+},
+"Auto print on save": {
+"kz": "Сақтағанда чек автомат шықсын",
+"ru": "Печатать чек при сохранении",
+"en": "Auto-print receipt on save",
+"uz": "Saqlaganda chek avtomatik chiqsin",
+"ky": "Сактаганда чек автоматтык чыксын"
+},
+"Show branch": {
+"kz": "Точканы көрсету",
+"ru": "Показывать точку",
+"en": "Show branch",
+"uz": "Filialni ko‘rsatish",
+"ky": "Точканы көрсөтүү"
+},
+"RED, %": {
+"kz": "RED, %",
+"ru": "RED, %",
+"en": "RED, %",
+"uz": "RED, %",
+"ky": "RED, %"
+},
+"0 = hidden. In admin only 0, 5 or 10 can be chosen.": {
+"kz": "0 = жасырын. Админде тек 0, 5, 10 таңдалады.",
+"ru": "0 = скрыто. В админке можно выбрать только 0, 5 или 10.",
+"en": "0 = hidden. In admin only 0, 5 or 10 can be chosen.",
+"uz": "0 = yashirin. Adminda faqat 0, 5, 10 tanlanadi.",
+"ky": "0 = жашыруун. Админде 0, 5, 10 гана тандалат."
+},
+"Several carts": {
+"kz": "Бірнеше касса қатары",
+"ru": "Несколько корзин в кассе",
+"en": "Several carts",
+"uz": "Bir nechta kassa savati",
+"ky": "Бир нече касса катары"
+},
+"Max carts": {
+"kz": "Ең көп қатар",
+"ru": "Макс. корзин",
+"en": "Max carts",
+"uz": "Eng ko‘p savat",
+"ky": "Эң көп катар"
+},
+"Address details (flat, entrance)": {
+"kz": "Мекенжай толығы (пәтер, подъезд)",
+"ru": "Детали адреса (квартира, подъезд)",
+"en": "Address details (flat, entrance)",
+"uz": "Manzil tafsilotlari (xonadon, kirish)",
+"ky": "Даректин толугу (батир, подъезд)"
+},
+"Delivery price, tg": {
+"kz": "Жеткізу бағасы, тг",
+"ru": "Стоимость доставки, тг",
+"en": "Delivery price, tg",
+"uz": "Yetkazib berish narxi, tg",
+"ky": "Жеткирүү баасы, тг"
+},
+"Used in my/QR menu when there are no delivery zones": {
+"kz": "Жеткізу аймағы жоқ болса my/QR мәзірде алынады",
+"ru": "Используется в my/QR-меню, если нет зон доставки",
+"en": "Used in my/QR menu when there are no delivery zones",
+"uz": "Yetkazib berish hududi bo‘lmasa, my/QR menyuda ishlatiladi",
+"ky": "Жеткирүү аймагы жок болсо, my/QR менюда колдонулат"
+},
+"Telegram": {
+"kz": "Telegram",
+"ru": "Telegram",
+"en": "Telegram",
+"uz": "Telegram",
+"ky": "Telegram"
+},
+"Send orders to Telegram": {
+"kz": "Тапсырысты Telegram-ға жіберу",
+"ru": "Отправлять заказы в Telegram",
+"en": "Send orders to Telegram",
+"uz": "Buyurtmalarni Telegram’ga yuborish",
+"ky": "Буйрутмаларды Telegram-га жөнөтүү"
+},
+"Chat ID": {
+"kz": "Chat ID",
+"ru": "Chat ID",
+"en": "Chat ID",
+"uz": "Chat ID",
+"ky": "Chat ID"
+},
+"Filled in by itself with «Add to group» below. Change by hand only if needed.": {
+"kz": "Төмендегі «Топқа қосу» батырмасымен өзі жазылады. Қолмен тек керек болса өзгертіңіз.",
+"ru": "Заполняется сам кнопкой «Добавить в группу» ниже. Меняйте вручную только при необходимости.",
+"en": "Filled in by itself with «Add to group» below. Change by hand only if needed.",
+"uz": "Quyidagi «Guruhga qo‘shish» tugmasi bilan o‘zi yoziladi. Qo‘lda faqat kerak bo‘lsa o‘zgartiring.",
+"ky": "Төмөнкү «Топко кошуу» баскычы менен өзү жазылат. Кол менен керек болсо гана өзгөртүңүз."
+},
+"Send reports to Telegram": {
+"kz": "Есепті Telegram-ға жіберу",
+"ru": "Отправлять отчёты в Telegram",
+"en": "Send reports to Telegram",
+"uz": "Hisobotlarni Telegram’ga yuborish",
+"ky": "Отчетторду Telegram-га жөнөтүү"
+},
+"Reports group Chat ID": {
+"kz": "Есеп тобының Chat ID",
+"ru": "Chat ID группы отчётов",
+"en": "Reports group Chat ID",
+"uz": "Hisobotlar guruhining Chat ID si",
+"ky": "Отчет тобунун Chat ID"
+},
+"Filled in by itself with «Add to group» in the reports card. If empty, reports are not sent (never to the orders group).": {
+"kz": "Есеп тобы картасындағы «Топқа қосу» батырмасымен өзі жазылады. Бос болса, есептер жіберілмейді (тапсырыс тобына бармайды).",
+"ru": "Заполняется сам кнопкой «Добавить в группу» в карточке группы отчётов. Если пусто, отчёты не отправляются (в группу заказов не уходят).",
+"en": "Filled in by itself with «Add to group» in the reports card. If empty, reports are not sent (never to the orders group).",
+"uz": "Hisobotlar guruhi kartasidagi «Guruhga qo‘shish» tugmasi bilan o‘zi yoziladi. Bo‘sh bo‘lsa, hisobotlar yuborilmaydi (buyurtmalar guruhiga bormaydi).",
+"ky": "Отчет тобунун картасындагы «Топко кошуу» баскычы менен өзү жазылат. Бош болсо, отчеттор жөнөтүлбөйт (буйрутма тобуна барбайт)."
+},
+"Cashback and gift": {
+"kz": "Кэшбэк пен сыйлық",
+"ru": "Кешбэк и подарок",
+"en": "Cashback and gift",
+"uz": "Keshbek va sovg‘a",
+"ky": "Кэшбэк жана белек"
+},
+"Cashback, %": {
+"kz": "Кэшбэк, %",
+"ru": "Кешбэк, %",
+"en": "Cashback, %",
+"uz": "Keshbek, %",
+"ky": "Кэшбэк, %"
+},
+"0 = off": {
+"kz": "0 = жоқ",
+"ru": "0 = выкл.",
+"en": "0 = off",
+"uz": "0 = o‘chiq",
+"ky": "0 = өчүк"
+},
+"Pay with cashback up to, %": {
+"kz": "Кэшбэкпен төлеу шегі, %",
+"ru": "Оплата кешбэком до, %",
+"en": "Pay with cashback up to, %",
+"uz": "Keshbek bilan to‘lash chegarasi, %",
+"ky": "Кэшбэк менен төлөө чеги, %"
+},
+"Cashback from": {
+"kz": "Кэшбэк басталған уақыт",
+"ru": "Кешбэк действует с",
+"en": "Cashback from",
+"uz": "Keshbek boshlangan vaqt",
+"ky": "Кэшбэк башталган убакыт"
+},
+"Gift every N-th order": {
+"kz": "Әр N-ші тапсырысқа сыйлық",
+"ru": "Подарок за каждый N-й заказ",
+"en": "Gift every N-th order",
+"uz": "Har N-buyurtmaga sovg‘a",
+"ky": "Ар N-буйрутмага белек"
+},
+"Count gifts from": {
+"kz": "Сыйлық санағы басталған уақыт",
+"ru": "Подсчёт подарков с",
+"en": "Count gifts from",
+"uz": "Sovg‘alar hisobi boshlangan vaqt",
+"ky": "Белек эсеби башталган убакыт"
+},
+"Dates": {
+"kz": "Мерзімдер",
+"ru": "Сроки",
+"en": "Dates",
+"uz": "Muddatlar",
+"ky": "Мөөнөттөр"
+},
+"Start date": {
+"kz": "Басталған күні",
+"ru": "Дата начала",
+"en": "Start date",
+"uz": "Boshlanish sanasi",
+"ky": "Башталган күнү"
+},
+"End date": {
+"kz": "Аяқталған күні",
+"ru": "Дата окончания",
+"en": "End date",
+"uz": "Tugash sanasi",
+"ky": "Бүткөн күнү"
+},
+"Old field. The subscription term is on the Subscription tab.": {
+"kz": "Ескі өріс. Жазылым мерзімі «Жазылым» бетінде.",
+"ru": "Старое поле. Срок подписки — на вкладке «Подписка».",
+"en": "Old field. The subscription term is on the «Subscription» tab.",
+"uz": "Eski maydon. Obuna muddati «Obuna» sahifasida.",
+"ky": "Эски талаа. Жазылуу мөөнөтү «Жазылуу» бетинде."
+},
+"Other fields": {
+"kz": "Басқа өрістер",
+"ru": "Другие поля",
+"en": "Other fields",
+"uz": "Boshqa maydonlar",
+"ky": "Башка талаалар"
+},
+"Database columns that have no section yet": {
+"kz": "Базадағы әлі бөлімі жоқ бағандар",
+"ru": "Столбцы базы, у которых пока нет раздела",
+"en": "Database columns that have no section yet",
+"uz": "Bazadagi hali bo‘limi yo‘q ustunlar",
+"ky": "Базадагы азырынча бөлүмү жок мамычалар"
+},
+"bt:_v2": {
+"kz": "1",
+"ru": "1",
+"en": "1",
+"uz": "1",
+"ky": "1"
+},
+"tb:_v2": {
+"kz": "1",
+"ru": "1",
+"en": "1",
+"uz": "1",
+"ky": "1"
+},
+"bt:_v3": {
+"kz": "1",
+"ru": "1",
+"en": "1",
+"uz": "1",
+"ky": "1"
+},
+"bt:_v5": {
+"kz": "1",
+"ru": "1",
+"en": "1",
+"uz": "1",
+"ky": "1"
+},
+"Get started": {
+"kz": "Жұмысты бастау",
+"ru": "Начать работу",
+"en": "Get started",
+"uz": "Ishni boshlash",
+"ky": "Ишти баштоо"
+},
+"To branch": {
+"kz": "Точкаға көшіру",
+"ru": "Скопировать в точку",
+"en": "Copy to branch",
+"uz": "Filialga ko‘chirish",
+"ky": "Точкага көчүрүү"
+},
+"Copy to another branch": {
+"kz": "Басқа точкаға көшіру",
+"ru": "Скопировать в другую точку",
+"en": "Copy to another branch",
+"uz": "Boshqa filialga ko‘chirish",
+"ky": "Башка точкага көчүрүү"
+},
+"Which branch": {
+"kz": "Қай точкаға",
+"ru": "В какую точку",
+"en": "To which branch",
+"uz": "Qaysi filialga",
+"ky": "Кайсы точкага"
+},
+"Copy": {
+"kz": "Көшіру",
+"ru": "Копировать",
+"en": "Copy",
+"uz": "Nusxalash",
+"ky": "Көчүрүү"
+},
+"br:Branches": {
+"kz": "Точкалар",
+"ru": "Точки",
+"en": "Branches",
+"uz": "Filiallar",
+"ky": "Точкалар"
+},
+"br:P&L": {
+"kz": "ОПиУ",
+"ru": "ОПиУ",
+"en": "P&L",
+"uz": "Foyda/zarar",
+"ky": "Киреше/чыгаша"
+},
+"br:Separate menu": {
+"kz": "Точка бойынша бөлек тауарлар",
+"ru": "Отдельные товары по точкам",
+"en": "Separate products per branch",
+"uz": "Filiallar bo‘yicha alohida tovarlar",
+"ky": "Точкалар боюнча өзүнчө товарлар"
+},
+"br:separate_menu_note": {
+"kz": "Әр точканың өз тауары мен бағасы. Кассада кассирдің точкасының тауарлары шығады; точкасы жоқ адам кассаның үстінен точка таңдайды.",
+"ru": "У каждой точки свои товары и цены. В кассе показываются товары точки кассира; сотрудник без точки выбирает точку над кассой.",
+"en": "Each branch has its own products and prices. The cash desk shows the products of the cashier's branch; staff without a branch choose one above the cash desk.",
+"uz": "Har bir filialning o‘z tovari va narxi bor. Kassada kassir filialining tovarlari chiqadi; filiali yo‘q xodim kassa ustidan filial tanlaydi.",
+"ky": "Ар бир точканын өз товары жана баасы бар. Кассада кассирдин точкасынын товарлары чыгат; точкасы жок адам кассанын үстүнөн точка тандайт."
+},
+"br:Cost split": {
+"kz": "Ортақ шығынды бөлу (аренда, коммуналка, жалақы)",
+"ru": "Распределение общих расходов (аренда, коммуналка, зарплата)",
+"en": "Shared cost split (rent, utilities, salaries)",
+"uz": "Umumiy xarajatlarni taqsimlash (ijara, kommunal, maosh)",
+"ky": "Жалпы чыгымды бөлүштүрүү (ижара, коммуналдык, айлык)"
+},
+"br:By orders": {
+"kz": "Тапсырыс санына қарай",
+"ru": "По количеству заказов",
+"en": "By number of orders",
+"uz": "Buyurtmalar soniga qarab",
+"ky": "Буйрутмалардын санына жараша"
+},
+"br:By sales": {
+"kz": "Сатылым сомасына қарай",
+"ru": "По сумме продаж",
+"en": "By sales amount",
+"uz": "Sotuv summasiga qarab",
+"ky": "Сатуу суммасына жараша"
+},
+"br:Fixed": {
+"kz": "Точкаға бекітілген %",
+"ru": "Фиксированный % на точку",
+"en": "Fixed % per branch",
+"uz": "Filialga biriktirilgan %",
+"ky": "Точкага бекитилген %"
+},
+"br:cost_split_note": {
+"kz": "Мысалы 70 және 50 сатылым болса, ортақ шығын 58% мен 42% болып бөлінеді. Себес бөлінбейді: әр точка өзі сатқан тауары бойынша.",
+"ru": "Например, при продажах 70 и 50 общие расходы делятся как 58% и 42%. Себестоимость не делится: у каждой точки — по своим проданным товарам.",
+"en": "For example, with sales of 70 and 50, shared costs are split 58% and 42%. Cost of goods is not split: each branch counts the goods it sold.",
+"uz": "Masalan, sotuv 70 va 50 bo‘lsa, umumiy xarajat 58% va 42% bo‘lib taqsimlanadi. Tannarx taqsimlanmaydi: har bir filial o‘zi sotgan tovari bo‘yicha.",
+"ky": "Мисалы, сатуу 70 жана 50 болсо, жалпы чыгым 58% жана 42% болуп бөлүнөт. Өздүк нарк бөлүнбөйт: ар бир точка өзү саткан товары боюнча."
+},
+"br:fixed_note": {
+"kz": "Бос қалса, қалған пайыз тең бөлінеді.",
+"ru": "Если оставить пустым, оставшийся процент делится поровну.",
+"en": "If left empty, the remaining percent is split equally.",
+"uz": "Bo‘sh qolsa, qolgan foiz teng taqsimlanadi.",
+"ky": "Бош калса, калган пайыз тең бөлүнөт."
+},
+"All branches": {
+"kz": "Барлық точка",
+"ru": "Все точки",
+"en": "All branches",
+"uz": "Barcha filiallar",
+"ky": "Бардык точкалар"
+},
+"Merge": {
+"kz": "Біріктіру",
+"ru": "Объединить",
+"en": "Merge",
+"uz": "Birlashtirish",
+"ky": "Бириктирүү"
+},
+"Merged into": {
+"kz": "Біріктірілді",
+"ru": "Объединено",
+"en": "Merged into",
+"uz": "Birlashtirildi",
+"ky": "Бириктирилди"
+},
+"The company becomes a branch of another company": {
+"kz": "Компания басқа компанияның точкасы (филиалы) болады",
+"ru": "Компания станет точкой (филиалом) другой компании",
+"en": "The company becomes a branch of another company",
+"uz": "Kompaniya boshqa kompaniyaning filiali bo‘ladi",
+"ky": "Компания башка компаниянын точкасы (филиалы) болот"
+},
+"Which company to join": {
+"kz": "Қай компанияға қосылады",
+"ru": "К какой компании присоединить",
+"en": "Which company to join",
+"uz": "Qaysi kompaniyaga qo‘shiladi",
+"ky": "Кайсы компанияга кошулат"
+},
+"Main company (A)": {
+"kz": "Негізгі компания (A)",
+"ru": "Основная компания (A)",
+"en": "Main company (A)",
+"uz": "Asosiy kompaniya (A)",
+"ky": "Негизги компания (A)"
+},
+"What moves": {
+"kz": "Не көшеді",
+"ru": "Что переносится",
+"en": "What moves",
+"uz": "Nima ko‘chadi",
+"ky": "Эмне көчөт"
+},
+"Kassa days": {
+"kz": "Касса күндері",
+"ru": "Кассовые дни",
+"en": "Cash desk days",
+"uz": "Kassa kunlari",
+"ky": "Касса күндөрү"
+},
+"Categories": {
+"kz": "Категориялар",
+"ru": "Категории",
+"en": "Categories",
+"uz": "Kategoriyalar",
+"ky": "Категориялар"
+},
+"Joined duplicates": {
+"kz": "Біріктірілетін қайталанулар",
+"ru": "Объединяемые дубликаты",
+"en": "Duplicates to merge",
+"uz": "Birlashtiriladigan takrorlar",
+"ky": "Бириктириле турган кайталоолор"
+},
+"Clients (same phone)": {
+"kz": "Клиенттер (телефоны бірдей)",
+"ru": "Клиенты (одинаковый телефон)",
+"en": "Clients (same phone)",
+"uz": "Mijozlar (telefoni bir xil)",
+"ky": "Кардарлар (телефону бирдей)"
+},
+"Raw types": {
+"kz": "Шикізат түрлері",
+"ru": "Виды сырья",
+"en": "Raw material types",
+"uz": "Xomashyo turlari",
+"ky": "Чийки зат түрлөрү"
+},
+"Suppliers": {
+"kz": "Жеткізушілер",
+"ru": "Поставщики",
+"en": "Suppliers",
+"uz": "Yetkazib beruvchilar",
+"ky": "Жеткирүүчүлөр"
+},
+"Staff in both": {
+"kz": "Екеуінде де жұмысшы",
+"ru": "Сотрудники в обеих",
+"en": "Staff in both",
+"uz": "Ikkalasida ham xodim",
+"ky": "Экөөндө тең кызматкер"
+},
+"Merge «%s» into «%s»? This cannot be undone with a button.": {
+"kz": "«%s» компаниясын «%s» компаниясына біріктіреміз бе? Батырмамен кері қайтпайды.",
+"ru": "Объединить компанию «%s» с компанией «%s»? Кнопкой это не отменить.",
+"en": "Merge «%s» into «%s»? This cannot be undone with a button.",
+"uz": "«%s» kompaniyasini «%s» kompaniyasiga birlashtiramizmi? Tugma bilan ortga qaytmaydi.",
+"ky": "«%s» компаниясын «%s» компаниясына бириктиребизби? Баскыч менен артка кайтпайт."
+},
+"Runs in one transaction: on any error nothing changes. Make a database backup first.": {
+"kz": "Бір транзакцияда жүреді: қате болса ештеңе өзгермейді. Алдымен базаның көшірмесін алыңыз.",
+"ru": "Выполняется в одной транзакции: при ошибке ничего не изменится. Сначала сделайте резервную копию базы.",
+"en": "Runs in one transaction: on any error nothing changes. Make a database backup first.",
+"uz": "Bitta tranzaksiyada bajariladi: xato bo‘lsa hech narsa o‘zgarmaydi. Avval bazaning nusxasini oling.",
+"ky": "Бир транзакцияда аткарылат: ката болсо эч нерсе өзгөрбөйт. Алгач базанын көчүрмөсүн алыңыз."
+},
+"This company is already merged": {
+"kz": "Бұл компания бұрын біріктірілген",
+"ru": "Эта компания уже объединена",
+"en": "This company is already merged",
+"uz": "Bu kompaniya allaqachon birlashtirilgan",
+"ky": "Бул компания мурда бириктирилген"
+},
+"Dine-in: with table number": {
+"kz": "Залда: үстел нөмірімен",
+"ru": "В зале: с номером стола",
+"en": "Dine-in: with table number",
+"uz": "Zalda: stol raqami bilan",
+"ky": "Залда: стол номери менен"
+},
+"On: the cashbox shows the table plan (like iiko). Off: dine-in without a table number.": {
+"kz": "Қосулы: кассада үстелдер схемасы шығады (iiko сияқты). Өшік: залда, бірақ үстел нөмірісіз.",
+"ru": "Вкл.: на кассе показывается схема столов (как в iiko). Выкл.: в зале, но без номера стола.",
+"en": "On: the cash desk shows the table plan (like iiko). Off: dine-in without a table number.",
+"uz": "Yoqilgan: kassada stollar sxemasi chiqadi (iiko kabi). O‘chiq: zalda, lekin stol raqamisiz.",
+"ky": "Күйүк: кассада столдордун схемасы чыгат (iiko сыяктуу). Өчүк: залда, бирок стол номерисиз."
+},
+"Separate menu per branch": {
+"kz": "Точка бойынша бөлек тауарлар",
+"ru": "Отдельные товары по точкам",
+"en": "Separate menu per branch",
+"uz": "Har bir filial uchun alohida tovarlar",
+"ky": "Точка боюнча өзүнчө товарлар"
+},
+"Each branch has its own dishes and prices. The cashbox shows the menu of the operator branch.": {
+"kz": "Әр точканың өз тауары мен бағасы. Кассада кассирдің точкасының тауарлары шығады.",
+"ru": "У каждой точки свои товары и цены. На кассе показываются товары точки кассира.",
+"en": "Each branch has its own items and prices. The cash desk shows the items of the cashier's branch.",
+"uz": "Har bir filialning o‘z tovarlari va narxlari bor. Kassada kassir filialining tovarlari chiqadi.",
+"ky": "Ар бир точканын өз товарлары жана баалары. Кассада кассирдин точкасынын товарлары чыгат."
+},
+"Shared costs split (P&L)": {
+"kz": "Ортақ шығынды бөлу (ОПиУ)",
+"ru": "Распределение общих расходов (ОПиУ)",
+"en": "Shared costs split (P&L)",
+"uz": "Umumiy xarajatlarni taqsimlash (P&L)",
+"ky": "Жалпы чыгымды бөлүштүрүү (ОПиУ)"
+},
+"Rent, utilities and salaries are split across branches. Food cost is not split: each branch counts what it sold.": {
+"kz": "Аренда, коммуналка, жалақы точкаларға бөлінеді. Себес бөлінбейді: әр точка өзі сатқанын есептейді.",
+"ru": "Аренда, коммуналка, зарплата распределяются по точкам. Себестоимость не распределяется: каждая точка считает то, что продала сама.",
+"en": "Rent, utilities and salaries are split across branches. Cost of goods is not split: each branch counts what it sold.",
+"uz": "Ijara, kommunal to‘lovlar, ish haqi filiallarga taqsimlanadi. Tannarx taqsimlanmaydi: har bir filial o‘zi sotganini hisoblaydi.",
+"ky": "Ижара, коммуналдык, айлык точкаларга бөлүнөт. Өздүк нарк бөлүнбөйт: ар бир точка өзү сатканын эсептейт."
+},
+"By order count": {
+"kz": "Тапсырыс санына қарай",
+"ru": "По количеству заказов",
+"en": "By order count",
+"uz": "Buyurtmalar soni bo‘yicha",
+"ky": "Буйрутма санына жараша"
+},
+"By sales sum": {
+"kz": "Сатылым сомасына қарай",
+"ru": "По сумме продаж",
+"en": "By sales sum",
+"uz": "Savdo summasi bo‘yicha",
+"ky": "Сатуу суммасына жараша"
+},
+"Fixed % per branch": {
+"kz": "Точкаға бекітілген %",
+"ru": "Фиксированный % на точку",
+"en": "Fixed % per branch",
+"uz": "Filialga belgilangan %",
+"ky": "Точкага бекитилген %"
+},
+"Disconnect the reports group? Reports will not be sent.": {
+"kz": "Есеп тобын ажыратамыз ба? Есептер жіберілмейді.",
+"ru": "Отключить группу отчётов? Отчёты не будут отправляться.",
+"en": "Disconnect the reports group? Reports will not be sent.",
+"uz": "Hisobotlar guruhini uzamizmi? Hisobotlar yuborilmaydi.",
+"ky": "Отчет тобун ажыратабызбы? Отчеттор жөнөтүлбөйт."
+},
+"If empty, reports are not sent (never to the orders group).": {
+"kz": "Бос болса, есептер жіберілмейді (тапсырыс тобына бармайды).",
+"ru": "Если пусто, отчёты не отправляются (в группу заказов не уходят).",
+"en": "If empty, reports are not sent (never to the orders group).",
+"uz": "Bo‘sh bo‘lsa, hisobotlar yuborilmaydi (buyurtmalar guruhiga bormaydi).",
+"ky": "Бош болсо, отчеттор жөнөтүлбөйт (буйрутма тобуна барбайт)."
+},
+"Kaspi online payment": {
+"kz": "Kaspi онлайн төлем",
+"ru": "Онлайн-оплата Kaspi",
+"en": "Kaspi online payment",
+"uz": "Kaspi onlayn to‘lov",
+"ky": "Kaspi онлайн төлөм"
+},
+"Kaspi payment in the menu (QR / cabinet)": {
+"kz": "Мәзірде Kaspi төлем (QR / кабинет)",
+"ru": "Оплата Kaspi в меню (QR / кабинет)",
+"en": "Kaspi payment in the menu (QR / cabinet)",
+"uz": "Menyuda Kaspi to‘lov (QR / kabinet)",
+"ky": "Менюда Kaspi төлөм (QR / кабинет)"
+},
+"API v2 key (xapi_…)": {
+"kz": "API v2 кілті (xapi_…)",
+"ru": "Ключ API v2 (xapi_…)",
+"en": "API v2 key (xapi_…)",
+"uz": "API v2 kaliti (xapi_…)",
+"ky": "API v2 ачкычы (xapi_…)"
+},
+"xpayment cabinet → API keys → API v2 keys. Leave empty to keep the saved key.": {
+"kz": "xpayment кабинеті → «API-ключи» → «Ключи API v2». Бос қалса, сақталған кілт өзгермейді.",
+"ru": "Кабинет xpayment → «API-ключи» → «Ключи API v2». Если оставить пустым, сохранённый ключ не изменится.",
+"en": "xpayment cabinet → «API keys» → «API v2 keys». Leave empty to keep the saved key.",
+"uz": "xpayment kabineti → «API-ключи» → «Ключи API v2». Bo‘sh qolsa, saqlangan kalit o‘zgarmaydi.",
+"ky": "xpayment кабинети → «API-ключи» → «Ключи API v2». Бош калса, сакталган ачкыч өзгөрбөйт."
+},
+"Cashbox name (device_name)": {
+"kz": "Касса аты (device_name)",
+"ru": "Название кассы (device_name)",
+"en": "Cash desk name (device_name)",
+"uz": "Kassa nomi (device_name)",
+"ky": "Касса аты (device_name)"
+},
+"Webhook secret": {
+"kz": "Вебхук құпиясы (secret)",
+"ru": "Секрет вебхука (secret)",
+"en": "Webhook secret",
+"uz": "Vebxuk siri (secret)",
+"ky": "Вебхук сыры (secret)"
+},
+"Webhook URL in xpayment:": {
+"kz": "xpayment-тегі вебхук URL:",
+"ru": "URL вебхука в xpayment:",
+"en": "Webhook URL in xpayment:",
+"uz": "xpayment’dagi vebxuk URL:",
+"ky": "xpayment’теги вебхук URL:"
+},
+"Check connection": {
+"kz": "Байланысты тексеру",
+"ru": "Проверить подключение",
+"en": "Check connection",
+"uz": "Ulanishni tekshirish",
+"ky": "Байланышты текшерүү"
+},
+"Lists the cashboxes of this key. No payment is made.": {
+"kz": "Кілттің кассаларын көрсетеді. Төлем жасалмайды.",
+"ru": "Показывает кассы ключа. Оплата не производится.",
+"en": "Lists the cash desks of this key. No payment is made.",
+"uz": "Kalitning kassalarini ko‘rsatadi. To‘lov amalga oshirilmaydi.",
+"ky": "Ачкычтын кассаларын көрсөтөт. Төлөм жасалбайт."
+},
+"Share of shared costs, %": {
+"kz": "Ортақ шығын үлесі, %",
+"ru": "Доля общих расходов, %",
+"en": "Share of shared costs, %",
+"uz": "Umumiy xarajat ulushi, %",
+"ky": "Жалпы чыгым үлүшү, %"
+},
+"Only when the split is «Fixed %»": {
+"kz": "Тек «Точкаға бекітілген %» таңдалса",
+"ru": "Только если выбрано «Фиксированный % на точку»",
+"en": "Only when «Fixed % per branch» is selected",
+"uz": "Faqat «Filialga belgilangan %» tanlansa",
+"ky": "«Точкага бекитилген %» тандалса гана"
+},
+"Branch is fixed for this operator": {
+"kz": "Бұл операторға точка бекітілген",
+"ru": "За этим оператором закреплена точка",
+"en": "Branch is fixed for this operator",
+"uz": "Bu operatorga filial biriktirilgan",
+"ky": "Бул операторго точка бекитилген"
+},
+"for": {
+"kz": "үшін",
+"ru": "для",
+"en": "for",
+"uz": "uchun",
+"ky": "үчүн"
+},
+"opened": {
+"kz": "ашылды",
+"ru": "открыта",
+"en": "opened",
+"uz": "ochildi",
+"ky": "ачылды"
+},
+"bt:_v6": {
+"kz": "1",
+"ru": "1",
+"en": "1",
+"uz": "1",
+"ky": "1"
+},
+"br:split_orders": {
+"kz": "Ортақ шығын тапсырыс үлесімен бөлінеді",
+"ru": "Общие расходы распределяются по доле заказов",
+"en": "Shared costs are split by order share",
+"uz": "Umumiy xarajat buyurtmalar ulushi bo‘yicha taqsimlanadi",
+"ky": "Жалпы чыгым буйрутма үлүшү боюнча бөлүнөт"
+},
+"br:split_sales": {
+"kz": "Ортақ шығын сатылым үлесімен бөлінеді",
+"ru": "Общие расходы распределяются по доле продаж",
+"en": "Shared costs are split by sales share",
+"uz": "Umumiy xarajat savdo ulushi bo‘yicha taqsimlanadi",
+"ky": "Жалпы чыгым сатуу үлүшү боюнча бөлүнөт"
+},
+"br:split_fixed": {
+"kz": "Ортақ шығын бекітілген % бойынша бөлінеді",
+"ru": "Общие расходы распределяются по фиксированному %",
+"en": "Shared costs are split by fixed %",
+"uz": "Umumiy xarajat belgilangan % bo‘yicha taqsimlanadi",
+"ky": "Жалпы чыгым бекитилген % боюнча бөлүнөт"
+},
+"Order numbering": {
+"kz": "Тапсырыс нөмірі",
+"ru": "Номер заказа",
+"en": "Order numbering",
+"uz": "Buyurtma raqami",
+"ky": "Буйрутма номери"
+},
+"Separate: each branch starts from 1, the branch code (Y-) goes before the number. Shared: one sequence for all branches, no code. Restarts at 06:00.": {
+"kz": "Бөлек: әр точка 1-ден, точка коды (Y-) нөмір алдында. Ортақ: барлық точкаға бір рет, кодсыз. 06:00-де 1-ден басталады.",
+"ru": "Отдельно: каждая точка с 1, код точки (Y-) перед номером. Общий: одна нумерация для всех точек, без кода. В 06:00 начинается с 1.",
+"en": "Separate: each branch starts from 1, the branch code (Y-) goes before the number. Shared: one sequence for all branches, no code. Restarts from 1 at 06:00.",
+"uz": "Alohida: har bir filial 1 dan, filial kodi (Y-) raqam oldida. Umumiy: barcha filiallar uchun bitta tartib, kodsiz. 06:00 da 1 dan boshlanadi.",
+"ky": "Өзүнчө: ар бир точка 1ден, точка коду (Y-) номердин алдында. Жалпы: бардык точкага бир катар, кодсуз. 06:00дө 1ден башталат."
+},
+"Separate per branch": {
+"kz": "Точка бойынша бөлек",
+"ru": "Отдельно по точкам",
+"en": "Separate per branch",
+"uz": "Filiallar bo‘yicha alohida",
+"ky": "Точка боюнча өзүнчө"
+},
+"Shared numbering": {
+"kz": "Ортақ нөмір",
+"ru": "Общий номер",
+"en": "Shared numbering",
+"uz": "Umumiy raqam",
+"ky": "Жалпы номер"
+},
+"Order number prefix, e.g. Y- (separate numbering)": {
+"kz": "Тапсырыс нөмірінің белгісі, мыс. Y- (бөлек нөмірлеуде)",
+"ru": "Префикс номера заказа, напр. Y- (при отдельной нумерации)",
+"en": "Order number prefix, e.g. Y- (separate numbering)",
+"uz": "Buyurtma raqami prefiksi, mas. Y- (alohida raqamlashda)",
+"ky": "Буйрутма номеринин белгиси, мис. Y- (өзүнчө номерлөөдө)"
+},
+"Together": {
+"kz": "Бірге",
+"ru": "Вместе",
+"en": "Together",
+"uz": "Birga",
+"ky": "Бирге"
+},
+"Branch links and QR codes": {
+"kz": "Точкалардың сілтемесі мен QR коды",
+"ru": "Ссылки и QR-коды точек",
+"en": "Branch links and QR codes",
+"uz": "Filiallar havolalari va QR kodlari",
+"ky": "Точкалардын шилтемеси жана QR коду"
+},
+"Print all": {
+"kz": "Барлығын басып шығару",
+"ru": "Распечатать все",
+"en": "Print all",
+"uz": "Hammasini chop etish",
+"ky": "Баарын басып чыгаруу"
+},
+"Open": {
+"kz": "Ашу",
+"ru": "Открыть",
+"en": "Open",
+"uz": "Ochish",
+"ky": "Ачуу"
+},
+"Look of": {
+"kz": "Кімнің көрінісі",
+"ru": "Чей вид",
+"en": "Look of",
+"uz": "Kimning ko‘rinishi",
+"ky": "Кимдин көрүнүшү"
+},
+"Company (default)": {
+"kz": "Компания (әдепкі)",
+"ru": "Компания (по умолчанию)",
+"en": "Company (default)",
+"uz": "Kompaniya (standart)",
+"ky": "Компания (демейки)"
+},
+"bt:_v7": {
+"kz": "1",
+"ru": "1",
+"en": "1",
+"uz": "1",
+"ky": "1"
+},
+"bt:_v8": {
+"kz": "1",
+"ru": "1",
+"en": "1",
+"uz": "1",
+"ky": "1"
+},
+"cs:_v5": {
+"kz": "1",
+"ru": "1",
+"en": "1",
+"uz": "1",
+"ky": "1"
+},
+"bt:_v9": {
+"kz": "1",
+"ru": "1",
+"en": "1",
+"uz": "1",
+"ky": "1"
+},
+"rc:All points": {
+"kz": "Барлық точка",
+"ru": "Все точки",
+"en": "All branches",
+"uz": "Barcha filiallar",
+"ky": "Бардык точка"
+},
+"rc:point_note": {
+"kz": "Тек осы точканың чегі. «Барлық точка» чегінен өзгерткеніңіз ғана осында сақталады.",
+"ru": "Чек только этой точки. Здесь сохраняется только то, что вы изменили относительно чека «Все точки».",
+"en": "Receipt of this branch only. Only what you change from the «All branches» receipt is saved here.",
+"uz": "Faqat shu filialning cheki. Bu yerda faqat «Barcha filiallar» chekidan o‘zgartirganingiz saqlanadi.",
+"ky": "Ушул точканын чеги гана. «Бардык точка» чегинен өзгөрткөнүңүз гана бул жерде сакталат."
+},
+"cs:_v6": {
+"kz": "1",
+"ru": "1",
+"en": "1",
+"uz": "1",
+"ky": "1"
+},
+"cs:_v7": {
+"kz": "1",
+"ru": "1",
+"en": "1",
+"uz": "1",
+"ky": "1"
+},
+"rc:Own": {
+"kz": "Өз баптауы бар",
+"ru": "Свои настройки",
+"en": "Own settings",
+"uz": "O‘z sozlamalari bor",
+"ky": "Өз жөндөөсү бар"
+},
+"rc:As all": {
+"kz": "Барлық точкадағыдай",
+"ru": "Как у всех точек",
+"en": "Same as all branches",
+"uz": "Barcha filiallardagidek",
+"ky": "Бардык точкадагыдай"
+},
+"cs:_v8": {
+"kz": "1",
+"ru": "1",
+"en": "1",
+"uz": "1",
+"ky": "1"
+},
+"Close when unpaid": {
+"kz": "Төлемесе жабу",
+"ru": "Закрыть при неоплате",
+"en": "Close when unpaid",
+"uz": "To‘lanmasa yopish",
+"ky": "Төлөбөсө жабуу"
+},
+"Expired now": {
+"kz": "Қазір мерзімі өткен",
+"ru": "Срок уже истёк",
+"en": "Expired now",
+"uz": "Hozir muddati o‘tgan",
+"ky": "Азыр мөөнөтү өткөн"
+},
+"will close": {
+"kz": "жабылады",
+"ru": "закроется",
+"en": "will close",
+"uz": "yopiladi",
+"ky": "жабылат"
+},
+"Plan expired text": {
+"kz": "Жұмысты жалғастыру үшін жазылымды төлеңіз. Деректеріңіз сақтаулы.",
+"ru": "Оплатите подписку, чтобы продолжить работу. Ваши данные сохранены.",
+"en": "Pay for the subscription to continue working. Your data is saved.",
+"uz": "Ishni davom ettirish uchun obunani to‘lang. Ma’lumotlaringiz saqlangan.",
+"ky": "Ишти улантуу үчүн жазылууну төлөңүз. Маалыматтарыңыз сакталган."
+},
+"Sign out": {
+"kz": "Шығу",
+"ru": "Выйти",
+"en": "Sign out",
+"uz": "Chiqish",
+"ky": "Чыгуу"
+},
+"Plan closes in %d days": {
+"kz": "%d күннен соң жабылады",
+"ru": "Закроется через %d дн.",
+"en": "Closes in %d days",
+"uz": "%d kundan keyin yopiladi",
+"ky": "%d күндөн кийин жабылат"
+},
+"Plan module missing": {
+"kz": "Бұл модуль тарифіңізге кірмейді",
+"ru": "Этот модуль не входит в ваш тариф",
+"en": "This module is not included in your plan",
+"uz": "Bu modul tarifingizga kirmaydi",
+"ky": "Бул модуль тарифиңизге кирбейт"
+},
+"Finance (P&L, pulse)": {
+"kz": "Қаржы (ОПиУ, РНП)",
+"ru": "Финансы (ОПиУ, РНП)",
+"en": "Finance (P&L, pulse)",
+"uz": "Moliya (P&L, puls)",
+"ky": "Каржы (ОПиУ, РНП)"
+},
+"Plan upgrade text": {
+"kz": "Тарифті ауыстырсаңыз, бірден ашылады.",
+"ru": "Смените тариф — и он сразу откроется.",
+"en": "Change your plan and it opens right away.",
+"uz": "Tarifni almashtirsangiz, darhol ochiladi.",
+"ky": "Тарифти алмаштырсаңыз, дароо ачылат."
+},
+"Stock / cost / waybills": {
+"kz": "Склад / себес / накладной",
+"ru": "Склад / себестоимость / накладные",
+"en": "Stock / cost / waybills",
+"uz": "Ombor / tannarx / nakladnoylar",
+"ky": "Склад / өздүк нарк / накладнойлор"
+},
+"Marketing (clients, promo)": {
+"kz": "Маркетинг (клиенттер, акциялар)",
+"ru": "Маркетинг (клиенты, акции)",
+"en": "Marketing (clients, promo)",
+"uz": "Marketing (mijozlar, aksiyalar)",
+"ky": "Маркетинг (кардарлар, акциялар)"
+},
+"Google stopped accepting the connection (%s). Files are not saved to Drive. Connect again below. If the Google app is in Testing mode, the connection lasts 7 days: publish it in Google Cloud ": {
+"kz": "Google қосылымды қабылдамай қойды (%s). Файлдар Drive-қа сақталмайды. Төменде қайта қосыңыз. Google қосымшасы Testing режимінде болса, қосылым 7 күн ғана тұрады: Google Cloud Console ▸ OAuth consent screen ▸ Publish app басыңыз.",
+"ru": "Google перестал принимать подключение (%s). Файлы не сохраняются в Drive. Подключите заново ниже. Если приложение Google в режиме Testing, подключение действует только 7 дней: нажмите Google Cloud Console ▸ OAuth consent screen ▸ Publish app.",
+"en": "Google stopped accepting the connection (%s). Files are not saved to Drive. Connect again below. If the Google app is in Testing mode, the connection lasts only 7 days: click Google Cloud Console ▸ OAuth consent screen ▸ Publish app.",
+"uz": "Google ulanishni qabul qilmay qo‘ydi (%s). Fayllar Drive’ga saqlanmaydi. Quyida qayta ulang. Google ilovasi Testing rejimida bo‘lsa, ulanish faqat 7 kun turadi: Google Cloud Console ▸ OAuth consent screen ▸ Publish app ni bosing.",
+"ky": "Google туташууну кабыл албай калды (%s). Файлдар Drive’га сакталбайт. Төмөндө кайра туташыңыз. Google тиркемеси Testing режиминде болсо, туташуу 7 күн гана турат: Google Cloud Console ▸ OAuth consent screen ▸ Publish app басыңыз."
+},
+"Service charge % (dine-in)": {
+"kz": "Сервис % (залда)",
+"ru": "Сервис % (в зале)",
+"en": "Service charge % (dine-in)",
+"uz": "Servis % (zalda)",
+"ky": "Сервис % (залда)"
+},
+"Call screen (TV)": {
+"kz": "Шақыру экраны (ТВ)",
+"ru": "Экран вызова (ТВ)",
+"en": "Call screen (TV)",
+"uz": "Chaqiruv ekrani (TV)",
+"ky": "Чакыруу экраны (ТВ)"
+},
+"hl:Free": {
+"kz": "Бос",
+"ru": "Свободен",
+"en": "Free",
+"uz": "Bo‘sh",
+"ky": "Бош"
+},
+"hl:Open": {
+"kz": "Тапсырыс ашық",
+"ru": "Заказ открыт",
+"en": "Order open",
+"uz": "Buyurtma ochiq",
+"ky": "Буйрутма ачык"
+},
+"hl:Served": {
+"kz": "Столда",
+"ru": "На столе",
+"en": "Served",
+"uz": "Stolda",
+"ky": "Столдо"
+},
+"hl:Bill": {
+"kz": "Пречек берілді",
+"ru": "Пречек выдан",
+"en": "Bill printed",
+"uz": "Oldindan chek berildi",
+"ky": "Пречек берилди"
+},
+"hl:min": {
+"kz": "мин",
+"ru": "мин",
+"en": "min",
+"uz": "daq",
+"ky": "мүн"
+},
+"hl:seats": {
+"kz": "орын",
+"ru": "мест",
+"en": "seats",
+"uz": "o‘rin",
+"ky": "орун"
+},
+"hl:Precheck": {
+"kz": "Пречек",
+"ru": "Пречек",
+"en": "Bill",
+"uz": "Oldindan chek",
+"ky": "Пречек"
+},
+"hl:Pay close": {
+"kz": "Төлеу және жабу",
+"ru": "Оплатить и закрыть",
+"en": "Pay and close",
+"uz": "To‘lash va yopish",
+"ky": "Төлөө жана жабуу"
+},
+"hl:All": {
+"kz": "Барлығы",
+"ru": "Все",
+"en": "All",
+"uz": "Hammasi",
+"ky": "Баары"
+},
+"hl:Total": {
+"kz": "Жиыны",
+"ru": "Итого",
+"en": "Total",
+"uz": "Jami",
+"ky": "Жыйынтыгы"
+},
+"hl:Closed": {
+"kz": "Тапсырыс жабылды",
+"ru": "Заказ закрыт",
+"en": "Order closed",
+"uz": "Buyurtma yopildi",
+"ky": "Буйрутма жабылды"
+},
+"hl:Error": {
+"kz": "Қате шықты",
+"ru": "Произошла ошибка",
+"en": "An error occurred",
+"uz": "Xatolik yuz berdi",
+"ky": "Ката чыкты"
+},
+"hl:Mixed hint": {
+"kz": "Аралас төлем — «Тапсырыстар» бетінде",
+"ru": "Смешанная оплата — на странице «Заказы»",
+"en": "Mixed payment — on the «Orders» page",
+"uz": "Aralash to‘lov — «Buyurtmalar» sahifasida",
+"ky": "Аралаш төлөм — «Буйрутмалар» бетинде"
+},
+"hl:Hall": {
+"kz": "Зал",
+"ru": "Зал",
+"en": "Hall",
+"uz": "Zal",
+"ky": "Зал"
+},
+"Not paid yet": {
+"kz": "әлі төленбеген",
+"ru": "ещё не оплачено",
+"en": "not paid yet",
+"uz": "hali to‘lanmagan",
+"ky": "али төлөнө элек"
+},
+"My waybills": {
+"kz": "Менің накладнойларым",
+"ru": "Мои накладные",
+"en": "My waybills",
+"uz": "Mening nakladnoylarim",
+"ky": "Менин накладнойлорум"
+},
+"Owed to you": {
+"kz": "Сізге қарыз",
+"ru": "Вам должны",
+"en": "Owed to you",
+"uz": "Sizga qarz",
+"ky": "Сизге карыз"
+},
+"Debt": {
+"kz": "Қарыз",
+"ru": "Долг",
+"en": "Debt",
+"uz": "Qarz",
+"ky": "Карыз"
+},
+"Item": {
+"kz": "Тауар",
+"ru": "Товар",
+"en": "Item",
+"uz": "Tovar",
+"ky": "Товар"
+},
+"Sum": {
+"kz": "Сомасы",
+"ru": "Сумма",
+"en": "Sum",
+"uz": "Summa",
+"ky": "Суммасы"
+},
+"sup_none": {
+"kz": "Сіздің телефоныңыз бұл компанияның жеткізушілер тізімінде жоқ. Компаниядан жеткізуші карточкасына телефоныңызды жазуды сұраңыз.",
+"ru": "Вашего телефона нет в списке поставщиков этой компании. Попросите компанию указать ваш телефон в карточке поставщика.",
+"en": "Your phone is not in this company's supplier list. Ask the company to add your phone to the supplier card.",
+"uz": "Telefoningiz bu kompaniyaning yetkazib beruvchilar ro‘yxatida yo‘q. Kompaniyadan yetkazib beruvchi kartochkasiga telefoningizni yozishni so‘rang.",
+"ky": "Телефонуңуз бул компаниянын жеткирүүчүлөр тизмесинде жок. Компаниядан жеткирүүчү карточкасына телефонуңузду жазууну сураңыз."
+},
+"Own logo of this branch (otherwise the company logo)": {
+"kz": "Точканың өз логотипі (болмаса компанияныкі)",
+"ru": "Свой логотип точки (иначе логотип компании)",
+"en": "Own logo of this branch (otherwise the company logo)",
+"uz": "Filialning o‘z logotipi (bo‘lmasa kompaniyaniki)",
+"ky": "Точканын өз логотиби (болбосо компанияныкы)"
+},
+"Logo": {
+"kz": "Логотип",
+"ru": "Логотип",
+"en": "Logo",
+"uz": "Logotip",
+"ky": "Логотип"
+},
+"Remove branch logo": {
+"kz": "Точка логотипін өшіру",
+"ru": "Удалить логотип точки",
+"en": "Remove branch logo",
+"uz": "Filial logotipini o‘chirish",
+"ky": "Точка логотибин өчүрүү"
+},
+"Debts": {
+"kz": "Қарыздар",
+"ru": "Долги",
+"en": "Debts",
+"uz": "Qarzlar",
+"ky": "Карыздар"
+},
+"kg": {
+"kz": "кг",
+"ru": "кг",
+"en": "kg",
+"uz": "kg",
+"ky": "кг"
+},
+"Total owed": {
+"kz": "Жалпы қарыз",
+"ru": "Общий долг",
+"en": "Total owed",
+"uz": "Umumiy qarz",
+"ky": "Жалпы карыз"
+},
+"Mark as paid?": {
+"kz": "Төленді деп белгілейміз бе?",
+"ru": "Отметить как оплаченное?",
+"en": "Mark as paid?",
+"uz": "To‘landi deb belgilaymizmi?",
+"ky": "Төлөндү деп белгилейбизби?"
+},
+"bt:_v10": {
+"kz": "1",
+"ru": "1",
+"en": "1",
+"uz": "1",
+"ky": "1"
+},
+"Home": {
+"kz": "Басты бет",
+"ru": "Главная",
+"en": "Home",
+"uz": "Bosh sahifa",
+"ky": "Башкы бет"
+},
+"Off: turn it on above": {
+"kz": "өшік, жоғарыда қосыңыз",
+"ru": "выкл., включите выше",
+"en": "off, turn it on above",
+"uz": "o‘chiq, yuqorida yoqing",
+"ky": "өчүк, жогоруда күйгүзүңүз"
+},
+"Dine-in": {
+"kz": "Залда",
+"ru": "В зале",
+"en": "Dine-in",
+"uz": "Zalda",
+"ky": "Залда"
+},
+"Stock": {
+"kz": "Склад",
+"ru": "Склад",
+"en": "Stock",
+"uz": "Ombor",
+"ky": "Склад"
+},
+"ka:_v1": {
+"kz": "1",
+"ru": "1",
+"en": "1",
+"uz": "1",
+"ky": "1"
+},
+"debts_none": {
+"kz": "Қарыз жоқ. Тапсырыстар бетінде «Төледі» ▸ «Қарызға» деп берсеңіз, осында шығады.",
+"ru": "Долгов нет. Если на странице заказов выбрать «Оплатил» ▸ «В долг», он появится здесь.",
+"en": "No debts. If you choose «Paid» ▸ «On credit» on the Orders page, it appears here.",
+"uz": "Qarz yo‘q. Buyurtmalar sahifasida «To‘ladi» ▸ «Qarzga» desangiz, shu yerda chiqadi.",
+"ky": "Карыз жок. Буйрутмалар бетинде «Төлөдү» ▸ «Карызга» деп берсеңиз, бул жерде чыгат."
+},
+"Sold by": {
+"kz": "Қалай сатылады",
+"ru": "Как продаётся",
+"en": "Sold by",
+"uz": "Qanday sotiladi",
+"ky": "Кантип сатылат"
+},
+"By piece": {
+"kz": "Данамен",
+"ru": "Поштучно",
+"en": "By piece",
+"uz": "Donalab",
+"ky": "Даана менен"
+},
+"By weight (price per kg)": {
+"kz": "Салмақпен (баға 1 кг үшін)",
+"ru": "На вес (цена за 1 кг)",
+"en": "By weight (price per kg)",
+"uz": "Vazn bo‘yicha (narx 1 kg uchun)",
+"ky": "Салмак менен (баасы 1 кг үчүн)"
+},
+"Product kind": {
+"kz": "Бұл не?",
+"ru": "Что это?",
+"en": "What is it?",
+"uz": "Bu nima?",
+"ky": "Бул эмне?"
+},
+"Single item": {
+"kz": "Жеке тауар",
+"ru": "Отдельный товар",
+"en": "Single item",
+"uz": "Alohida tovar",
+"ky": "Жеке товар"
+},
+"Single item hint": {
+"kz": "Қоймада өз қалдығы бар, бір данамен сатылады.",
+"ru": "Имеет свой остаток на складе, продаётся поштучно.",
+"en": "Has its own stock, sold one piece at a time.",
+"uz": "Omborda o‘z qoldig‘i bor, donalab sotiladi.",
+"ky": "Складда өз калдыгы бар, бир даана менен сатылат."
+},
+"Set": {
+"kz": "Жиынтық (сет)",
+"ru": "Комплект (сет)",
+"en": "Set",
+"uz": "To‘plam (set)",
+"ky": "Топтом (сет)"
+},
+"Set hint": {
+"kz": "Бірнеше тауардың жиынтығы. Сатылғанда қоймадан ішіндегі тауарлар шығады.",
+"ru": "Набор из нескольких товаров. При продаже со склада списываются входящие в него товары.",
+"en": "A set of several items. When sold, its items are written off from stock.",
+"uz": "Bir nechta tovar to‘plami. Sotilganda ombordan ichidagi tovarlar chiqadi.",
+"ky": "Бир нече товардын топтому. Сатылганда складдан ичиндеги товарлар чыгат."
+},
+"Sales": {
+"kz": "Сатылымдар",
+"ru": "Продажи",
+"en": "Sales",
+"uz": "Savdolar",
+"ky": "Сатуулар"
+},
+"Set contents": {
+"kz": "Жиынтықтың ішінде",
+"ru": "Состав комплекта",
+"en": "Set contents",
+"uz": "To‘plam tarkibi",
+"ky": "Топтомдун ичинде"
+},
+"Set contents hint": {
+"kz": "қандай тауарлар, қанша дана",
+"ru": "какие товары, сколько штук",
+"en": "which items, how many pieces",
+"uz": "qaysi tovarlar, necha dona",
+"ky": "кандай товарлар, канча даана"
+},
+"Set empty hint": {
+"kz": "Жиынтыққа кіретін тауарларды қосыңыз.",
+"ru": "Добавьте товары, входящие в комплект.",
+"en": "Add the items included in the set.",
+"uz": "To‘plamga kiradigan tovarlarni qo‘shing.",
+"ky": "Топтомго кирген товарларды кошуңуз."
+},
+"Choose item": {
+"kz": "Тауар таңдаңыз",
+"ru": "Выберите товар",
+"en": "Choose item",
+"uz": "Tovar tanlang",
+"ky": "Товар тандаңыз"
+},
+"Add to set": {
+"kz": "Жиынтыққа қосу",
+"ru": "Добавить в комплект",
+"en": "Add to set",
+"uz": "To‘plamga qo‘shish",
+"ky": "Топтомго кошуу"
+},
+"cs:_v9": {
+"kz": "1",
+"ru": "1",
+"en": "1",
+"uz": "1",
+"ky": "1"
+},
+"Search by name, article or barcode": {
+"kz": "Атауы, артикулы не штрихкоды бойынша",
+"ru": "По названию, артикулу или штрихкоду",
+"en": "Search by name, article or barcode",
+"uz": "Nomi, artikuli yoki shtrixkodi bo‘yicha",
+"ky": "Аталышы, артикулу же штрихкоду боюнча"
+},
+"Article": {
+"kz": "Артикул",
+"ru": "Артикул",
+"en": "Article",
+"uz": "Artikul",
+"ky": "Артикул"
+},
+"Optional": {
+"kz": "Міндетті емес",
+"ru": "Необязательно",
+"en": "Optional",
+"uz": "Majburiy emas",
+"ky": "Милдеттүү эмес"
+},
+"Barcode": {
+"kz": "Штрихкод",
+"ru": "Штрихкод",
+"en": "Barcode",
+"uz": "Shtrixkod",
+"ky": "Штрихкод"
+},
+"Scan or leave empty": {
+"kz": "Сканерлеңіз не бос қалдырыңыз",
+"ru": "Отсканируйте или оставьте пустым",
+"en": "Scan or leave empty",
+"uz": "Skanerlang yoki bo‘sh qoldiring",
+"ky": "Сканерлеңиз же бош калтырыңыз"
+},
+"Barcodes": {
+"kz": "Штрихкодтар",
+"ru": "Штрихкоды",
+"en": "Barcodes",
+"uz": "Shtrixkodlar",
+"ky": "Штрихкоддор"
+},
+"Scan or type a barcode": {
+"kz": "Штрихкодты сканерлеңіз не жазыңыз",
+"ru": "Отсканируйте или введите штрихкод",
+"en": "Scan or type a barcode",
+"uz": "Shtrixkodni skanerlang yoki yozing",
+"ky": "Штрихкодду сканерлеңиз же жазыңыз"
+},
+"Generate barcode": {
+"kz": "Штрихкод жасау",
+"ru": "Создать штрихкод",
+"en": "Generate barcode",
+"uz": "Shtrixkod yaratish",
+"ky": "Штрихкод түзүү"
+},
+"Open shift title": {
+"kz": "Сменаны ашу",
+"ru": "Открытие смены",
+"en": "Open shift",
+"uz": "Smenani ochish",
+"ky": "Сменаны ачуу"
+},
+"No open shift": {
+"kz": "Ашық смена жоқ. Сату үшін сменаны ашыңыз.",
+"ru": "Нет открытой смены. Откройте смену, чтобы продавать.",
+"en": "No open shift. Open a shift to sell.",
+"uz": "Ochiq smena yo‘q. Sotish uchun smenani oching.",
+"ky": "Ачык смена жок. Сатуу үчүн сменаны ачыңыз."
+},
+"Opening cash": {
+"kz": "Бастапқы ақша (кассадағы қолма-қол)",
+"ru": "Начальная сумма (наличные в кассе)",
+"en": "Opening cash (cash in drawer)",
+"uz": "Boshlang‘ich pul (kassadagi naqd)",
+"ky": "Баштапкы акча (кассадагы накталай)"
+},
+"Opening cash note": {
+"kz": "Әдепкі — соңғы смена жабылғанда кассада қалған сома. Қажет болса өзгертіңіз.",
+"ru": "По умолчанию — сумма, оставшаяся в кассе при закрытии последней смены. При необходимости измените.",
+"en": "By default — the amount left in the drawer when the last shift was closed. Change it if needed.",
+"uz": "Standart — oxirgi smena yopilganda kassada qolgan summa. Kerak bo‘lsa o‘zgartiring.",
+"ky": "Демейки — акыркы смена жабылганда кассада калган сумма. Керек болсо өзгөртүңүз."
+},
+"Open shift": {
+"kz": "Сменаны ашу",
+"ru": "Открыть смену",
+"en": "Open shift",
+"uz": "Smenani ochish",
+"ky": "Сменаны ачуу"
+},
+"Shift is closed": {
+"kz": "Смена ашылмаған",
+"ru": "Смена не открыта",
+"en": "Shift is not open",
+"uz": "Smena ochilmagan",
+"ky": "Смена ачылган жок"
+},
+"Open shift to sell": {
+"kz": "Сату үшін алдымен сменаны ашыңыз.",
+"ru": "Чтобы продавать, сначала откройте смену.",
+"en": "Open a shift first to sell.",
+"uz": "Sotish uchun avval smenani oching.",
+"ky": "Сатуу үчүн адегенде сменаны ачыңыз."
+},
+"Later": {
+"kz": "Кейін",
+"ru": "Позже",
+"en": "Later",
+"uz": "Keyinroq",
+"ky": "Кийин"
+},
+"X report": {
+"kz": "X-есеп",
+"ru": "X-отчёт",
+"en": "X report",
+"uz": "X-hisobot",
+"ky": "X-отчет"
+},
+"Cash in drawer expected": {
+"kz": "Кассада болуы тиіс қолма-қол",
+"ru": "Наличных должно быть в кассе",
+"en": "Expected cash in drawer",
+"uz": "Kassada bo‘lishi kerak bo‘lgan naqd",
+"ky": "Кассада болушу керек накталай"
+},
+"Total received": {
+"kz": "Менің қабылдаған ақшам",
+"ru": "Мной принято денег",
+"en": "Total received by me",
+"uz": "Men qabul qilgan pul",
+"ky": "Мен кабыл алган акча"
+},
+"Cash drawer": {
+"kz": "Кассадағы қолма-қол",
+"ru": "Наличные в кассе",
+"en": "Cash in drawer",
+"uz": "Kassadagi naqd",
+"ky": "Кассадагы накталай"
+},
+"Cash sales": {
+"kz": "Қолма-қол сатылым",
+"ru": "Продажи наличными",
+"en": "Cash sales",
+"uz": "Naqd savdo",
+"ky": "Накталай сатуу"
+},
+"Cash returns": {
+"kz": "Қолма-қол қайтарулар",
+"ru": "Возвраты наличными",
+"en": "Cash returns",
+"uz": "Naqd qaytarishlar",
+"ky": "Накталай кайтаруулар"
+},
+"Cash in": {
+"kz": "Енгізілді",
+"ru": "Внесено",
+"en": "Cash in",
+"uz": "Kiritildi",
+"ky": "Киргизилди"
+},
+"Cash out": {
+"kz": "Алынды",
+"ru": "Изъято",
+"en": "Cash out",
+"uz": "Olindi",
+"ky": "Алынды"
+},
+"Expected cash": {
+"kz": "Болуы тиіс",
+"ru": "Должно быть",
+"en": "Expected",
+"uz": "Bo‘lishi kerak",
+"ky": "Болушу керек"
+},
+"Cash in/out": {
+"kz": "Ақша енгізу / алу",
+"ru": "Внесение / изъятие",
+"en": "Cash in / out",
+"uz": "Pul kiritish / olish",
+"ky": "Акча киргизүү / алуу"
+},
+"Category": {
+"kz": "Санат",
+"ru": "Категория",
+"en": "Category",
+"uz": "Toifa",
+"ky": "Категория"
+},
+"Amount": {
+"kz": "Сома",
+"ru": "Сумма",
+"en": "Amount",
+"uz": "Summa",
+"ky": "Сумма"
+},
+"Counted cash": {
+"kz": "Санап тапсырылған қолма-қол",
+"ru": "Пересчитано и сдано наличных",
+"en": "Counted cash handed over",
+"uz": "Sanab topshirilgan naqd",
+"ky": "Санап тапшырылган накталай"
+},
+"Bill counter": {
+"kz": "Купюра санауышы",
+"ru": "Счётчик купюр",
+"en": "Bill counter",
+"uz": "Kupyura hisoblagich",
+"ky": "Купюра эсептегич"
+},
+"Counter total": {
+"kz": "Жиыны",
+"ru": "Итого",
+"en": "Total",
+"uz": "Jami",
+"ky": "Жыйынтыгы"
+},
+"Difference": {
+"kz": "Айырма",
+"ru": "Разница",
+"en": "Difference",
+"uz": "Farq",
+"ky": "Айырма"
+},
+"Movements": {
+"kz": "Қозғалыстар",
+"ru": "Движения",
+"en": "Movements",
+"uz": "Harakatlar",
+"ky": "Кыймылдар"
+},
+"Shifts": {
+"kz": "Сменалар",
+"ru": "Смены",
+"en": "Shifts",
+"uz": "Smenalar",
+"ky": "Сменалар"
+},
+"Opened — closed": {
+"kz": "Ашылды — жабылды",
+"ru": "Открыта — закрыта",
+"en": "Opened — closed",
+"uz": "Ochildi — yopildi",
+"ky": "Ачылды — жабылды"
+},
+"Counted": {
+"kz": "Санап тапсырылды",
+"ru": "Сдано по пересчёту",
+"en": "Counted",
+"uz": "Sanab topshirildi",
+"ky": "Санап тапшырылды"
+},
+"incl. debt payments": {
+"kz": "оның ішінде қарыз төлемі",
+"ru": "в т. ч. оплата долгов",
+"en": "incl. debt payments",
+"uz": "shu jumladan qarz to‘lovi",
+"ky": "анын ичинде карыз төлөмү"
+},
+"On credit": {
+"kz": "Қарызға",
+"ru": "В долг",
+"en": "On credit",
+"uz": "Qarzga",
+"ky": "Карызга"
+},
+"Client name:": {
+"kz": "Клиент аты:",
+"ru": "Имя клиента:",
+"en": "Client name:",
+"uz": "Mijoz ismi:",
+"ky": "Кардардын аты:"
+},
+"Phone is required (above). Enter the amount paid now in Prepayment, the rest goes to debt.": {
+"kz": "Нөмір міндетті (жоғарыда). Қазір төленетін соманы «Алдын ала төлем» өрісіне жазыңыз, қалғаны қарызға жазылады.",
+"ru": "Номер обязателен (выше). Сумму, оплачиваемую сейчас, укажите в поле «Предоплата», остаток запишется в долг.",
+"en": "Phone is required (above). Enter the amount paid now in «Prepayment», the rest goes to debt.",
+"uz": "Raqam majburiy (yuqorida). Hozir to‘lanadigan summani «Oldindan to‘lov» maydoniga yozing, qolgani qarzga yoziladi.",
+"ky": "Номер милдеттүү (жогоруда). Азыр төлөнүүчү сумманы «Алдын ала төлөм» талаасына жазыңыз, калганы карызга жазылат."
+},
+"Returns": {
+"kz": "Қайтарулар",
+"ru": "Возвраты",
+"en": "Returns",
+"uz": "Qaytarishlar",
+"ky": "Кайтаруулар"
+},
+"Open shift to take payment": {
+"kz": "Төлем қабылдау үшін алдымен сменаны ашыңыз",
+"ru": "Чтобы принять оплату, сначала откройте смену",
+"en": "Open a shift first to take payment",
+"uz": "To‘lov qabul qilish uchun avval smenani oching",
+"ky": "Төлөм кабыл алуу үчүн адегенде сменаны ачыңыз"
+},
+"Enter amount": {
+"kz": "Соманы жазыңыз",
+"ru": "Введите сумму",
+"en": "Enter amount",
+"uz": "Summani kiriting",
+"ky": "Сумманы жазыңыз"
+},
+"More than debt": {
+"kz": "Сома қарыздан артық",
+"ru": "Сумма больше долга",
+"en": "Amount exceeds the debt",
+"uz": "Summa qarzdan ko‘p",
+"ky": "Сумма карыздан ашык"
+},
+"Accept payment?": {
+"kz": "Төлемді қабылдаймыз ба?",
+"ru": "Принять оплату?",
+"en": "Accept payment?",
+"uz": "To‘lovni qabul qilamizmi?",
+"ky": "Төлөмдү кабыл алабызбы?"
+},
+"Repayments": {
+"kz": "Төлемдер",
+"ru": "Платежи",
+"en": "Repayments",
+"uz": "To‘lovlar",
+"ky": "Төлөмдөр"
+},
+"returned": {
+"kz": "қайтарылған",
+"ru": "возвращено",
+"en": "returned",
+"uz": "qaytarilgan",
+"ky": "кайтарылган"
+},
+"Refund method": {
+"kz": "Қайтару түрі",
+"ru": "Способ возврата",
+"en": "Refund method",
+"uz": "Qaytarish usuli",
+"ky": "Кайтаруу түрү"
+},
+"e.g. defective, wrong size": {
+"kz": "Мысалы: ақаулы, өлшемі сай емес",
+"ru": "Например: брак, не подошёл размер",
+"en": "E.g. defective, wrong size",
+"uz": "Masalan: nuqsonli, o‘lchami to‘g‘ri kelmadi",
+"ky": "Мисалы: бузук, өлчөмү туура эмес"
+},
+"Return total": {
+"kz": "Қайтару сомасы",
+"ru": "Сумма возврата",
+"en": "Return total",
+"uz": "Qaytarish summasi",
+"ky": "Кайтаруу суммасы"
+},
+"Refund to client": {
+"kz": "Клиентке қайтарылады",
+"ru": "Вернуть клиенту",
+"en": "Refund to client",
+"uz": "Mijozga qaytariladi",
+"ky": "Кардарга кайтарылат"
+},
+"Make return": {
+"kz": "Қайтаруды рәсімдеу",
+"ru": "Оформить возврат",
+"en": "Make return",
+"uz": "Qaytarishni rasmiylashtirish",
+"ky": "Кайтарууну тариздөө"
+},
+"Debt reduced by": {
+"kz": "Қарыз азаяды:",
+"ru": "Долг уменьшится на:",
+"en": "Debt reduced by:",
+"uz": "Qarz kamayadi:",
+"ky": "Карыз азаят:"
+},
+"order": {
+"kz": "тапсырыс",
+"ru": "заказ",
+"en": "order",
+"uz": "buyurtma",
+"ky": "буйрутма"
+},
+"Previous returns": {
+"kz": "Бұрынғы қайтарулар",
+"ru": "Прошлые возвраты",
+"en": "Previous returns",
+"uz": "Avvalgi qaytarishlar",
+"ky": "Мурунку кайтаруулар"
+},
+"Returns (deducted)": {
+"kz": "Қайтару (шегерілген)",
+"ru": "Возвраты (вычтено)",
+"en": "Returns (deducted)",
+"uz": "Qaytarish (ayirilgan)",
+"ky": "Кайтаруу (кемитилген)"
+},
+"Returns via Kaspi QR (not from the drawer)": {
+"kz": "QR-мен қайтарулар (кассадан емес)",
+"ru": "Возвраты по QR (не из кассы)",
+"en": "Returns via QR (not from the drawer)",
+"uz": "QR orqali qaytarishlar (kassadan emas)",
+"ky": "QR менен кайтаруулар (кассадан эмес)"
+},
+"ob:_v2": {
+"kz": "1",
+"ru": "1",
+"en": "1",
+"uz": "1",
+"ky": "1"
+},
+"Last receipt": {
+"kz": "Соңғы чек",
+"ru": "Последний чек",
+"en": "Last receipt",
+"uz": "Oxirgi chek",
+"ky": "Акыркы чек"
+},
+"Discount:": {
+"kz": "Жеңілдік:",
+"ru": "Скидка:",
+"en": "Discount:",
+"uz": "Chegirma:",
+"ky": "Арзандатуу:"
+},
+"No promotion": {
+"kz": "Жоқ",
+"ru": "Нет",
+"en": "None",
+"uz": "Yo‘q",
+"ky": "Жок"
+},
+"Discount": {
+"kz": "Жеңілдік",
+"ru": "Скидка",
+"en": "Discount",
+"uz": "Chegirma",
+"ky": "Арзандатуу"
+},
+"Card / transfer": {
+"kz": "Карта / аударым",
+"ru": "Карта / перевод",
+"en": "Card / transfer",
+"uz": "Karta / o‘tkazma",
+"ky": "Карта / которуу"
+},
+"Cash received:": {
+"kz": "Клиент берді:",
+"ru": "Клиент дал:",
+"en": "Cash received:",
+"uz": "Mijoz berdi:",
+"ky": "Кардар берди:"
+},
+"Exact amount": {
+"kz": "Дәл сома",
+"ru": "Без сдачи",
+"en": "Exact amount",
+"uz": "Aniq summa",
+"ky": "Так сумма"
+},
+"Exact": {
+"kz": "Дәл",
+"ru": "Ровно",
+"en": "Exact",
+"uz": "Aniq",
+"ky": "Так"
+},
+"Change price or discount": {
+"kz": "Баға / жеңілдік",
+"ru": "Цена / скидка",
+"en": "Price / discount",
+"uz": "Narx / chegirma",
+"ky": "Баа / арзандатуу"
+},
+"Clear cart": {
+"kz": "Себетті тазалау",
+"ru": "Очистить корзину",
+"en": "Clear cart",
+"uz": "Savatni tozalash",
+"ky": "Себетти тазалоо"
+},
+"Change company": {
+"kz": "Компанияны ауыстыру",
+"ru": "Сменить компанию",
+"en": "Change company",
+"uz": "Kompaniyani almashtirish",
+"ky": "Компанияны алмаштыруу"
+},
+"Open the cash desk with your company link or enter the company code.": {
+"kz": "Кассаны компанияңыздың сілтемесі арқылы ашыңыз не компания кодын енгізіңіз.",
+"ru": "Откройте кассу по ссылке вашей компании или введите код компании.",
+"en": "Open the cash desk with your company link or enter the company code.",
+"uz": "Kassani kompaniyangiz havolasi orqali oching yoki kompaniya kodini kiriting.",
+"ky": "Кассаны компанияңыздын шилтемеси аркылуу ачыңыз же компаниянын кодун киргизиңиз."
+},
+"Price changed": {
+"kz": "Баға өзгерді",
+"ru": "Цена изменена",
+"en": "Price changed",
+"uz": "Narx o‘zgardi",
+"ky": "Баа өзгөрдү"
+},
+"Line discount": {
+"kz": "Жол жеңілдігі",
+"ru": "Скидка на строку",
+"en": "Line discount",
+"uz": "Qator chegirmasi",
+"ky": "Сап арзандатуусу"
+},
+"Receipt discount": {
+"kz": "Чек жеңілдігі",
+"ru": "Скидка на чек",
+"en": "Receipt discount",
+"uz": "Chek chegirmasi",
+"ky": "Чек арзандатуусу"
+},
+"Received": {
+"kz": "Алынды",
+"ru": "Получено",
+"en": "Received",
+"uz": "Olindi",
+"ky": "Алынды"
+},
+"Change": {
+"kz": "Сдача",
+"ru": "Сдача",
+"en": "Change",
+"uz": "Qaytim",
+"ky": "Кайтым"
+},
+"Cashback earned": {
+"kz": "Түскен кэшбэк",
+"ru": "Начислен кэшбэк",
+"en": "Cashback earned",
+"uz": "Tushgan keshbek",
+"ky": "Түшкөн кэшбэк"
+},
+"From": {
+"kz": "Бастап",
+"ru": "С",
+"en": "From",
+"uz": "Dan",
+"ky": "Баштап"
+},
+"To": {
+"kz": "Дейін",
+"ru": "По",
+"en": "To",
+"uz": "Gacha",
+"ky": "Чейин"
+},
+"All cashiers": {
+"kz": "Барлық кассир",
+"ru": "Все кассиры",
+"en": "All cashiers",
+"uz": "Barcha kassirlar",
+"ky": "Бардык кассирлер"
+},
+"All payments": {
+"kz": "Барлық төлем",
+"ru": "Все оплаты",
+"en": "All payments",
+"uz": "Barcha to‘lovlar",
+"ky": "Бардык төлөмдөр"
+},
+"Any state": {
+"kz": "Барлық күй",
+"ru": "Любой статус",
+"en": "Any status",
+"uz": "Barcha holatlar",
+"ky": "Бардык абал"
+},
+"Partial return": {
+"kz": "Жартылай қайтару",
+"ru": "Частичный возврат",
+"en": "Partial return",
+"uz": "Qisman qaytarish",
+"ky": "Жарым-жартылай кайтаруу"
+},
+"Receipt № or phone": {
+"kz": "Чек № не телефон",
+"ru": "№ чека или телефон",
+"en": "Receipt № or phone",
+"uz": "Chek № yoki telefon",
+"ky": "Чек № же телефон"
+},
+"Apply": {
+"kz": "Көрсету",
+"ru": "Показать",
+"en": "Apply",
+"uz": "Ko‘rsatish",
+"ky": "Көрсөтүү"
+},
+"Reset": {
+"kz": "Тазалау",
+"ru": "Сбросить",
+"en": "Reset",
+"uz": "Tozalash",
+"ky": "Тазалоо"
+},
+"Net": {
+"kz": "Таза түсім",
+"ru": "Чистая выручка",
+"en": "Net revenue",
+"uz": "Sof tushum",
+"ky": "Таза түшүм"
+},
+"Goods sum": {
+"kz": "Тауар сомасы",
+"ru": "Сумма товаров",
+"en": "Goods total",
+"uz": "Tovarlar summasi",
+"ky": "Товар суммасы"
+},
+"Goods": {
+"kz": "Тауарлар",
+"ru": "Товары",
+"en": "Goods",
+"uz": "Tovarlar",
+"ky": "Товарлар"
+},
+"Goods list": {
+"kz": "Тауарлар тізімі",
+"ru": "Список товаров",
+"en": "Goods list",
+"uz": "Tovarlar ro‘yxati",
+"ky": "Товарлардын тизмеси"
+},
+"Card": {
+"kz": "Карта",
+"ru": "Карта",
+"en": "Card",
+"uz": "Karta",
+"ky": "Карта"
+},
+"Client": {
+"kz": "Клиент",
+"ru": "Клиент",
+"en": "Client",
+"uz": "Mijoz",
+"ky": "Кардар"
+},
+"View": {
+"kz": "Көрініс",
+"ru": "Вид",
+"en": "View",
+"uz": "Ko‘rinish",
+"ky": "Көрүнүш"
+},
+"List": {
+"kz": "Тізім",
+"ru": "Список",
+"en": "List",
+"uz": "Ro‘yxat",
+"ky": "Тизме"
+},
+"Cards": {
+"kz": "Карточка",
+"ru": "Карточки",
+"en": "Cards",
+"uz": "Kartochkalar",
+"ky": "Карточкалар"
+},
+"sale:Cash": {
+"kz": "Қолма-қол",
+"ru": "Наличные",
+"en": "Cash",
+"uz": "Naqd",
+"ky": "Накталай"
+},
+"sale:Card": {
+"kz": "Карта",
+"ru": "Карта",
+"en": "Card",
+"uz": "Karta",
+"ky": "Карта"
+},
+"sale:Date": {
+"kz": "Күні",
+"ru": "Дата",
+"en": "Date",
+"uz": "Sana",
+"ky": "Күнү"
+},
+"sale:Cashier": {
+"kz": "Кассир",
+"ru": "Кассир",
+"en": "Cashier",
+"uz": "Kassir",
+"ky": "Кассир"
+},
+"sale:Client": {
+"kz": "Клиент",
+"ru": "Клиент",
+"en": "Client",
+"uz": "Mijoz",
+"ky": "Кардар"
+},
+"sale:Payment": {
+"kz": "Төлем",
+"ru": "Оплата",
+"en": "Payment",
+"uz": "To‘lov",
+"ky": "Төлөм"
+},
+"sale:Qty": {
+"kz": "Саны",
+"ru": "Кол-во",
+"en": "Qty",
+"uz": "Soni",
+"ky": "Саны"
+},
+"sale:Total": {
+"kz": "Сома",
+"ru": "Сумма",
+"en": "Total",
+"uz": "Summa",
+"ky": "Сумма"
+},
+"sale:Status": {
+"kz": "Күйі",
+"ru": "Статус",
+"en": "Status",
+"uz": "Holati",
+"ky": "Абалы"
+},
+"sale:Paid": {
+"kz": "Төленді",
+"ru": "Оплачено",
+"en": "Paid",
+"uz": "To‘landi",
+"ky": "Төлөндү"
+},
+"sale:Details": {
+"kz": "Толығырақ",
+"ru": "Подробнее",
+"en": "Details",
+"uz": "Batafsil",
+"ky": "Толугураак"
+},
+"sale:Receipt": {
+"kz": "Чек",
+"ru": "Чек",
+"en": "Receipt",
+"uz": "Chek",
+"ky": "Чек"
+},
+"sale:Return": {
+"kz": "Қайтару",
+"ru": "Возврат",
+"en": "Return",
+"uz": "Qaytarish",
+"ky": "Кайтаруу"
+},
+"sale:Returned": {
+"kz": "Қайтарылды",
+"ru": "Возвращён",
+"en": "Returned",
+"uz": "Qaytarildi",
+"ky": "Кайтарылды"
+},
+"sale:Partial return": {
+"kz": "Жартылай",
+"ru": "Частично",
+"en": "Partial",
+"uz": "Qisman",
+"ky": "Жарым-жартылай"
+},
+"sale:Debt": {
+"kz": "Қарыз",
+"ru": "Долг",
+"en": "Debt",
+"uz": "Qarz",
+"ky": "Карыз"
+},
+"sale:Parked": {
+"kz": "Қалдырылған",
+"ru": "Отложен",
+"en": "Parked",
+"uz": "Qoldirilgan",
+"ky": "Калтырылган"
+},
+"Database": {
+"kz": "База",
+"ru": "База",
+"en": "Database",
+"uz": "Baza",
+"ky": "База"
+},
+"No company has a group yet.": {
+"kz": "Әзірге ешбір компанияға топ қосылмаған.",
+"ru": "Пока ни одна компания не добавлена в группу.",
+"en": "No company has a group yet.",
+"uz": "Hozircha hech bir kompaniyaga guruh qo‘shilmagan.",
+"ky": "Азырынча бир да компанияга топ кошулган эмес."
+},
+"Summary": {
+"kz": "Жалпы",
+"ru": "Общее",
+"en": "Summary",
+"uz": "Umumiy",
+"ky": "Жалпы"
+},
+"Net revenue": {
+"kz": "Таза түсім",
+"ru": "Чистая выручка",
+"en": "Net revenue",
+"uz": "Sof tushum",
+"ky": "Таза түшүм"
+},
+"Discounts given": {
+"kz": "Берілген жеңілдік",
+"ru": "Предоставлено скидок",
+"en": "Discounts given",
+"uz": "Berilgan chegirma",
+"ky": "Берилген арзандатуу"
+},
+"Payment type": {
+"kz": "Төлем түрі",
+"ru": "Тип оплаты",
+"en": "Payment type",
+"uz": "To‘lov turi",
+"ky": "Төлөм түрү"
+},
+"Debt repaid": {
+"kz": "Қарыз өтеу",
+"ru": "Погашение долга",
+"en": "Debt repaid",
+"uz": "Qarzni to‘lash",
+"ky": "Карызды төлөө"
+},
+"On debt": {
+"kz": "Қарызға",
+"ru": "В долг",
+"en": "On debt",
+"uz": "Qarzga",
+"ky": "Карызга"
+},
+"Cash in the drawer": {
+"kz": "Кассадағы қолма-қол",
+"ru": "Наличные в кассе",
+"en": "Cash in the drawer",
+"uz": "Kassadagi naqd pul",
+"ky": "Кассадагы накталай"
+},
+"Debt repaid in cash": {
+"kz": "Қарыз өтеу (қолма-қол)",
+"ru": "Погашение долга (наличные)",
+"en": "Debt repaid in cash",
+"uz": "Qarzni to‘lash (naqd)",
+"ky": "Карызды төлөө (накталай)"
+},
+"Cash added to the drawer": {
+"kz": "Кассаға қосылған қолма-қол",
+"ru": "Наличные, внесённые в кассу",
+"en": "Cash added to the drawer",
+"uz": "Kassaga qo‘shilgan naqd pul",
+"ky": "Кассага кошулган накталай"
+},
+"By closed shifts (Z): expected − opening": {
+"kz": "Жабылған сменалар (Z): болуы тиіс − бастапқы",
+"ru": "По закрытым сменам (Z): ожидаемо − начальная",
+"en": "By closed shifts (Z): expected − opening",
+"uz": "Yopilgan smenalar (Z): bo‘lishi kerak − boshlang‘ich",
+"ky": "Жабылган сменалар (Z): болушу керек − баштапкы"
+},
+"By cashier": {
+"kz": "Кассирлер бойынша",
+"ru": "По кассирам",
+"en": "By cashier",
+"uz": "Kassirlar bo‘yicha",
+"ky": "Кассирлер боюнча"
+},
+"Receipts": {
+"kz": "Чек",
+"ru": "Чеков",
+"en": "Receipts",
+"uz": "Chek",
+"ky": "Чек"
+},
+"Cash to drawer": {
+"kz": "Кассаға қолма-қол",
+"ru": "Наличные в кассу",
+"en": "Cash to drawer",
+"uz": "Kassaga naqd pul",
+"ky": "Кассага накталай"
+},
+"By branch": {
+"kz": "Точкалар бойынша",
+"ru": "По точкам",
+"en": "By branch",
+"uz": "Filiallar bo‘yicha",
+"ky": "Түйүндөр боюнча"
+},
+"cs:_v10": {
+"kz": "1",
+"ru": "1",
+"en": "1",
+"uz": "1",
+"ky": "1"
+},
+"Discount, %": {
+"kz": "Жеңілдік, %",
+"ru": "Скидка, %",
+"en": "Discount, %",
+"uz": "Chegirma, %",
+"ky": "Арзандатуу, %"
+},
+"Paid with cashback": {
+"kz": "Кэшбэкпен төленді",
+"ru": "Оплачено кэшбэком",
+"en": "Paid with cashback",
+"uz": "Keshbek bilan to‘landi",
+"ky": "Кэшбэк менен төлөндү"
+},
+"Product": {
+"kz": "Өнім",
+"ru": "Продукт",
+"en": "Product",
+"uz": "Mahsulot",
+"ky": "Продукт"
+},
+"sale:Sold": {
+"kz": "Сатылды",
+"ru": "Продано",
+"en": "Sold",
+"uz": "Sotildi",
+"ky": "Сатылды"
+},
+"sale:Refused": {
+"kz": "Бас тарту",
+"ru": "Отказ",
+"en": "Refused",
+"uz": "Rad etildi",
+"ky": "Баш тартуу"
+},
+"st:Продано": {
+"kz": "Сатылды",
+"ru": "Продано",
+"en": "Sold",
+"uz": "Sotildi",
+"ky": "Сатылды"
+},
+"st:Не оплачен": {
+"kz": "Не оплачен",
+"ru": "Не оплачен",
+"en": "Unpaid",
+"uz": "To‘lanmagan",
+"ky": "Төлөнгөн эмес"
+},
+"No client": {
+"kz": "Клиентсіз",
+"ru": "Без клиента",
+"en": "No client",
+"uz": "Mijozsiz",
+"ky": "Кардарсыз"
+},
+"Nothing to return for this order": {
+"kz": "Бұл тапсырыс бойынша қайтаратын тауар жоқ.",
+"ru": "По этому заказу нечего возвращать.",
+"en": "Nothing to return for this order.",
+"uz": "Bu buyurtma bo‘yicha qaytariladigan tovar yo‘q.",
+"ky": "Бул буйрутма боюнча кайтара турган товар жок."
+},
+"No receipts yet": {
+"kz": "Әлі чек жоқ",
+"ru": "Чеков пока нет",
+"en": "No receipts yet",
+"uz": "Hali chek yo‘q",
+"ky": "Азырынча чек жок"
+},
+"Repayment amount": {
+"kz": "Өтеу сомасы",
+"ru": "Сумма погашения",
+"en": "Repayment amount",
+"uz": "To‘lash summasi",
+"ky": "Төлөө суммасы"
+},
+"Debt left": {
+"kz": "Қалған қарыз",
+"ru": "Остаток долга",
+"en": "Debt left",
+"uz": "Qolgan qarz",
+"ky": "Калган карыз"
+},
+"Cart note example": {
+"kz": "Мысалы: пакетке салмау",
+"ru": "Например: без пакета",
+"en": "E.g. no bag",
+"uz": "Masalan: paketga solmaslik",
+"ky": "Мисалы: пакетке салбоо"
+},
+"On-screen keyboard": {
+"kz": "Экрандағы пернетақта",
+"ru": "Экранная клавиатура",
+"en": "On-screen keyboard",
+"uz": "Ekran klaviaturasi",
+"ky": "Экрандагы баскычтоп"
+},
+"Universal product": {
+"kz": "Әмбебап тауар",
+"ru": "Универсальный товар",
+"en": "Universal product",
+"uz": "Universal tovar",
+"ky": "Универсалдуу товар"
+},
+"Debt note: paid now, rest to debt": {
+"kz": "Нөмір міндетті (жоғарыда). Қазір төленетін соманы «Қазір төленеді» өрісіне жазыңыз, қалғаны қарызға жазылады.",
+"ru": "Номер обязателен (выше). Сумму, оплачиваемую сейчас, укажите в поле «Оплачено сейчас», остаток запишется в долг.",
+"en": "Phone number is required (above). Enter the amount paid now in the «Paid now» field; the rest goes to debt.",
+"uz": "Raqam majburiy (yuqorida). Hozir to‘lanadigan summani «Hozir to‘lanadi» maydoniga yozing, qolgani qarzga yoziladi.",
+"ky": "Номер милдеттүү (жогоруда). Азыр төлөнө турган сумманы «Азыр төлөнөт» талаасына жазыңыз, калганы карызга жазылат."
+},
+"Paid now (debt):": {
+"kz": "Қазір төленеді:",
+"ru": "Оплачено сейчас:",
+"en": "Paid now:",
+"uz": "Hozir to‘lanadi:",
+"ky": "Азыр төлөнөт:"
+},
+"Paid now with:": {
+"kz": "Немен төленді:",
+"ru": "Чем оплачено:",
+"en": "Paid with:",
+"uz": "Nima bilan to‘landi:",
+"ky": "Эмне менен төлөндү:"
+},
+"No returns for this day": {
+"kz": "Бұл күні қайтару жоқ",
+"ru": "В этот день возвратов нет",
+"en": "No returns for this day",
+"uz": "Bu kunda qaytarish yo‘q",
+"ky": "Бул күнү кайтаруу жок"
+},
+"Less": {
+"kz": "Азайту",
+"ru": "Уменьшить",
+"en": "Less",
+"uz": "Kamaytirish",
+"ky": "Азайтуу"
+},
+"Remove line": {
+"kz": "Жолды өшіру",
+"ru": "Удалить строку",
+"en": "Remove line",
+"uz": "Qatorni o‘chirish",
+"ky": "Сапты өчүрүү"
+},
+"Import": {
+"kz": "Импорт",
+"ru": "Импорт",
+"en": "Import",
+"uz": "Import",
+"ky": "Импорт"
+},
+"Export": {
+"kz": "Экспорт",
+"ru": "Экспорт",
+"en": "Export",
+"uz": "Eksport",
+"ky": "Экспорт"
+},
+"Print labels": {
+"kz": "Жапсырма басу",
+"ru": "Печать этикеток",
+"en": "Print labels",
+"uz": "Yorliq chop etish",
+"ky": "Этикетка басуу"
+},
+"Download cash desk app": {
+"kz": "Касса программасын жүктеу",
+"ru": "Скачать программу кассы",
+"en": "Download cash desk app",
+"uz": "Kassa dasturini yuklab olish",
+"ky": "Касса программасын жүктөө"
+},
+"Free price: item not in the list": {
+"kz": "Еркін баға: тізімде жоқ тауар",
+"ru": "Свободная цена: товар не из списка",
+"en": "Free price: item not in the list",
+"uz": "Erkin narx: ro‘yxatda yo‘q tovar",
+"ky": "Эркин баа: тизмеде жок товар"
+},
+"Free price": {
+"kz": "Еркін баға",
+"ru": "Свободная цена",
+"en": "Free price",
+"uz": "Erkin narx",
+"ky": "Эркин баа"
+},
+"Cash to the drawer": {
+"kz": "Кассадағы қолма-қол",
+"ru": "Наличные в кассе",
+"en": "Cash in the drawer",
+"uz": "Kassadagi naqd pul",
+"ky": "Кассадагы накталай"
+},
+"cash sales − returns + in − out + debts": {
+"kz": "сатылым − қайтару + енгізу − алу + қарыз өтеу",
+"ru": "продажи − возвраты + внесение − изъятие + погашение долгов",
+"en": "sales − returns + cash in − cash out + debts repaid",
+"uz": "sotuv − qaytarish + kiritish − olish + qarz to‘lash",
+"ky": "сатуу − кайтаруу + киргизүү − алуу + карыз төлөө"
+},
+"Discounts": {
+"kz": "Жеңілдік",
+"ru": "Скидки",
+"en": "Discounts",
+"uz": "Chegirma",
+"ky": "Арзандатуу"
+},
+"Debts repaid": {
+"kz": "Қарыз өтелді",
+"ru": "Погашено долгов",
+"en": "Debts repaid",
+"uz": "Qarz to‘landi",
+"ky": "Карыз төлөндү"
+},
+"Payment types": {
+"kz": "Төлем түрлері",
+"ru": "Типы оплаты",
+"en": "Payment types",
+"uz": "To‘lov turlari",
+"ky": "Төлөм түрлөрү"
+},
+"mixed payments are split": {
+"kz": "аралас төлем бөлінген",
+"ru": "смешанная оплата разделена",
+"en": "mixed payments are split",
+"uz": "aralash to‘lov bo‘lingan",
+"ky": "аралаш төлөм бөлүнгөн"
+},
+"repaid": {
+"kz": "өтелді",
+"ru": "погашено",
+"en": "repaid",
+"uz": "to‘landi",
+"ky": "төлөндү"
+},
+"By hour": {
+"kz": "Сағат бойынша",
+"ru": "По часам",
+"en": "By hour",
+"uz": "Soatlar bo‘yicha",
+"ky": "Саат боюнча"
+},
+"busiest": {
+"kz": "ең көп",
+"ru": "больше всего",
+"en": "busiest",
+"uz": "eng ko‘p",
+"ky": "эң көп"
+},
+"Closed shifts (Z)": {
+"kz": "Жабылған сменалар (Z)",
+"ru": "Закрытые смены (Z)",
+"en": "Closed shifts (Z)",
+"uz": "Yopilgan smenalar (Z)",
+"ky": "Жабылган сменалар (Z)"
+},
+"In / out": {
+"kz": "Енгізу / алу",
+"ru": "Внесение / изъятие",
+"en": "Cash in / out",
+"uz": "Kiritish / olish",
+"ky": "Киргизүү / алуу"
+},
+"Expected": {
+"kz": "Болуы тиіс",
+"ru": "Ожидается",
+"en": "Expected",
+"uz": "Bo‘lishi kerak",
+"ky": "Болушу керек"
+},
+"Top 5 products": {
+"kz": "Ең көп сатылған 5 тауар",
+"ru": "Топ-5 продаваемых товаров",
+"en": "Top 5 products",
+"uz": "Eng ko‘p sotilgan 5 tovar",
+"ky": "Эң көп сатылган 5 товар"
+},
+"All products": {
+"kz": "Барлық тауар",
+"ru": "Все товары",
+"en": "All products",
+"uz": "Barcha tovarlar",
+"ky": "Бардык товарлар"
+},
+"Kassa revenue": {
+"kz": "Түсім",
+"ru": "Выручка",
+"en": "Revenue",
+"uz": "Tushum",
+"ky": "Түшүм"
+},
+"Kassa receipts": {
+"kz": "Чек саны",
+"ru": "Кол-во чеков",
+"en": "Receipts",
+"uz": "Cheklar soni",
+"ky": "Чек саны"
+},
+"Kassa return docs": {
+"kz": "құжат",
+"ru": "док.",
+"en": "docs",
+"uz": "hujjat",
+"ky": "документ"
+},
+"Show all shifts": {
+"kz": "Барлық смена",
+"ru": "Все смены",
+"en": "All shifts",
+"uz": "Barcha smenalar",
+"ky": "Бардык сменалар"
+},
+"Printers": {
+"kz": "Принтерлер",
+"ru": "Принтеры",
+"en": "Printers",
+"uz": "Printerlar",
+"ky": "Принтерлер"
+},
+"pr:Receipt printer": {
+"kz": "Чек принтері",
+"ru": "Принтер чеков",
+"en": "Receipt printer",
+"uz": "Chek printeri",
+"ky": "Чек принтери"
+},
+"pr:receipt_d": {
+"kz": "Термопринтер: сатылым чегі, қайтару чегі, X және Z есеп.",
+"ru": "Термопринтер: чек продажи, чек возврата, X- и Z-отчёт.",
+"en": "Thermal printer: sale receipt, return receipt, X and Z reports.",
+"uz": "Termoprinter: sotuv cheki, qaytarish cheki, X va Z hisobot.",
+"ky": "Термопринтер: сатуу чеги, кайтаруу чеги, X жана Z отчет."
+},
+"pr:dev_w": {
+"kz": "Осы кассадағы қағаз ені",
+"ru": "Ширина бумаги на этой кассе",
+"en": "Paper width on this cash desk",
+"uz": "Ushbu kassadagi qog‘oz eni",
+"ky": "Ушул кассадагы кагаздын туурасы"
+},
+"pr:Paper width": {
+"kz": "Қағаз ені",
+"ru": "Ширина бумаги",
+"en": "Paper width",
+"uz": "Qog‘oz eni",
+"ky": "Кагаздын туурасы"
+},
+"pr:Auto": {
+"kz": "Авто",
+"ru": "Авто",
+"en": "Auto",
+"uz": "Avto",
+"ky": "Авто"
+},
+"mm": {
+"kz": "мм",
+"ru": "мм",
+"en": "mm",
+"uz": "mm",
+"ky": "мм"
+},
+"pr:Test receipt": {
+"kz": "Тест чек",
+"ru": "Тестовый чек",
+"en": "Test receipt",
+"uz": "Test chek",
+"ky": "Тест чек"
+},
+"pr:Label printer": {
+"kz": "Жапсырма принтері",
+"ru": "Принтер этикеток",
+"en": "Label printer",
+"uz": "Yorliq printeri",
+"ky": "Этикетка принтери"
+},
+"pr:label_d": {
+"kz": "Штрихкод пен баға жапсырмасын (этикетка) басатын термопринтер.",
+"ru": "Термопринтер для печати этикеток со штрихкодом и ценой.",
+"en": "Thermal printer for barcode and price labels.",
+"uz": "Shtrix-kod va narx yorlig‘ini (etiketka) chop etuvchi termoprinter.",
+"ky": "Штрихкод жана баа этикеткасын басуучу термопринтер."
+},
+"Label size": {
+"kz": "Жапсырма өлшемі",
+"ru": "Размер этикетки",
+"en": "Label size",
+"uz": "Yorliq o‘lchami",
+"ky": "Этикетканын өлчөмү"
+},
+"pr:Test label": {
+"kz": "Тест жапсырма",
+"ru": "Тестовая этикетка",
+"en": "Test label",
+"uz": "Test yorliq",
+"ky": "Тест этикетка"
+},
+"pr:How": {
+"kz": "Принтер қалай таңдалады",
+"ru": "Как выбирается принтер",
+"en": "How the printer is chosen",
+"uz": "Printer qanday tanlanadi",
+"ky": "Принтер кантип тандалат"
+},
+"pr:how1": {
+"kz": "Браузер принтерді өзі таңдай алмайды: «Тест чек» не «Тест жапсырма» басқанда ашылатын басу терезесінде «Принтер» өрісінен керегін таңдаңыз. Браузер соңғы таңдауды есте сақтайды.",
+"ru": "Браузер не может сам выбрать принтер: в окне печати, которое открывается по кнопке «Тестовый чек» или «Тестовая этикетка», выберите нужный в поле «Принтер». Браузер запомнит последний выбор.",
+"en": "The browser can’t pick the printer by itself: in the print window that opens when you press «Test receipt» or «Test label», choose the right one in the «Printer» field. The browser remembers the last choice.",
+"uz": "Brauzer printerni o‘zi tanlay olmaydi: «Test chek» yoki «Test yorliq» bosilganda ochiladigan chop etish oynasida «Printer» maydonidan keraklisini tanlang. Brauzer oxirgi tanlovni eslab qoladi.",
+"ky": "Браузер принтерди өзү тандай албайт: «Тест чек» же «Тест этикетка» басылганда ачылган басуу терезесинде «Принтер» талаасынан керектүүсүн тандаңыз. Браузер акыркы тандоону эстеп калат."
+},
+"pr:how2": {
+"kz": "Сол терезеде «Қағаз өлшемі» принтердегі қағазға сай болсын (чек: 58 не 80 мм, жапсырма: мысалы 58×40), «Жиектер: жоқ», «Масштаб: 100%».",
+"ru": "В том же окне «Размер бумаги» должен совпадать с бумагой в принтере (чек: 58 или 80 мм, этикетка: например 58×40), «Поля: нет», «Масштаб: 100%».",
+"en": "In the same window, set «Paper size» to match the printer paper (receipt: 58 or 80 mm, label: e.g. 58×40), «Margins: none», «Scale: 100%».",
+"uz": "O‘sha oynada «Qog‘oz o‘lchami» printerdagi qog‘ozga mos bo‘lsin (chek: 58 yoki 80 mm, yorliq: masalan 58×40), «Chegaralar: yo‘q», «Masshtab: 100%».",
+"ky": "Ошол терезеде «Кагаздын өлчөмү» принтердеги кагазга дал келсин (чек: 58 же 80 мм, этикетка: мисалы 58×40), «Четтер: жок», «Масштаб: 100%»."
+},
+"pr:how3": {
+"kz": "Чек пен жапсырма екі бөлек принтерде болса, браузерде әр жолы принтерді ауыстыру керек. Windows касса программасында екі принтер бөлек сақталады да, сұрамай басады.",
+"ru": "Если чек и этикетки печатаются на двух разных принтерах, в браузере принтер нужно менять каждый раз. В Windows-программе кассы два принтера сохраняются отдельно и печать идёт без вопросов.",
+"en": "If receipts and labels use two separate printers, the browser needs the printer switched every time. The Windows cash desk app stores both printers separately and prints without asking.",
+"uz": "Chek va yorliq ikki alohida printerda bo‘lsa, brauzerda har safar printerni almashtirish kerak. Windows kassa dasturida ikki printer alohida saqlanadi va so‘ramasdan chop etadi.",
+"ky": "Чек менен этикетка эки башка принтерде болсо, браузерде ар жолу принтерди алмаштыруу керек. Windows касса программасында эки принтер өзүнчө сакталат жана сурабай басат."
+},
+"lb:labels": {
+"kz": "жапсырма",
+"ru": "этикеток",
+"en": "labels",
+"uz": "yorliq",
+"ky": "этикетка"
+},
+"lb:Shop name": {
+"kz": "Дүкен атауы",
+"ru": "Название магазина",
+"en": "Shop name",
+"uz": "Do‘kon nomi",
+"ky": "Дүкөндүн аталышы"
+},
+"lb:Article": {
+"kz": "Артикул",
+"ru": "Артикул",
+"en": "SKU",
+"uz": "Artikul",
+"ky": "Артикул"
+},
+"lb:Date": {
+"kz": "Күні",
+"ru": "Дата",
+"en": "Date",
+"uz": "Sana",
+"ky": "Күнү"
+},
+"lb:Barcode": {
+"kz": "Штрихкод",
+"ru": "Штрихкод",
+"en": "Barcode",
+"uz": "Shtrix-kod",
+"ky": "Штрихкод"
+},
+"lb:Old price": {
+"kz": "Ескі баға",
+"ru": "Старая цена",
+"en": "Old price",
+"uz": "Eski narx",
+"ky": "Эски баа"
+},
+"lb:add_ph": {
+"kz": "Тауар қосу: атауы, артикул не штрихкод",
+"ru": "Добавить товар: название, артикул или штрихкод",
+"en": "Add product: name, SKU or barcode",
+"uz": "Tovar qo‘shish: nomi, artikul yoki shtrix-kod",
+"ky": "Товар кошуу: аталышы, артикул же штрихкод"
+},
+"lb:Add product": {
+"kz": "Тауар қосу",
+"ru": "Добавить товар",
+"en": "Add product",
+"uz": "Tovar qo‘shish",
+"ky": "Товар кошуу"
+},
+"lb:Add": {
+"kz": "Қосу",
+"ru": "Добавить",
+"en": "Add",
+"uz": "Qo‘shish",
+"ky": "Кошуу"
+},
+"lb:hint": {
+"kz": "Басу терезесінде жапсырма принтерін таңдап, қағаз өлшемін",
+"ru": "В окне печати выберите принтер этикеток, размер бумаги",
+"en": "In the print window, choose the label printer, paper size",
+"uz": "Chop etish oynasida yorliq printerini tanlang, qog‘oz o‘lchamini",
+"ky": "Басуу терезесинде этикетка принтерин тандап, кагаздын өлчөмүн"
+},
+"lb:hint2": {
+"kz": "«Жиектер: жоқ», «Масштаб: 100%» етіңіз.",
+"ru": "«Поля: нет», «Масштаб: 100%».",
+"en": "«Margins: none», «Scale: 100%».",
+"uz": "«Chegaralar: yo‘q», «Masshtab: 100%» qiling.",
+"ky": "«Четтер: жок», «Масштаб: 100%» кылыңыз."
+},
+"lb:empty": {
+"kz": "Тауар таңдалмаған. Жоғарыдағы өріске атауын жазыңыз не штрихкодын сканерлеңіз.",
+"ru": "Товар не выбран. Введите название в поле выше или отсканируйте штрихкод.",
+"en": "No product selected. Type a name in the field above or scan a barcode.",
+"uz": "Tovar tanlanmagan. Yuqoridagi maydonga nomini yozing yoki shtrix-kodini skanerlang.",
+"ky": "Товар тандалган жок. Жогорку талаага аталышын жазыңыз же штрихкодун сканерлеңиз."
+},
+"lb:Print": {
+"kz": "Басып шығару",
+"ru": "Печать",
+"en": "Print",
+"uz": "Chop etish",
+"ky": "Басып чыгаруу"
+},
+"pr:adm_w": {
+"kz": "Барлық кассаға ортақ баптау «Чек» бетінде. Бір кассаның принтері басқа болса, сол кассаның «Принтерлер» бетінде өзгертіледі.",
+"ru": "Общие настройки для всех касс — на странице «Чек». Если у одной кассы другой принтер, это меняется на странице «Принтеры» этой кассы.",
+"en": "Settings shared by all cash desks are on the «Receipt» page. If one cash desk has a different printer, change it on that cash desk’s «Printers» page.",
+"uz": "Barcha kassalar uchun umumiy sozlama «Chek» sahifasida. Bir kassaning printeri boshqacha bo‘lsa, o‘sha kassaning «Printerlar» sahifasida o‘zgartiriladi.",
+"ky": "Бардык кассаларга жалпы жөндөө «Чек» барагында. Бир кассанын принтери башка болсо, ошол кассанын «Принтерлер» барагында өзгөртүлөт."
+},
+"pr:Receipt settings": {
+"kz": "Чек баптауы",
+"ru": "Настройки чека",
+"en": "Receipt settings",
+"uz": "Chek sozlamalari",
+"ky": "Чек жөндөөсү"
+},
+"Kassa shift opening": {
+"kz": "Бастапқы",
+"ru": "Начальная",
+"en": "Opening",
+"uz": "Boshlang‘ich",
+"ky": "Баштапкы"
+},
+"Cashier: all": {
+"kz": "Кассир: барлығы",
+"ru": "Кассир: все",
+"en": "Cashier: all",
+"uz": "Kassir: barchasi",
+"ky": "Кассир: баары"
+},
+"Sales list": {
+"kz": "Сатылымдар",
+"ru": "Продажи",
+"en": "Sales",
+"uz": "Sotuvlar",
+"ky": "Сатуулар"
+},
+"Label printer": {
+"kz": "Жапсырма принтері",
+"ru": "Принтер этикеток",
+"en": "Label printer",
+"uz": "Yorliq printeri",
+"ky": "Этикетка принтери"
+},
+"pr:how1a": {
+"kz": "Браузер принтерді өзі таңдай алмайды: «Тест жапсырма» басқанда ашылатын басу терезесінде «Принтер» өрісінен жапсырма принтерін таңдаңыз. Браузер соңғы таңдауды есте сақтайды.",
+"ru": "Браузер не может сам выбрать принтер: в окне печати, которое открывается по кнопке «Тестовая этикетка», выберите принтер этикеток в поле «Принтер». Браузер запомнит последний выбор.",
+"en": "The browser can’t pick the printer by itself: in the print window that opens when you press «Test label», choose the label printer in the «Printer» field. The browser remembers the last choice.",
+"uz": "Brauzer printerni o‘zi tanlay olmaydi: «Test yorliq» bosilganda ochiladigan chop etish oynasida «Printer» maydonidan yorliq printerini tanlang. Brauzer oxirgi tanlovni eslab qoladi.",
+"ky": "Браузер принтерди өзү тандай албайт: «Тест этикетка» басылганда ачылган басуу терезесинде «Принтер» талаасынан этикетка принтерин тандаңыз. Браузер акыркы тандоону эстеп калат."
+},
+"lb:test_t": {
+"kz": "Принтерді тексеру: бір тест жапсырма басылады",
+"ru": "Проверка принтера: печатается одна тестовая этикетка",
+"en": "Printer check: prints one test label",
+"uz": "Printerni tekshirish: bitta test yorliq chop etiladi",
+"ky": "Принтерди текшерүү: бир тест этикетка басылат"
+},
+"lb:Test label": {
+"kz": "Тест жапсырма",
+"ru": "Тестовая этикетка",
+"en": "Test label",
+"uz": "Test yorliq",
+"ky": "Тест этикетка"
+},
+"lb:Pick products": {
+"kz": "Тауар таңдау",
+"ru": "Выбор товаров",
+"en": "Pick products",
+"uz": "Tovar tanlash",
+"ky": "Товар тандоо"
+},
+"lb:find_ph": {
+"kz": "Атауы, артикул не штрихкод (сканерлеуге болады)",
+"ru": "Название, артикул или штрихкод (можно сканировать)",
+"en": "Name, SKU or barcode (scanning works)",
+"uz": "Nomi, artikul yoki shtrix-kod (skanerlash mumkin)",
+"ky": "Аталышы, артикул же штрихкод (сканерлесе болот)"
+},
+"lb:Less": {
+"kz": "Азайту",
+"ru": "Уменьшить",
+"en": "Less",
+"uz": "Kamaytirish",
+"ky": "Азайтуу"
+},
+"lb:More": {
+"kz": "Көбейту",
+"ru": "Увеличить",
+"en": "More",
+"uz": "Ko‘paytirish",
+"ky": "Көбөйтүү"
+},
+"lb:Remove": {
+"kz": "Тізімнен алып тастау",
+"ru": "Убрать из списка",
+"en": "Remove from list",
+"uz": "Ro‘yxatdan olib tashlash",
+"ky": "Тизмеден алып салуу"
+},
+"lb:Label": {
+"kz": "Жапсырма",
+"ru": "Этикетка",
+"en": "Label",
+"uz": "Yorliq",
+"ky": "Этикетка"
+},
+"lb:a4_t": {
+"kz": "A4 парақ, бір бетте 3×8 ценник",
+"ru": "Лист A4, 3×8 ценников на странице",
+"en": "A4 sheet, 3×8 price tags per page",
+"uz": "A4 varaq, bir sahifada 3×8 narx yorlig‘i",
+"ky": "A4 барак, бир бетте 3×8 ценник"
+},
+"lb:Shown": {
+"kz": "Жапсырмада көрінеді",
+"ru": "Показывать на этикетке",
+"en": "Shown on label",
+"uz": "Yorliqda ko‘rinadi",
+"ky": "Этикеткада көрүнөт"
+},
+"lb:Opt price": {
+"kz": "Көтерме бағасы",
+"ru": "Оптовая цена",
+"en": "Wholesale price",
+"uz": "Ulgurji narx",
+"ky": "Дүң баасы"
+},
+"lb:Preview and print": {
+"kz": "Көрініс және басу",
+"ru": "Просмотр и печать",
+"en": "Preview and print",
+"uz": "Ko‘rish va chop etish",
+"ky": "Көрүү жана басуу"
+},
+"lb:hint3": {
+"kz": "Басу терезесінде жапсырма принтерін таңдаңыз. Қағаз өлшемі",
+"ru": "В окне печати выберите принтер этикеток. Размер бумаги",
+"en": "In the print window, choose the label printer. Paper size",
+"uz": "Chop etish oynasida yorliq printerini tanlang. Qog‘oz o‘lchami",
+"ky": "Басуу терезесинде этикетка принтерин тандаңыз. Кагаздын өлчөмү"
+},
+"lb:hint4": {
+"kz": "жиектер жоқ, масштаб 100%.",
+"ru": "поля нет, масштаб 100%.",
+"en": "no margins, scale 100%.",
+"uz": "chegaralar yo‘q, masshtab 100%.",
+"ky": "четтер жок, масштаб 100%."
+},
+"lb:empty2": {
+"kz": "Тауар әлі таңдалмаған. Атауын жазыңыз не штрихкодын сканерлеңіз, тауар осы жерге қосылады.",
+"ru": "Товар ещё не выбран. Введите название или отсканируйте штрихкод — товар добавится сюда.",
+"en": "No product selected yet. Type a name or scan a barcode and the product will be added here.",
+"uz": "Tovar hali tanlanmagan. Nomini yozing yoki shtrix-kodini skanerlang, tovar shu yerga qo‘shiladi.",
+"ky": "Товар азырынча тандалган жок. Аталышын жазыңыз же штрихкодун сканерлеңиз, товар ушул жерге кошулат."
+},
+"lb:stage_e": {
+"kz": "Тауар қосқанда жапсырма осы жерде көрінеді",
+"ru": "Добавьте товар — этикетка появится здесь",
+"en": "Add a product and the label will appear here",
+"uz": "Tovar qo‘shganda yorliq shu yerda ko‘rinadi",
+"ky": "Товар кошкондо этикетка ушул жерде көрүнөт"
+},
+"lb:several": {
+"kz": "Бірнеше тауар табылды, керегін басыңыз:",
+"ru": "Найдено несколько товаров, нажмите нужный:",
+"en": "Several products found, tap the one you need:",
+"uz": "Bir nechta tovar topildi, keraklisini bosing:",
+"ky": "Бир нече товар табылды, керектүүсүн басыңыз:"
+},
+"lb:Add all": {
+"kz": "Бәрін қосу",
+"ru": "Добавить все",
+"en": "Add all",
+"uz": "Barchasini qo‘shish",
+"ky": "Баарын кошуу"
+},
+"Kassa actions": {
+"kz": "Касса әрекеттері",
+"ru": "Действия кассы",
+"en": "Cash desk actions",
+"uz": "Kassa amallari",
+"ky": "Касса аракеттери"
+},
+"Add product btn": {
+"kz": "Тауар қосу",
+"ru": "Добавить товар",
+"en": "Add product",
+"uz": "Tovar qo‘shish",
+"ky": "Товар кошуу"
+},
+"Other discount": {
+"kz": "Басқа",
+"ru": "Другая",
+"en": "Other",
+"uz": "Boshqa",
+"ky": "Башка"
+},
+"cs:App autoupdate": {
+"kz": "Касса автожаңарту",
+"ru": "Автообновление кассы",
+"en": "Cash desk auto-update",
+"uz": "Kassani avtoyangilash",
+"ky": "Кассаны автожаңыртуу"
+},
+"cs:app_autoupd_note": {
+"kz": "Windows касса жаңа нұсқаны өзі жүктеп орнатады. Өшірулі болса, касса жаңартуды сұрамайды.",
+"ru": "Windows-касса сама скачивает и устанавливает новую версию. Если выключено, касса не будет предлагать обновление.",
+"en": "The Windows cash desk downloads and installs new versions by itself. When off, the cash desk won’t ask to update.",
+"uz": "Windows kassa yangi versiyani o‘zi yuklab o‘rnatadi. O‘chirilgan bo‘lsa, kassa yangilashni so‘ramaydi.",
+"ky": "Windows касса жаңы версияны өзү жүктөп орнотот. Өчүрүлгөн болсо, касса жаңыртууну сурабайт."
+}
+}
