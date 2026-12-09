@@ -113,3 +113,5 @@ a.sl_a:hover { background: #e6e8e4; color: #0c8f59; }
 .sp_pay { display: flex; flex-wrap: wrap; gap: 8px; }
 .sp_pay .btn { flex: 1 1 120px; justify-content: center; }
 .sp_empty { color: #9aa09c; padding: 12px 0; }
+.sp_act .btn{ white-space: nowrap; }
+.sp .fr_phone{ white-space: nowrap; font-size: 13px; }
