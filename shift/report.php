@@ -106,3 +106,4 @@
 		<div class="rc_foot">Кассир: ____________</div>
 	<? endif ?>
 </div>
+<script><? if ($pw == 58): ?>document.body.className += " b58"<? endif ?></script>

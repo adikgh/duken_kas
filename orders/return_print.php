@@ -47,6 +47,6 @@
 	<? if (trim($rc['footer']) !== ''): ?><div class="rc_foot"><?=nl2br($e($rc['footer']))?></div><? endif ?>
 </div>
 <script>
-	<? if ($pw == 58): ?>document.body.className += ' b58'<? endif ?>
+	<? if ($pw == 58): ?>document.body.className += ' b58';<? endif ?>
 	window.onload = function() { window.print(); }
 </script>

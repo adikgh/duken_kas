@@ -186,3 +186,17 @@ body.b58{ width: 50mm; padding: 2px; font-size: 12px; }
 .p58.ts_l .branch_name { font-size: 28px; }
 .p58 .rc_htxt { font-size: 11px; }
 .p58 .rc_foot { font-size: 12px; margin-top: 12px; }
+
+/* 2026-12-09: чек бағандары — сан мен өлшем бір жолда («0,45 кг»), сома бөлінбейді, «Саны»/«Сомасы» арасы ашық (58 мм-де де) */
+.tr_border td, td.san, .tr td[align="right"]:last-child { white-space: nowrap; }
+.tr_border td + td, .tr td + td { padding-left: 6px; }
+td.san { text-align: center; }
+.p58 .tr_border td { font-size: 10px; }
+.p58 .tr_border td + td, .p58 .tr td + td { padding-left: 4px; }
+.p58 td[width="40"], .p58 td[width="50"] { width: 1%; }
+td[width="40"], td[width="50"] { width: 1%; }
+/* нөмір: ешқашан қағаздан шықпайды; «өте ірі» нөмір ені бойынша кішірейеді (num_fit скрипті), болмаса тасымалданады */
+.number { max-width: 100%; overflow-wrap: anywhere; word-break: break-word; }
+.num_big { display: block; white-space: nowrap; overflow: hidden; }
+.tr td:first-child { overflow-wrap: anywhere; word-break: break-word; } /* ұзын сөз атау бағанын кеңейтіп, кестені қағаздан шығармайды */
+table { table-layout: auto; max-width: 100%; }

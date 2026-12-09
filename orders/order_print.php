@@ -102,7 +102,8 @@
     <? if ($on('show_number') || $on('show_date') || ($on('show_additional') && $cashbox_d['additional'])): ?>
     <div class="head2">
         <? if ($on('show_number')): // big_number: фудкорт — нөмірмен шақыру үшін өте ірі ?>
-        <div class="number"<?=($on('big_number') ? ' style="font-size:'.($pw == 58 ? 44 : 56).'px;line-height:1.05;font-weight:800;text-align:center;width:100%"' : '')?>><?=$branch_d['code']?><?=$cashbox_d['number']?></div>
+        <div class="number<?=($on('big_number') ? ' num_big' : '')?>"<?=($on('big_number') ? ' style="font-size:'.($pw == 58 ? 44 : 56).'px;line-height:1.05;font-weight:800;text-align:center;width:100%"' : '')?>><?=$branch_d['code']?><?=$cashbox_d['number']?></div>
+        <? if ($on('big_number')): // ұзын нөмір қағаз еніне сыйғанша кішірейеді ?><script>(function (n) { var f0 = parseFloat(n.style.fontSize); function fit() { var f = f0; n.style.fontSize = f + 'px'; while (n.scrollWidth > n.clientWidth && f > 14) { f -= 2; n.style.fontSize = f + 'px'; } } fit(); document.addEventListener('DOMContentLoaded', fit); window.addEventListener('load', fit); window.addEventListener('beforeprint', fit); })(document.currentScript.previousElementSibling)</script><? endif ?>
         <? endif ?>
         <? if ($on('show_date')): ?>
         <div class="head_bd">
