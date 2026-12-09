@@ -201,8 +201,12 @@ $(document).ready(function() {
    function sc_hl() { if (!sc_flash) return; var r = $('.cash_bl1 .uc_ui[data-item-id="' + sc_flash + '"]').last(); sc_flash = 0; if (!r.length) return; r.addClass('uc_scan'); if (r[0].scrollIntoView) r[0].scrollIntoView({ block: 'nearest' }); setTimeout(function () { r.removeClass('uc_scan') }, 1200) }
    window.sc_hl = sc_hl
    // cb.ok() — себетке қосылды / салмақ сұралды, cb.nf() — табылмады (әдепкі: хабарлама)
+   // Чек коды (9 ЖЖААКК КК СССС Б, Luhn): сканерлесе не терсе — сатылымдар тізімінде сол чек ашылады (қайта басу, қайтару)
+   function rc_ok(c) { if (!/^9\d{13}$/.test(c)) return false; var s = 0; for (var i = 0; i < 13; i++) { var x = +c[12 - i]; if (i % 2 == 0) { x *= 2; if (x > 9) x -= 9 } s += x } return (10 - s % 10) % 10 == +c[13] }
+   window.rc_ok = rc_ok
    function scan_send(code, cb) {
       var oid = $('.hup_search_inp').data('cashbox-id'); cb = cb || {}
+      if (rc_ok(code)) { if (cb.ok) cb.ok(); sc_beep(true); location.href = '/orders/?q=' + code; return }
       if (!oid) return
       $.ajax({
          url: '/cashbox/get.php?scan', type: 'POST', dataType: 'html', data: { code: code, oid: oid },

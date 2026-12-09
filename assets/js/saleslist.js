@@ -23,6 +23,8 @@
 		}).catch(function () { p.querySelector('.sl_pc').innerHTML = '<p class="sp_empty">Байланыс қатесі</p>' })
 	}
 	window.sl_open = open
+	// Чек коды (14 сан, 9…) бойынша іздеу (сканер не қолмен): бір сатылым табылса панелі бірден ашылады
+	;(function (f) { document.readyState == 'loading' ? document.addEventListener('DOMContentLoaded', f) : f() })(function () { var q = (new URLSearchParams(location.search).get('q') || '').replace(/\D/g, ''), r = document.querySelectorAll('.sl_row_o'); if (/^9\d{13}$/.test(q) && r.length == 1) open(r[0].getAttribute('data-oid')) })
 	document.addEventListener('click', function (e) {
 		var t = e.target
 		if (!t.closest) return

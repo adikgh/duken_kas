@@ -348,11 +348,15 @@
       $num_lock = false;
       if ($type != 'ubd') { $num_lock = onum::lock($company); if (!$num_lock) error_log('onum lock timeout, company '.$company); }
       $cashbox_number = onum::next_in($company, $order_branch, $n_start, $n_end, $id);
+      // Чек коды (032, config/rcode.php): веб-касса — точканың касса нөмірі, рет сол күнгі осы касса бойынша. Бұрын берілген код өзгермейді
+      require_once "../config/rcode.php";
+      $rc_new = $type != 'ubd' ? rcode::next($company, rcode::web_no($company, $order_branch), $ins_dt) : null;
+      $rc_sql = $rc_new ? "'".$rc_new."'" : 'NULL';
       $log_before = order_row($id); // тарих үшін: өзгеріске дейінгі күйі
       if ($type == 'ubd' && in_array((int)@$log_before['order_status'], [4, 5, 6, 10])) { echo 'locked'; exit(); } // жабық тапсырыс өзгертілмейді
 
       if ($type != 'ubd') {
-         $upd = db::query("UPDATE `retail_orders` SET `number` = '$cashbox_number', `branch_id` = '$order_branch', `paid` = 1, `order_status` = 4, `total` = '$total', `ins_dt` = '$ins_dt', `upd_dt` = '$datetime' WHERE `id`='$id' and `paid` = 0");
+         $upd = db::query("UPDATE `retail_orders` SET `number` = '$cashbox_number', `rcode` = ifnull(`rcode`, $rc_sql), `branch_id` = '$order_branch', `paid` = 1, `order_status` = 4, `total` = '$total', `ins_dt` = '$ins_dt', `upd_dt` = '$datetime' WHERE `id`='$id' and `paid` = 0");
          $num_aff = $upd ? mysqli_affected_rows(db::$connect) : 0;
          if ($num_lock) onum::unlock($company);
          // Екі сұраныс қатар келсе (екі рет басу): тек біреуі өтеді, екіншісі нөмір, тарих, чат хабарын қайталамайды

@@ -16,9 +16,11 @@
 	require_once __DIR__.'/../../config/retail_return.php';
 	require_once __DIR__.'/../../config/onum.php';
 	require_once __DIR__.'/../../config/padd.php';
+	require_once __DIR__.'/../../config/rcode.php';
+	$kno = has_col('company_device', 'kassa_no') ? rcode::dev_no($company, $did) : 0; // чек кодындағы осы кассаның нөмірі
 	$b = body();
 
-	$res = ['ok' => true, 'orders' => [], 'order_list' => [], 'shifts' => [], 'shift_cash' => [], 'returns' => [], 'debt_pays' => [], 'nums' => [], 'shift_nums' => [], 'errors' => []];
+	$res = ['ok' => true, 'kassa_no' => $kno ?: null, 'rcodes' => [], 'orders' => [], 'order_list' => [], 'shifts' => [], 'shift_cash' => [], 'returns' => [], 'debt_pays' => [], 'nums' => [], 'shift_nums' => [], 'errors' => []];
 	$err = function ($type, $u, $e) use (&$res) { $res['errors'][] = ['uuid' => is_string($u) ? $u : null, 'type' => $type, 'error' => $e]; };
 	$tg_new = []; // серверге алғаш келген төленген заказдар: Telegram хабары (sid => ескерту)
 	$pushed = []; // осы push-тағы заказдар: склад пен кэшбэк әрқайсысы бойынша түзеледі (күніне қарамай)
@@ -102,11 +104,18 @@
 			if (is_array(@$o['client'])) $ord['client_id'] = client_id($o['client'], $company);
 			elseif (array_key_exists('client_id', $ord)) $ord['client_id'] = null;
 
-			$ex = row("SELECT id, number FROM retail_orders WHERE offline_uuid = '".esc($u)."' LIMIT 1");
+			$ex = row("SELECT id, number".($kno ? ", rcode" : ", NULL rcode")." FROM retail_orders WHERE offline_uuid = '".esc($u)."' LIMIT 1");
 			// Нөмірді сервер береді: кассаның нөмірі тек local_number-ге (жаңа заказда). Бар заказдың нөмірі өзгермейді (қайта push — сол нөмір)
 			$local = (int)@$ord['number']; unset($ord['number'], $ord['local_number']);
 			if (!$ex && $local > 0 && has_col('retail_orders', 'local_number')) $ord['local_number'] = $local;
 			if ((!$ex || !(int)$ex['number']) && ($local > 0 || !empty($ord['paid']))) $ord['number'] = onum::next($company, $branch, @$ord['ins_dt']);
+			// Чек коды (032): касса өзі береді (9 ЖЖААКК КК СССС Б). Сервер тексереді: Luhn, касса нөмірі осы құрылғыныкі, компанияда бос.
+			// Жарамсыз не бос емес болса — сервер осы касса нөмірімен келесі кодты береді (жауапта rcodes). Бар код өзгермейді.
+			$rc_in = (string)@$ord['rcode']; unset($ord['rcode']);
+			if ($kno && !($ex && $ex['rcode']) && ($local > 0 || !empty($ord['paid']))) {
+				$rc_ok = rcode::ok($rc_in) && rcode::kassa($rc_in) === $kno && !row("SELECT id FROM retail_orders WHERE company_id = '$company' AND rcode = '".esc($rc_in)."'".($ex ? " AND id <> '".(int)$ex['id']."'" : '')." LIMIT 1");
+				$ord['rcode'] = $rc_ok ? $rc_in : rcode::next($company, $kno, @$ord['ins_dt']);
+			}
 			$sid = save_row('retail_orders', $ord, $ex ? (int)$ex['id'] : null);
 			if (!$sid) throw new Exception('order_insert');
 
@@ -127,8 +136,9 @@
 			}
 			db::query("COMMIT");
 			$res['orders'][$u] = $sid;
-			$num = (int)row("SELECT number FROM retail_orders WHERE id = '$sid'")['number'];
-			$res['order_list'][] = ['uuid' => $u, 'server_id' => $sid, 'number' => $num ?: null];
+			$nr = row("SELECT number".($kno ? ", rcode" : ", NULL rcode")." FROM retail_orders WHERE id = '$sid'"); $num = (int)$nr['number'];
+			if ($nr['rcode']) $res['rcodes'][$u] = $nr['rcode'];
+			$res['order_list'][] = ['uuid' => $u, 'server_id' => $sid, 'number' => $num ?: null, 'rcode' => $nr['rcode'] ?: null];
 			if ($num && $local > 0 && $num !== $local) $res['nums'][$u] = $num; // касса өз базасындағы нөмірді түзейді
 			$pushed[$sid] = 1;
 

@@ -200,3 +200,7 @@ td[width="40"], td[width="50"] { width: 1%; }
 .num_big { display: block; white-space: nowrap; overflow: hidden; }
 .tr td:first-child { overflow-wrap: anywhere; word-break: break-word; } /* ұзын сөз атау бағанын кеңейтіп, кестені қағаздан шығармайды */
 table { table-layout: auto; max-width: 100%; }
+/* чек коды (032): Code128 толық ені бойынша, астында 14 сан */
+.rc_code { margin: 14px 0 4px; text-align: center; }
+.rc_code svg { display: block; width: 100%; max-width: 72mm; height: auto; margin: 0 auto; }
+.p58 .rc_code svg { max-width: 48mm; }

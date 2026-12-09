@@ -29,7 +29,10 @@
 				'status' => in_array((int)@$get['status'], [4, 5], true) ? (int)$get['status'] : 0,
 				'branch' => (int)(@$opt['branch'] ?: @$get['branch'])];
 			$s = date('Y-m-d 06:00:00', strtotime($d1)); $e = date('Y-m-d 06:00:00', strtotime($d2.' +1 day'));
-			$w = "ins_dt BETWEEN '$s' and '$e' and company_id = '$company'";
+			// Чек коды (032, 14 сан, 9-дан басталады): күн сүзгісі қолданылмайды — сканерлеген чек қай күні болса да табылады
+			$q_rc = preg_replace('/\D+/', '', $f['q']);
+			$q_rc = strlen($q_rc) == 14 && $q_rc[0] === '9' ? $q_rc : '';
+			$w = ($q_rc !== '' ? "1" : "ins_dt BETWEEN '$s' and '$e'")." and company_id = '$company'";
 			if ($f['status']) $w .= " and order_status = '".$f['status']."'";
 			if ($f['branch']) $w .= " and branch_id = '".$f['branch']."'";
 			// ашық (төленбеген) себет тауарсыз тізімде шықпайды; кассада тек төленгені
@@ -48,8 +51,10 @@
 				$qd = preg_replace('/\D+/', '', $f['q']);
 				if (strlen($qd) == 11 && in_array($qd[0], ['7', '8'])) $qd = substr($qd, 1);
 				$qc = [];
-				if ($qd !== '' && strlen($qd) <= 9) $qc[] = "number = '".(int)$qd."'"; // чек нөмірі (точка белгісі алынып тасталады)
-				if (strlen($qd) >= 4) $qc[] = "phone like '%$qd%'";
+				if ($q_rc !== '') $qc[] = "rcode = '$q_rc'"; // чек коды
+				elseif (preg_match('/^(\d{1,2})-(\d{1,4})$/', trim($f['q']), $qm)) $qc[] = "substr(rcode, 8, 6) = '".sprintf('%02d%04d', $qm[1], $qm[2])."'"; // қысқа түрі «07-0042» (сол күндер ішінде)
+				elseif ($qd !== '' && strlen($qd) <= 9) $qc[] = "number = '".(int)$qd."'"; // ескі чек нөмірі (точка белгісі алынып тасталады)
+				if (strlen($qd) >= 4 && $q_rc === '') $qc[] = "phone like '%$qd%'";
 				$w .= $qc ? " and (".implode(' or ', $qc).")" : " and 0";
 			}
 			return [$f, $w];
@@ -72,6 +77,8 @@
 			return ['rows' => $rows, 'ret' => $ret, 'open' => $open, 'cnt' => $cnt];
 		}
 
+		// Чек нөмірі: жаңа чек коды болса қысқа түрі «07-0042», әйтпесе ескі нөмір (точка белгісі + нөмір)
+		public static function nlbl($o) { $c = (string)@$o['rcode']; return strlen($c) == 14 ? substr($c, 7, 2).'-'.substr($c, 9, 4) : self::code($o['branch_id']).(int)$o['number']; }
 		public static function is_open($o) { return $o['number'] === null || $o['number'] === '' || !(int)$o['paid']; }
 
 		// Бір ғана белгі: қалдырылған / бас тарту / қайтарылды / жартылай қайтарылды / төленбеген / сатылды
@@ -151,7 +158,7 @@
 				if ((int)$o['debt_sum'] > 0 && $pm != 'debt') $pm_t = trim($pm_t.' · Қарыз '.self::m($o['debt_sum']), ' ·');
 				$ph = trim((string)$o['phone']);
 				$h .= '<tr class="sl_row_o" data-oid="'.$id.'" tabindex="0">'
-					.'<td class="sl_n">'.($draft ? '<i class="fal fa-pen"></i>' : self::h(self::code($o['branch_id']).(int)$o['number'])).'</td>'
+					.'<td class="sl_n">'.($draft ? '<i class="fal fa-pen"></i>' : self::h(self::nlbl($o))).'</td>'
 					.'<td class="sl_dt">'.self::h(date('d.m.Y', strtotime($o['ins_dt']))).' <b>'.self::h(date('H:i', strtotime($o['ins_dt']))).'</b></td>'
 					.'<td>'.self::h($cashiers[(int)$o['user_id']] ?? '—').'</td>'
 					.'<td>'.($ph !== '' ? '<span class="fr_phone">'.self::h($ph).'</span>' : '<span class="sl_mut">—</span>').'</td>'
@@ -185,12 +192,12 @@
 			$ho = (bool)stk::row("select 1 x from retail_orders_products op where op.order_id = ? and op.quantity - ifnull((select sum(ri.qty) from retail_return_item ri where ri.order_product_id = op.id), 0) > 0.0001 limit 1", [$id]);
 			$bd = self::badge($o, $rt, $ho);
 			$items_sum = 0; foreach ($lines as $l) $items_sum += (int)$l['price'] * (int)$l['quantity'];
-			$num = self::is_open($o) && ($o['number'] === null || $o['number'] === '') ? 'Сақталмаған' : '№'.self::code($o['branch_id']).(int)$o['number'];
+			$num = self::is_open($o) && ($o['number'] === null || $o['number'] === '') ? 'Сақталмаған' : '№ '.self::nlbl($o);
 			$ph = trim((string)$o['phone']);
 			$pm = (string)$o['payment_method'];
 
 			$h = '<div class="sp" data-id="'.$id.'" data-title="'.self::h($num).'">';
-			$h .= '<div class="sp_h"><span>'.self::h(date('d.m.Y H:i', strtotime($o['ins_dt']))).'</span><span class="sl_b '.$bd[0].'">'.self::h($bd[1]).'</span></div>';
+			$h .= '<div class="sp_h"><span>'.self::h(date('d.m.Y H:i', strtotime($o['ins_dt']))).((string)@$o['rcode'] !== '' ? ' · <small class="sp_rc" title="Чек коды">'.self::h($o['rcode']).'</small>' : '').'</span><span class="sl_b '.$bd[0].'">'.self::h($bd[1]).'</span></div>';
 			$h .= '<div class="sp_meta"><div><small>Кассир</small><b>'.self::h($cs ? trim($cs['name'].' '.$cs['surname']) : '—').'</b></div>'
 				.'<div><small>Клиент</small><b>'.($ph !== '' ? '<span class="fr_phone">'.self::h($ph).'</span>' : '—').'</b></div>'
 				.'<div><small>Төлем</small><b>'.self::h($pm_n[$pm] ?? ($pm ?: '—')).'</b></div></div>';

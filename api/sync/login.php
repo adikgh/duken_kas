@@ -42,4 +42,6 @@
 	// Құрылғы тұзы: кассир PIN-нің хэші (staff.php pin_hash = sha256(salt + ":" + code)), 007 миграциясынан кейін
 	$salt = device_salt(row("SELECT * FROM company_device WHERE id = '$did'"));
 
-	out(['ok' => true, 'token' => $token, 'device_id' => $did, 'company_id' => $company, 'branch_id' => $branch_id, 'salt' => $salt, 'api' => SYNC_API_VER]);
+	require_once __DIR__.'/../../config/stock.php'; require_once __DIR__.'/../../config/rcode.php';
+	$kno = has_col('company_device', 'kassa_no') ? rcode::dev_no($company, $did) : 0; // чек кодындағы касса нөмірі (032)
+	out(['ok' => true, 'kassa_no' => $kno ?: null, 'token' => $token, 'device_id' => $did, 'company_id' => $company, 'branch_id' => $branch_id, 'salt' => $salt, 'api' => SYNC_API_VER]);

@@ -25,6 +25,8 @@
 		'plu_len' => $wc['plu'], 'value' => $wc['type'], 'value_len' => $wc['val']] : null;
 	$branch_out = ['id' => $branch, 'name' => $br['name'], 'address' => $br['address'] ?? null, 'pay_types' => $br['pay_types'] ?? null,
 		'pay_default' => $br['pay_default'] ?? null, 'print_width' => isset($br['print_width']) ? (int)$br['print_width'] : null, 'print_title' => $br['print_title'] ?? null];
+	require_once __DIR__.'/../../config/rcode.php';
+	$branch_out['kassa_no'] = has_col('company_device', 'kassa_no') ? (rcode::dev_no($company, (int)$dev['id']) ?: null) : null; // чек кодындағы осы кассаның нөмірі (032)
 
 	// Чек: компанияның cfg-і, 2+ точкалы компанияда точканың receipt_cfg-і үстіне жазылады (pull.php-дегідей)
 	$rc = table_exists('company_receipt') ? stk::row("SELECT cfg, logo, upd_dt FROM company_receipt WHERE company_id = ?", [$company]) : null;

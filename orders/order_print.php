@@ -46,6 +46,8 @@
 
     // Чек баптауы: админдегі «Чек» беті (company_receipt). Жоқ болса бұрынғы чек.
     require_once "../config/receipt.php";
+    require_once "../config/rcode.php"; require_once "../config/barcode.php";
+    $rc_code = (string)@$cashbox_d['rcode']; $rc_short = rcode::short($rc_code); // чек коды (032): үлкен «№ 07-0042», төменде Code128
     $rc = receipt::get(@$cashbox_d['company_id'], (int)@$cashbox_d['branch_id']); // 2+ точка: тапсырыс точкасының чегі
     $on = function ($k) use ($rc) { return !empty($rc[$k]); };
     $L = function ($k) use ($rc) { return htmlspecialchars((string)$rc[$k]); };
@@ -102,7 +104,7 @@
     <? if ($on('show_number') || $on('show_date') || ($on('show_additional') && $cashbox_d['additional'])): ?>
     <div class="head2">
         <? if ($on('show_number')): // big_number: фудкорт — нөмірмен шақыру үшін өте ірі ?>
-        <div class="number<?=($on('big_number') ? ' num_big' : '')?>"<?=($on('big_number') ? ' style="font-size:'.($pw == 58 ? 44 : 56).'px;line-height:1.05;font-weight:800;text-align:center;width:100%"' : '')?>><?=$branch_d['code']?><?=$cashbox_d['number']?></div>
+        <div class="number<?=($on('big_number') ? ' num_big' : '')?>"<?=($on('big_number') ? ' style="font-size:'.($pw == 58 ? 44 : 56).'px;line-height:1.05;font-weight:800;text-align:center;width:100%"' : '')?>><?=($rc_short !== '' ? '№ '.$rc_short : $branch_d['code'].$cashbox_d['number'])?></div>
         <? if ($on('big_number')): // ұзын нөмір қағаз еніне сыйғанша кішірейеді ?><script>(function (n) { var f0 = parseFloat(n.style.fontSize); function fit() { var f = f0; n.style.fontSize = f + 'px'; while (n.scrollWidth > n.clientWidth && f > 14) { f -= 2; n.style.fontSize = f + 'px'; } } fit(); document.addEventListener('DOMContentLoaded', fit); window.addEventListener('load', fit); window.addEventListener('beforeprint', fit); })(document.currentScript.previousElementSibling)</script><? endif ?>
         <? endif ?>
         <? if ($on('show_date')): ?>
@@ -217,6 +219,10 @@
 
     <? if (trim($rc['footer']) !== ''): ?>
         <div class="rc_foot"><?=nl2br(htmlspecialchars($rc['footer']))?></div>
+    <? endif ?>
+
+    <? if ($rc_short !== ''): // чек коды: сканерлесе касса осы сатылымды ашады (қайта басу, қайтару) ?>
+        <div class="rc_code"><?=bc::svg_any($rc_code, 44, 8)?></div>
     <? endif ?>
 
 </div>
