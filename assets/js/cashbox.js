@@ -193,8 +193,7 @@ $(document).ready(function() {
    function sc_beep(ok) { try { sc_ac = sc_ac || new (window.AudioContext || window.webkitAudioContext)(); var o = sc_ac.createOscillator(), g = sc_ac.createGain(); o.frequency.value = ok ? 1250 : 320; o.type = ok ? 'sine' : 'square'; g.gain.value = .08; o.connect(g); g.connect(sc_ac.destination); o.start(); o.stop(sc_ac.currentTime + (ok ? .08 : .25)) } catch (er) { } }
    function scan_nf(code) {
       sc_beep(false)
-      var adm = $('.hup_search_inp').attr('data-adm')
-      mess(w('Barcode not found', 'Штрихкод табылмады') + ': <b>' + $('<div>').text(code).html() + '</b>' + (adm ? ' · <a href="' + adm + '" target="_blank" rel="noopener">' + w('Add product', 'Тауар қосу') + '</a>' : '') + ' · <a href="#" class="cb_uni">' + w('Sell at a free price', 'Еркін бағамен сату') + '</a>', 'err')
+      mess(w('Barcode not found', 'Штрихкод табылмады') + ': <b>' + $('<div>').text(code).html() + '</b>' + ' · <a href="#" class="cb_padd" data-bc="' + $('<div>').text(code).html() + '">' + w('Add product', 'Тауар қосу') + '</a>' + ' · <a href="#" class="cb_uni">' + w('Sell at a free price', 'Еркін бағамен сату') + '</a>', 'err')
    }
    // Сканерленген тауардың жолы жарық болып, көрінетін жерге айналады
    var sc_flash = 0
@@ -442,6 +441,59 @@ $(document).ready(function() {
          ok: function (v, tab, nm) { perm_post('/cashbox/get.php?cashbox_uni', { oid: oid, price: Math.round(v), name: nm }, cart_refresh) } })
    }
    $('html').on('click', '.cb_uni', function (e) { e.preventDefault(); uni_ask() })
+   // «+ Тауар қосу» (2026-12-09): кассадан жаңа тауар — атауы, бағасы, өлшемі, санаты, штрихкод (сканер не «Жасау»), бастапқы қалдық.
+   // Сақтағанда тауар жасалып (padd::create) себетке қосылады. Өшіру жоқ, PIN жоқ. Тапылмаған штрихкод хабарындағы «Тауар қосу» да осы терезені ашады
+   function padd_ask(bc0) {
+      var oid = $('.hup_search_inp').data('cashbox-id'); if (!oid) return
+      var bar = $('.hup_act'), cats = [], units = []
+      try { cats = JSON.parse(bar.attr('data-cats') || '[]'); units = JSON.parse(bar.attr('data-units') || '[]') } catch (er) { }
+      var cat = $('.hup_rcti_act').attr('data-id') || bar.attr('data-cat') || ''
+      $('.kg_pop').remove()
+      var e = function (s) { return $('<div>').text(s).html() }
+      var p = $('<div class="kg_pop pa_pop" role="dialog" aria-modal="true"><div class="kg_box pa_box"><div class="kg_t">' + e(w('New product', 'Жаңа тауар')) + '</div>'
+         + '<div class="kg_s">' + e(w('Saved to the catalog and added to the cart', 'Тауарлар тізіміне сақталып, себетке қосылады')) + '</div><div class="pa_g">'
+         + '<label class="pa_f pa_w" data-k="name">' + e(w('Name', 'Атауы')) + '<input type="text" name="name" maxlength="120" autocomplete="off"></label>'
+         + '<label class="pa_f" data-k="price">' + e(w('Price', 'Бағасы')) + ', ₸<input type="text" name="price" inputmode="decimal" autocomplete="off"></label>'
+         + '<label class="pa_f" data-k="unit">' + e(w('Unit', 'Өлшемі')) + '<select name="unit"></select></label>'
+         + '<label class="pa_f" data-k="catalog">' + e(w('Category', 'Санаты')) + '<select name="catalog_id"></select></label>'
+         + '<label class="pa_f" data-k="qty">' + e(w('Stock (optional)', 'Қалдығы (міндетті емес)')) + '<input type="text" name="qty" inputmode="decimal" autocomplete="off" placeholder="0"></label>'
+         + '<div class="pa_f pa_w" data-k="barcode">' + e(w('Barcode', 'Штрихкод')) + '<div class="pa_bc"><input type="text" name="barcode" inputmode="numeric" maxlength="32" autocomplete="off" placeholder="' + e(w('Scan or create', 'Сканерлеңіз не жасаңыз')) + '"><button type="button" class="pa_gen">' + e(w('Create', 'Жасау')) + '</button></div></div>'
+         + '</div><div class="pa_err"></div><div class="kg_btns"><button type="button" class="btn btn_cl kg_no">' + e(w('Cancel', 'Болдырмау')) + '</button><button type="button" class="btn kg_ok">' + e(w('Save and add', 'Сақтап, қосу')) + '</button></div></div></div>')
+      $.each(units, function (i, u) { $('<option>').val(u[0]).text(u[1]).appendTo(p.find('[name=unit]')) })
+      $.each(cats, function (i, c) { $('<option>').val(c.id).text(c.n).appendTo(p.find('[name=catalog_id]')) })
+      p.find('[name=catalog_id]').val(String(cat))
+      if (bc0) p.find('[name=barcode]').val(bc0)
+      var err = function (k, t) { p.find('.pa_f').removeClass('pa_bad'); if (k) p.find('.pa_f[data-k=' + k + ']').addClass('pa_bad').find('input,select').trigger('focus'); p.find('.pa_err').text(t || '') }
+      p.on('input', '[name=price],[name=qty]', function () { this.value = this.value.replace(/[^\d.,]/g, '') })
+      p.on('keydown', 'input', function (ev) { if (ev.key == 'Enter') { ev.preventDefault(); ev.stopPropagation(); var f = p.find('input,select'), i = f.index(this); if (i < f.length - 1) f.eq(i + 1).trigger('focus'); else save() } if (ev.key == 'Escape') p.remove() })
+      p.on('click', '.pa_gen', function () { $.post('/cashbox/get.php?cashbox_bcgen', function (d) { d = $.trim(d); if (/^\d{8,14}$/.test(d)) p.find('[name=barcode]').val(d) }) })
+      p.on('click', function (ev) { if (ev.target === this) p.remove() })
+      p.find('.kg_no').on('click', function () { p.remove() })
+      var busy = false, save = function () {
+         if (busy) return
+         var d = { oid: oid }; p.find('input,select').each(function () { d[this.name] = $.trim($(this).val()) })
+         if (d.name.length < 2) return err('name', w('Enter the name', 'Атауын жазыңыз'))
+         if (!(parseFloat(d.price.replace(',', '.')) > 0)) return err('price', w('Enter the price', 'Бағасын жазыңыз'))
+         if (!d.catalog_id) return err('catalog', w('Choose a category', 'Санатын таңдаңыз'))
+         busy = true; p.find('.kg_ok').addClass('btn_dis')
+         $.ajax({ url: '/cashbox/get.php?cashbox_padd', type: 'POST', dataType: 'json', data: d }).done(function (r) {
+            busy = false; p.find('.kg_ok').removeClass('btn_dis')
+            if (!r || !r.ok) {
+               var m = { name: ['name', w('Enter the name', 'Атауын жазыңыз')], price: ['price', w('Wrong price', 'Баға қате')], unit: ['unit', w('Wrong unit', 'Өлшем қате')], catalog: ['catalog', w('Choose a category', 'Санатын таңдаңыз')],
+                  barcode: ['barcode', w('Wrong barcode', 'Штрихкод қате')], dup_barcode: ['barcode', w('This barcode belongs to', 'Бұл штрихкод тауарда бар') + ': ' + ((r && r.product_name) || '')] }
+               var x = m[r && r.error] || ['', w('Error, try again', 'Қате, қайта көріңіз')]; return err(x[0], x[1])
+            }
+            p.remove(); sc_beep(true); mess(w('Product added', 'Тауар қосылды') + ': <b>' + e(d.name) + '</b>')
+            var add = function (kg) { $.post('/cashbox/get.php?cashbox_add', $.extend({ id: r.id, oid: oid }, kg ? { kg: kg } : {}), function (x) { if ($.trim(x) == 'yes') { sc_flash = r.id; cart_refresh() } }) }
+            if (r.frac) kg_ask(d.name, Math.round(parseFloat(d.price.replace(',', '.'))), '', add, r.u); else add()
+            $('.hup_rcti_act').trigger('click') // жаңа тауар тізімде де көрінсін
+         }).fail(function () { busy = false; p.find('.kg_ok').removeClass('btn_dis'); err('', w('Connection lost', 'Байланыс үзілді')) })
+      }
+      p.find('.kg_ok').on('click', save)
+      $('body').append(p); setTimeout(function () { p.find(bc0 ? '[name=name]' : '[name=name]').trigger('focus') }, 30)
+   }
+   window.padd_ask = padd_ask
+   $('html').on('click', '.cb_padd', function (e) { e.preventDefault(); padd_ask($(this).attr('data-bc') || '') })
 
    // Жол бағасы / жеңілдігі: бағаны басқанда нампад (баға — рұқсат «price», жеңілдік — «discount»)
    $('html').on('click', '.cb_pr_ed', function () {

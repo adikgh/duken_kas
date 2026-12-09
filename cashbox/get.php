@@ -178,6 +178,26 @@
    // Әмбебап тауар (2026-12-09): базада жоқ тауарды атауы мен бағасын қолмен жазып сату. Рұқсат «price» (жоқ болса PIN).
    // Жасырын тауар жасалады (product.arh = 2): админ тізімінде, кассада, складта көрінбейді, чек пен есепте атауымен шығады.
    // Жауап: yes:<тауар id> | val | perm | pin_bad | pin_lock | paid | locked | none
+	// «+ Тауар қосу» (кассадан, 2026-12-09): жаңа тауар → padd::create (API product_add.php-мен бір функция), сосын себетке қосылады (JS).
+	// Кассаға кіретін кез келген лауазым, PIN-сіз; кассадан өшіру жоқ. Бастапқы қалдық берілсе — точканың складына оприходование.
+	if(isset($_GET['cashbox_padd'])) {
+      header('Content-Type: application/json; charset=utf-8');
+      $oid = (int)@$_POST['oid'];
+      if ($g = cart_guard($oid)) exit(json_encode(['ok' => false, 'error' => $g]));
+      require_once "../config/padd.php";
+      $r = padd::create($company, ['name' => @$_POST['name'], 'price' => @$_POST['price'], 'unit' => (string)@$_POST['unit'], 'catalog_id' => @$_POST['catalog_id'], 'barcode' => @$_POST['barcode']]);
+      if (!$r['ok']) exit(json_encode($r, JSON_UNESCAPED_UNICODE));
+      $qty = round((float)str_replace([',', ' '], ['.', ''], (string)@$_POST['qty']), 3);
+      if ($qty > 0 && $qty <= 1000000) {
+         $o = stk::row("select branch_id from retail_orders where id = ?", [$oid]);
+         $wh = stk::wh_default($company, (int)@$o['branch_id'] ?: (int)$branch);
+         if ($wh) stk::move($company, $wh, $r['id'], $qty, 'oprih', 0, null, null, (int)$user_id);
+      }
+      $p = stk::row("select unit from product where id = ?", [$r['id']]);
+      exit(json_encode(['ok' => true, 'id' => $r['id'], 'barcode' => $r['barcode'], 'frac' => un::frac(@$p['unit']), 'u' => un::lbl(@$p['unit'])], JSON_UNESCAPED_UNICODE));
+	}
+	if(isset($_GET['cashbox_bcgen'])) { require_once "../config/padd.php"; exit(bc::gen($company)); }
+
 	if(isset($_GET['cashbox_uni'])) {
       require_once "../config/perm.php";
       $oid = (int)@$_POST['oid'];

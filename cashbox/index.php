@@ -127,13 +127,13 @@
 						while ($hq && ($hr = mysqli_fetch_assoc($hq))) { $hn = trim(preg_replace('/\s+/u', ' ', strip_tags((string)($lang == 'ru' && $hr['name_ru'] ? $hr['name_ru'] : $hr['name_kz'])))); if ($hn !== '') $hints[] = $hn; }
 					?>
 					<input type="search" class="hup_search_inp" placeholder="<?=t::w('Search products', 'Тауар іздеу (атауы немесе бағасы бойынша)...')?>" data-hint-pre="<?=htmlspecialchars(t::w('Search hint prefix', 'Іздеу:'))?>" data-hints="<?=htmlspecialchars(json_encode($hints, JSON_UNESCAPED_UNICODE))?>" autocomplete="off" data-cashbox-id="<?=$cashbox_id?>"<? require_once __DIR__.'/../config/perm.php'; if (perm::has($company, $user_id, 'delete')): // табылмаған штрихкод: директорға «Тауар қосу» ?> data-adm="<?=(preg_match('~gprog\.kz$~i', (string)@$_SERVER['HTTP_HOST']) ? '//admd.gprog.kz' : '//adm.duken.c')?>/products/add/"<? endif ?>>
-					<div class="hup_search_clear dsp_n"><i class="fal fa-times"></i></div><button type="button" class="hup_uni cb_uni" title="<?=t::w('Free price: item not in the list', 'Еркін баға: тізімде жоқ тауар')?>" aria-label="<?=t::w('Free price', 'Еркін баға')?>"><i class="far fa-plus"></i><span><?=t::w('Free price', 'Еркін баға')?></span></button><button type="button" class="hup_kb" data-kb-for=".hup_search_inp" title="<?=t::w('On-screen keyboard', 'Экрандағы пернетақта')?>" aria-label="<?=t::w('On-screen keyboard', 'Экрандағы пернетақта')?>"><i class="far fa-keyboard"></i></button>
+					<div class="hup_search_clear dsp_n"><i class="fal fa-times"></i></div><button type="button" class="hup_kb" data-kb-for=".hup_search_inp" title="<?=t::w('On-screen keyboard', 'Экрандағы пернетақта')?>" aria-label="<?=t::w('On-screen keyboard', 'Экрандағы пернетақта')?>"><i class="far fa-keyboard"></i></button>
 				</div>
 				<div class="">
 					<div class="hup_rct">
 						<? $catalog = db::query("select * from product_catalog where company_id = '$company' and type = 'main' and arh is null".bmenu::sql()." order by ".bmenu::cat_order()); ?>
 						<? while ($catalog_d = mysqli_fetch_assoc($catalog)): ?>
-							<? if ($catalog_d['id'] == $catalog_id) $cc_act = $catalog_d['color']; ?>
+							<? if ($catalog_d['id'] == $catalog_id) $cc_act = $catalog_d['color']; $cats_all[] = ['id' => (int)$catalog_d['id'], 'n' => (string)$catalog_d['name_'.$lang]]; ?>
 							<? $pc = preg_match('/^#([0-9a-f]{3}|[0-9a-f]{6})$/i', (string)$catalog_d['color']) ? $catalog_d['color'] : '#698cc8'; if (strlen($pc) == 4) $pc = '#'.$pc[1].$pc[1].$pc[2].$pc[2].$pc[3].$pc[3]; $pcr = implode(',', array_map('hexdec', str_split(substr($pc, 1), 2))); ?>
 							<div class="hup_rcti catalog_ubd <?=($catalog_d['id']==$catalog_id?'hup_rcti_act':'')?>" data-cashbox-id="<?=$cashbox_id?>" data-id="<?=$catalog_d['id']?>" style="--pc:<?=$pc?>;--pcr:<?=$pcr?>"><?=htmlspecialchars((string)$catalog_d['name_'.$lang])?></div>
 						<? endwhile ?>
@@ -151,6 +151,11 @@
 						<? endwhile ?>
 					</div>
 				</div>
+				<? // Төменгі әрекет жолағы (2026-12-09): тауарлар астында әрдайым көрінеді, тауарлармен бірге жылжымайды. Кейін басқа әрекет те қосуға болады ?>
+				<nav class="hup_act" aria-label="<?=t::w('Kassa actions', 'Касса әрекеттері')?>" data-cats="<?=htmlspecialchars(json_encode($cats_all ?? [], JSON_UNESCAPED_UNICODE))?>" data-cat="<?=(int)$catalog_id?>" data-units="<?=htmlspecialchars(json_encode(array_map(fn($k, $r) => [$k, $r[1]], array_keys(un::LIST), un::LIST), JSON_UNESCAPED_UNICODE))?>">
+					<button type="button" class="hup_act_b cb_padd"><i class="far fa-plus"></i><span><?=t::w('Add product btn', 'Тауар қосу')?></span></button>
+					<button type="button" class="hup_act_b cb_uni"><b class="hup_act_t">₸</b><span><?=t::w('Free price', 'Еркін баға')?></span></button>
+				</nav>
 			</div>
 <? endif ?>
 
