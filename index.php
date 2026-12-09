@@ -183,7 +183,7 @@
 
 			<? endif ?>
 
-			<div class="ps_made"><a class="gprog_bl gp_made" href="https://gprog.kz" target="_blank" rel="noopener"><span>#gprog-та</span><span class="gprog_heart"><i class="fas fa-heart"></i></span><span>жасалған</span></a></div>
+			<div class="ps_made"><a class="gprog_bl gp_made" href="https://gprog.kz" target="_blank" rel="noopener"><span><?=t::w('Made at gprog (before heart)', '#gprog-та')?></span><span class="gprog_heart"><i class="fas fa-heart"></i></span><span><?=t::w('Made at gprog (after heart)', 'жасалған')?></span></a></div>
 		</main>
 	</div>
 

@@ -10,7 +10,7 @@
 		public static function m($v) { return or_money($v); }
 		// Сан: 1,2 / 3
 		public static function n($v, $d = 3) { return str_replace('.', ',', rtrim(rtrim(number_format((float)$v, $d, '.', ''), '0'), '.')) ?: '0'; }
-		public static function pm_names() { return ['cash' => 'Қолма-қол', 'qr' => 'Kaspi QR', 'transfer' => 'Карта / аударым', 'mixed' => 'Аралас', 'mix' => 'Аралас', 'red' => 'RED', 'unpaid' => 'Төленбеген', 'debt' => 'Қарыз']; }
+		public static function pm_names() { return ['cash' => t::w('Cash', 'Қолма-қол'), 'qr' => 'Kaspi QR', 'transfer' => t::w('Card / transfer', 'Карта / аударым'), 'mixed' => t::w('Mixed', 'Аралас'), 'mix' => t::w('Mixed', 'Аралас'), 'red' => 'RED', 'unpaid' => t::w('Unpaid', 'Төленбеген'), 'debt' => t::w('Debt', 'Қарыз')]; }
 
 		// Жұмыс күні (06:00-ден): бүгінгі күн
 		public static function today() { return date('Y-m-d', time() - 6 * 3600); }
@@ -83,13 +83,13 @@
 
 		// Бір ғана белгі: қалдырылған / бас тарту / қайтарылды / жартылай қайтарылды / төленбеген / сатылды
 		public static function badge($o, $rt, $has_open) {
-			if (self::is_open($o)) return ['sl_b_w', 'Қалдырылған'];
-			if ((int)$o['order_status'] == 5) return ['sl_b_r', 'Бас тарту'];
+			if (self::is_open($o)) return ['sl_b_w', t::w('Held', 'Қалдырылған')];
+			if ((int)$o['order_status'] == 5) return ['sl_b_r', t::w('Refused', 'Бас тарту')];
 			$rs = or_ret_state($rt, $o['total'], $has_open);
 			if ($rs == 2) return ['sl_b_r', or_ret_name(2)];
 			if ($rs == 1) return ['sl_b_p', or_ret_name(1)];
-			if ((string)$o['payment_method'] === 'unpaid') return ['sl_b_d', 'Төленбеген'];
-			return ['sl_b_ok', 'Сатылды'];
+			if ((string)$o['payment_method'] === 'unpaid') return ['sl_b_d', t::w('Unpaid', 'Төленбеген')];
+			return ['sl_b_ok', t::w('Sold', 'Сатылды')];
 		}
 
 		// Қайтаруға бола ма: рұқсат (роль), төленген, бас тартылмаған, қайтарылмаған жолы бар
@@ -115,26 +115,26 @@
 			$nx = $f['d2'] < self::today();
 			$h = '<form class="sl_f" method="get" action="">';
 			foreach ($base as $k => $v) if (!in_array($k, ['d1', 'd2', 'cashier', 'q'], true)) $h .= '<input type="hidden" name="'.self::h($k).'" value="'.self::h($v).'">';
-			$h .= '<div class="sl_dt_box"><a class="sl_dn" href="'.$u($sh(-$days)).'" title="Алдыңғы" aria-label="Алдыңғы кезең"><i class="far fa-angle-left"></i></a>'
-				.'<div class="bdr sl_per" data-submit><input type="date" name="d1" value="'.self::h($f['d1']).'" aria-label="Бастап"><input type="date" name="d2" value="'.self::h($f['d2']).'" aria-label="Дейін"></div>'
-				.($nx ? '<a class="sl_dn" href="'.$u($sh('+'.$days)).'" title="Келесі" aria-label="Келесі кезең"><i class="far fa-angle-right"></i></a>' : '<span class="sl_dn sl_dn_off"><i class="far fa-angle-right"></i></span>').'</div>';
+			$h .= '<div class="sl_dt_box"><a class="sl_dn" href="'.$u($sh(-$days)).'" title="'.self::h(t::w('Previous', 'Алдыңғы')).'" aria-label="'.self::h(t::w('Previous period', 'Алдыңғы кезең')).'"><i class="far fa-angle-left"></i></a>'
+				.'<div class="bdr sl_per" data-submit><input type="date" name="d1" value="'.self::h($f['d1']).'" aria-label="'.self::h(t::w('From', 'Бастап')).'"><input type="date" name="d2" value="'.self::h($f['d2']).'" aria-label="'.self::h(t::w('To', 'Дейін')).'"></div>'
+				.($nx ? '<a class="sl_dn" href="'.$u($sh('+'.$days)).'" title="'.self::h(t::w('Next (date)', 'Келесі')).'" aria-label="'.self::h(t::w('Next period', 'Келесі кезең')).'"><i class="far fa-angle-right"></i></a>' : '<span class="sl_dn sl_dn_off"><i class="far fa-angle-right"></i></span>').'</div>';
 			$ret = in_array($f['ss'], ['ret', 'returned', 'partial'], true);
-			$h .= '<a class="sl_tg'.($ret ? ' sl_tg_act' : '').'" href="'.$u(['ss' => $ret ? '' : 'ret']).'"><i class="fal fa-undo"></i> Қайтарулар</a>';
-			$h .= '<a class="sl_tg sl_tg_r'.($f['ss'] == 'debt' ? ' sl_tg_act' : '').'" href="'.$u(['ss' => $f['ss'] == 'debt' ? '' : 'debt']).'"><i class="fal fa-wallet"></i> Қарыз</a>';
-			$pms = ['' => ['fa-th-large', 'Барлығы'], 'cash' => ['fa-money-bill-wave', 'Қолма-қол'], 'qr' => ['fa-qrcode', 'Kaspi QR'], 'transfer' => ['fa-credit-card', 'Карта'], 'mixed' => ['fa-layer-group', 'Аралас']];
+			$h .= '<a class="sl_tg'.($ret ? ' sl_tg_act' : '').'" href="'.$u(['ss' => $ret ? '' : 'ret']).'"><i class="fal fa-undo"></i> '.t::h('Returns', 'Қайтарулар').'</a>';
+			$h .= '<a class="sl_tg sl_tg_r'.($f['ss'] == 'debt' ? ' sl_tg_act' : '').'" href="'.$u(['ss' => $f['ss'] == 'debt' ? '' : 'debt']).'"><i class="fal fa-wallet"></i> '.t::h('Debt', 'Қарыз').'</a>';
+			$pms = ['' => ['fa-th-large', t::w('All', 'Барлығы')], 'cash' => ['fa-money-bill-wave', t::w('Cash', 'Қолма-қол')], 'qr' => ['fa-qrcode', 'Kaspi QR'], 'transfer' => ['fa-credit-card', t::w('Card', 'Карта')], 'mixed' => ['fa-layer-group', t::w('Mixed', 'Аралас')]];
 			$pi = array_search($f['pm'], array_keys($pms), true);
-			$h .= '<div class="sl_seg" style="--i:'.(int)($pi === false ? 0 : $pi).'" role="group" aria-label="Төлем түрі"><span class="sl_seg_sl"'.($pi === false ? ' hidden' : '').'></span>';
+			$h .= '<div class="sl_seg" style="--i:'.(int)($pi === false ? 0 : $pi).'" role="group" aria-label="'.self::h(t::w('Payment type', 'Төлем түрі')).'"><span class="sl_seg_sl"'.($pi === false ? ' hidden' : '').'></span>';
 			foreach ($pms as $k => $p) $h .= '<a class="sl_seg_i'.((string)$f['pm'] === (string)$k ? ' sl_seg_act' : '').'" href="'.$u(['pm' => $k]).'" data-tip="'.self::h($p[1]).'" aria-label="'.self::h($p[1]).'"><i class="fal '.$p[0].'" aria-hidden="true"></i></a>';
 			$h .= '</div>';
-			$h .= '<select name="cashier" class="sl_sel" aria-label="Кассир"><option value="">Кассир: барлығы</option>';
+			$h .= '<select name="cashier" class="sl_sel" aria-label="'.self::h(t::w('Cashier', 'Кассир')).'"><option value="">'.self::h(t::w('Cashier: all', 'Кассир: барлығы')).'</option>';
 			foreach ($cashiers as $k => $n) $h .= '<option value="'.(int)$k.'"'.((int)$f['cashier'] === (int)$k ? ' selected' : '').'>'.self::h($n).'</option>';
 			$h .= '</select>';
 			$on = $f['cashier'] || $f['pm'] || $f['ss'] || (string)$f['q'] !== '' || $f['d1'] !== self::today() || $f['d2'] !== self::today();
-			if ($on) $h .= '<a class="sl_rs" href="?'.self::h(http_build_query(array_filter($hidden, function ($v) { return (string)$v !== '' && (string)$v !== '0'; }))).'" title="Сүзгіні тазалау"><i class="far fa-times"></i><span>Тазалау</span></a>';
-			if ($view) $h .= '<div class="sl_seg sl_vw" style="--i:'.($view == 'card' ? 1 : 0).'" role="group" aria-label="Көрініс"><span class="sl_seg_sl"></span>'
-				.'<button type="button" class="sl_seg_i sl_vw_i'.($view == 'list' ? ' sl_seg_act' : '').'" data-v="list" data-tip="Тізім" aria-label="Тізім"><i class="far fa-list" aria-hidden="true"></i></button>'
-				.'<button type="button" class="sl_seg_i sl_vw_i'.($view == 'card' ? ' sl_seg_act' : '').'" data-v="card" data-tip="Карточка" aria-label="Карточка"><i class="far fa-th-large" aria-hidden="true"></i></button></div>';
-			$h .= '<label class="sl_q"><button type="submit" class="sl_qb" aria-label="Іздеу"><i class="far fa-search"></i></button><input type="search" name="q" value="'.self::h($f['q']).'" placeholder="Чек, телефон" aria-label="Чек № не телефон"></label>';
+			if ($on) $h .= '<a class="sl_rs" href="?'.self::h(http_build_query(array_filter($hidden, function ($v) { return (string)$v !== '' && (string)$v !== '0'; }))).'" title="'.self::h(t::w('Clear filter', 'Сүзгіні тазалау')).'"><i class="far fa-times"></i><span>'.self::h(t::w('Clear', 'Тазалау')).'</span></a>';
+			if ($view) $h .= '<div class="sl_seg sl_vw" style="--i:'.($view == 'card' ? 1 : 0).'" role="group" aria-label="'.self::h(t::w('View', 'Көрініс')).'"><span class="sl_seg_sl"></span>'
+				.'<button type="button" class="sl_seg_i sl_vw_i'.($view == 'list' ? ' sl_seg_act' : '').'" data-v="list" data-tip="'.self::h(t::w('List', 'Тізім')).'" aria-label="'.self::h(t::w('List', 'Тізім')).'"><i class="far fa-list" aria-hidden="true"></i></button>'
+				.'<button type="button" class="sl_seg_i sl_vw_i'.($view == 'card' ? ' sl_seg_act' : '').'" data-v="card" data-tip="'.self::h(t::w('Card view', 'Карточка')).'" aria-label="'.self::h(t::w('Card view', 'Карточка')).'"><i class="far fa-th-large" aria-hidden="true"></i></button></div>';
+			$h .= '<label class="sl_q"><button type="submit" class="sl_qb" aria-label="'.self::h(t::w('c2 Search', 'Іздеу')).'"><i class="far fa-search"></i></button><input type="search" name="q" value="'.self::h($f['q']).'" placeholder="'.self::h(t::w('Receipt, phone', 'Чек, телефон')).'" aria-label="'.self::h(t::w('Receipt No. or phone', 'Чек № не телефон')).'"></label>';
 			$h .= '</form>';
 			return $h;
 		}
@@ -147,15 +147,15 @@
 
 		// Кесте. $d — load() нәтижесі, $cashiers — [id => ат]
 		public static function table(array $d, array $cashiers) {
-			$pm_n = self::pm_names(); $pm_short = ['cash' => 'Қолма-қол', 'qr' => 'Kaspi QR', 'transfer' => 'Карта'];
-			$h = '<div class="sl_tw"><table class="sl_t"><thead><tr><th>№</th><th>Күні</th><th>Кассир</th><th>Клиент</th><th>Төлем</th><th class="sl_r">Саны</th><th class="sl_r">Сома</th><th>Күйі</th><th class="sl_act"></th></tr></thead><tbody>';
+			$pm_n = self::pm_names(); $pm_short = ['cash' => t::w('Cash', 'Қолма-қол'), 'qr' => 'Kaspi QR', 'transfer' => t::w('Card', 'Карта')];
+			$h = '<div class="sl_tw"><table class="sl_t"><thead><tr><th>№</th><th>'.t::h('Date', 'Күні').'</th><th>'.t::h('Cashier', 'Кассир').'</th><th>'.t::h('Client', 'Клиент').'</th><th>'.t::h('Payment', 'Төлем').'</th><th class="sl_r">'.t::h('Qty', 'Саны').'</th><th class="sl_r">'.t::h('Amount', 'Сома').'</th><th>'.t::h('State', 'Күйі').'</th><th class="sl_act"></th></tr></thead><tbody>';
 			foreach ($d['rows'] as $o) {
 				$id = (int)$o['id']; $draft = $o['number'] === null || $o['number'] === ''; $rt = (int)@$d['ret'][$id]['t']; $ho = isset($d['open'][$id]);
 				$bd = self::badge($o, $rt, $ho);
 				$pm = (string)$o['payment_method'];
 				if ($pm == 'mixed' || $pm == 'mix') { $pp = []; foreach ($pm_short as $k => $n) if ((int)@$o['pay_'.$k] > 0) $pp[] = $n.' '.self::m($o['pay_'.$k]); $pm_t = implode(' · ', $pp); }
 				else $pm_t = $pm_n[$pm] ?? $pm;
-				if ((int)$o['debt_sum'] > 0 && $pm != 'debt') $pm_t = trim($pm_t.' · Қарыз '.self::m($o['debt_sum']), ' ·');
+				if ((int)$o['debt_sum'] > 0 && $pm != 'debt') $pm_t = trim($pm_t.' · '.t::w('Debt', 'Қарыз').' '.self::m($o['debt_sum']), ' ·');
 				$ph = trim((string)$o['phone']);
 				$h .= '<tr class="sl_row_o" data-oid="'.$id.'" tabindex="0">'
 					.'<td class="sl_n">'.($draft ? '<i class="fal fa-pen"></i>' : self::h(self::nlbl($o))).'</td>'
@@ -167,8 +167,8 @@
 					.'<td class="sl_r sl_sum">'.self::m($o['total']).'</td>'
 					.'<td><span class="sl_b '.$bd[0].'">'.self::h($bd[1]).'</span></td>'
 					.'<td class="sl_act"><span class="sl_acts">'
-					.($draft ? '<span class="sl_a sl_a_off"></span>' : '<a class="sl_a" href="/orders/order_print.php?orderID='.$id.'" target="_blank" rel="noopener" title="Чекті басу"><i class="far fa-print"></i></a>')
-					.(self::can_return($o, $ho) ? '<a class="sl_a" href="'.self::h(SL_RETURN_URL.$id).'"'.self::tg().' title="Қайтару"><i class="far fa-undo"></i></a>' : '<span class="sl_a sl_a_off"></span>')
+					.($draft ? '<span class="sl_a sl_a_off"></span>' : '<a class="sl_a" href="/orders/order_print.php?orderID='.$id.'" target="_blank" rel="noopener" title="'.t::h('Print the receipt', 'Чекті басу').'"><i class="far fa-print"></i></a>')
+					.(self::can_return($o, $ho) ? '<a class="sl_a" href="'.self::h(SL_RETURN_URL.$id).'"'.self::tg().' title="'.t::h('Return', 'Қайтару').'"><i class="far fa-undo"></i></a>' : '<span class="sl_a sl_a_off"></span>')
 					.'</span></td></tr>';
 			}
 			return $h.'</tbody></table></div>';
@@ -177,7 +177,7 @@
 		// Ақпарат панелінің мазмұны (оң жақ панель). Тапсырыс таба алмаса — бос жол
 		public static function panel($id, $company) {
 			$o = stk::row("select * from retail_orders where id = ? and company_id = ?", [(int)$id, (int)$company]);
-			if (!$o) return '<p class="sp_empty">Табылмады</p>';
+			if (!$o) return '<p class="sp_empty">'.t::h('Not found', 'Табылмады').'</p>';
 			$id = (int)$o['id']; $pm_n = self::pm_names();
 			$lines = stk::all("select op.*, coalesce(nullif(p.name_kz, ''), p.name_ru) pname, p.unit punit from retail_orders_products op left join product p on p.id = op.product_id where op.order_id = ? order by op.id", [$id]);
 			$cs = $o['user_id'] ? stk::row("select name, surname from user where id = ?", [(int)$o['user_id']]) : null;
@@ -192,47 +192,47 @@
 			$ho = (bool)stk::row("select 1 x from retail_orders_products op where op.order_id = ? and op.quantity - ifnull((select sum(ri.qty) from retail_return_item ri where ri.order_product_id = op.id), 0) > 0.0001 limit 1", [$id]);
 			$bd = self::badge($o, $rt, $ho);
 			$items_sum = 0; foreach ($lines as $l) $items_sum += (int)$l['price'] * (int)$l['quantity'];
-			$num = self::is_open($o) && ($o['number'] === null || $o['number'] === '') ? 'Сақталмаған' : '№ '.self::nlbl($o);
+			$num = self::is_open($o) && ($o['number'] === null || $o['number'] === '') ? t::w('Not saved', 'Сақталмаған') : '№ '.self::nlbl($o);
 			$ph = trim((string)$o['phone']);
 			$pm = (string)$o['payment_method'];
 
 			$h = '<div class="sp" data-id="'.$id.'" data-title="'.self::h($num).'">';
-			$h .= '<div class="sp_h"><span>'.self::h(date('d.m.Y H:i', strtotime($o['ins_dt']))).((string)@$o['rcode'] !== '' ? ' · <small class="sp_rc" title="Чек коды">'.self::h($o['rcode']).'</small>' : '').'</span><span class="sl_b '.$bd[0].'">'.self::h($bd[1]).'</span></div>';
-			$h .= '<div class="sp_meta"><div><small>Кассир</small><b>'.self::h($cs ? trim($cs['name'].' '.$cs['surname']) : '—').'</b></div>'
-				.'<div><small>Клиент</small><b>'.($ph !== '' ? '<span class="fr_phone">'.self::h($ph).'</span>' : '—').'</b></div>'
-				.'<div><small>Төлем</small><b>'.self::h($pm_n[$pm] ?? ($pm ?: '—')).'</b></div></div>';
-			$h .= '<div class="sp_sec">Чек</div><div class="sp_lines">';
+			$h .= '<div class="sp_h"><span>'.self::h(date('d.m.Y H:i', strtotime($o['ins_dt']))).((string)@$o['rcode'] !== '' ? ' · <small class="sp_rc" title="'.t::h('Receipt code', 'Чек коды').'">'.self::h($o['rcode']).'</small>' : '').'</span><span class="sl_b '.$bd[0].'">'.self::h($bd[1]).'</span></div>';
+			$h .= '<div class="sp_meta"><div><small>'.t::h('Cashier', 'Кассир').'</small><b>'.self::h($cs ? trim($cs['name'].' '.$cs['surname']) : '—').'</b></div>'
+				.'<div><small>'.t::h('Client', 'Клиент').'</small><b>'.($ph !== '' ? '<span class="fr_phone">'.self::h($ph).'</span>' : '—').'</b></div>'
+				.'<div><small>'.t::h('Payment', 'Төлем').'</small><b>'.self::h($pm_n[$pm] ?? ($pm ?: '—')).'</b></div></div>';
+			$h .= '<div class="sp_sec">'.t::h('Receipt', 'Чек').'</div><div class="sp_lines">';
 			foreach ($lines as $l) {
 				$kg = (float)$l['weight'] > 0; $sum = (int)$l['price'] * (int)$l['quantity'];
 				$ul = $kg ? un::lbl(un::frac(@$l['punit']) ? $l['punit'] : 'kg') : ''; $q = $kg ? self::n($l['weight']).' '.$ul : (int)$l['quantity'];
 				$unit = $kg ? (int)round($l['price'] / (float)$l['weight']) : (int)$l['price'];
 				$h .= '<div class="sp_l"><div class="sp_ln">'.self::h($l['pname'] ?: '#'.(int)$l['product_id']).'<small>'.$q.' × '.self::m($unit).($kg ? ' / '.$ul : '').'</small></div><div class="sp_ls">'.self::m($sum).'</div></div>';
 			}
-			if (!$lines) $h .= '<div class="sp_empty">Тауар жоқ</div>';
+			if (!$lines) $h .= '<div class="sp_empty">'.t::h('No products', 'Тауар жоқ').'</div>';
 			$h .= '</div><div class="sp_tot">'.or_tot_html(or_tot($o, $items_sum, $rt)).'</div>';
-			if ((int)$o['debt_sum'] > 0) $h .= '<div class="sp_note">Қарызға берілген сома: <b>'.self::m($o['debt_sum']).'</b></div>';
-			if ((int)$o['order_status'] == 5 && trim((string)$o['refuse_reason']) !== '') $h .= '<div class="sp_note">Бас тарту себебі: <b>'.self::h($o['refuse_reason']).'</b></div>';
+			if ((int)$o['debt_sum'] > 0) $h .= '<div class="sp_note">'.t::h('Amount given on credit', 'Қарызға берілген сома').': <b>'.self::m($o['debt_sum']).'</b></div>';
+			if ((int)$o['order_status'] == 5 && trim((string)$o['refuse_reason']) !== '') $h .= '<div class="sp_note">'.t::h('Cancellation reason', 'Бас тарту себебі').': <b>'.self::h($o['refuse_reason']).'</b></div>';
 			if ($rets) {
-				$h .= '<div class="sp_sec">Қайтарулар</div>';
+				$h .= '<div class="sp_sec">'.t::h('Returns', 'Қайтарулар').'</div>';
 				foreach ($rets as $r) {
 					$h .= '<div class="sp_ret"><div class="sp_rh"><b>№'.(int)$r['number'].'</b><span>'.self::h(date('d.m.Y H:i', strtotime($r['ins_dt']))).'</span><b class="sp_rs">−'.self::m($r['total']).'</b></div>';
 					foreach ((array)@$ritems[(int)$r['id']] as $ri) $h .= '<div class="sp_ri"><span>'.self::h($ri['pname']).' × '.($ri['kg'] !== null ? self::n($ri['kg']).' '.un::lbl(un::frac(@$ri['punit']) ? $ri['punit'] : 'kg') : self::n($ri['qty'], 4)).'</span><span>'.self::m($ri['sum']).'</span></div>';
-					$h .= '<div class="sp_rm">'.self::h($pm_n[$r['method']] ?? $r['method']).' · қайтарылды '.self::m($r['refund_sum']).((int)$r['debt_off'] ? ' · қарыздан '.self::m($r['debt_off']) : '').($r['uname'] ? ' · '.self::h($r['uname']) : '').(trim((string)$r['reason']) !== '' ? ' · '.self::h($r['reason']) : '').'</div></div>';
+					$h .= '<div class="sp_rm">'.self::h($pm_n[$r['method']] ?? $r['method']).' · '.sprintf(t::h('returned %s', 'қайтарылды %s'), self::m($r['refund_sum'])).((int)$r['debt_off'] ? ' · '.sprintf(t::h('from debt %s', 'қарыздан %s'), self::m($r['debt_off'])) : '').($r['uname'] ? ' · '.self::h($r['uname']) : '').(trim((string)$r['reason']) !== '' ? ' · '.self::h($r['reason']) : '').'</div></div>';
 				}
 			}
 			$h .= '<div class="sp_act">';
-			if (!self::is_open($o)) $h .= '<a class="btn btn_cl" href="/orders/order_print.php?orderID='.$id.'" target="_blank" rel="noopener"><i class="far fa-print"></i> Чекті басу</a>';
-			if (self::can_return($o, $ho)) $h .= '<a class="btn" href="'.self::h(SL_RETURN_URL.$id).'"'.self::tg().'><i class="far fa-undo"></i> Қайтару</a>';
+			if (!self::is_open($o)) $h .= '<a class="btn btn_cl" href="/orders/order_print.php?orderID='.$id.'" target="_blank" rel="noopener"><i class="far fa-print"></i> '.t::h('Print the receipt', 'Чекті басу').'</a>';
+			if (self::can_return($o, $ho)) $h .= '<a class="btn" href="'.self::h(SL_RETURN_URL.$id).'"'.self::tg().'><i class="far fa-undo"></i> '.t::h('Return', 'Қайтару').'</a>';
 			$h .= '</div>';
 			if (SL_CAN_PAY && $pm === 'unpaid' && (int)$o['paid'] && (int)$o['order_status'] != 5) {
-				$h .= '<div class="sp_sec">Төледі</div><div class="sp_pay" data-id="'.$id.'">'
-					.'<button type="button" class="btn btn_cl sp_pm" data-m="cash">Қолма-қол</button><button type="button" class="btn btn_cl sp_pm" data-m="qr">Kaspi QR</button><button type="button" class="btn btn_cl sp_pm" data-m="transfer">Карта / аударым</button></div>';
+				$h .= '<div class="sp_sec">'.t::h('Mark paid', 'Төледі').'</div><div class="sp_pay" data-id="'.$id.'">'
+					.'<button type="button" class="btn btn_cl sp_pm" data-m="cash">'.t::h('Cash', 'Қолма-қол').'</button><button type="button" class="btn btn_cl sp_pm" data-m="qr">Kaspi QR</button><button type="button" class="btn btn_cl sp_pm" data-m="transfer">'.t::h('Card / transfer', 'Карта / аударым').'</button></div>';
 			}
 			return $h.'</div>';
 		}
 
 		// Бет қабығы: панелдің бос қаңқасы (Berik pop_bl / pop_bl2 компоненті)
 		public static function shell() {
-			return '<div class="pop_bl pop_bl2 sl_pop" role="dialog" aria-modal="true"><div class="pop_bl_a sl_pop_x"></div><div class="pop_bl_c"><div class="head_c"><h4 class="sl_pt"></h4><div class="btn btn_dd sl_pop_x" title="Жабу"><i class="fal fa-times"></i></div></div><div class="pop_bl_cl sl_pc"></div></div></div>';
+			return '<div class="pop_bl pop_bl2 sl_pop" role="dialog" aria-modal="true"><div class="pop_bl_a sl_pop_x"></div><div class="pop_bl_c"><div class="head_c"><h4 class="sl_pt"></h4><div class="btn btn_dd sl_pop_x" title="'.t::h('Close', 'Жабу').'"><i class="fal fa-times"></i></div></div><div class="pop_bl_cl sl_pc"></div></div></div>';
 		}
 	}

@@ -6,6 +6,8 @@
 
 	class shl {
 		const CATS = ['Инкассация', 'Шығын', 'Жалақы', 'Басқа'];
+		// Санат базада қазақша сақталады (CATS), экранда — интерфейс тілімен
+		public static function cat_name($c) { $k = ['Инкассация' => 'Cash category: collection', 'Шығын' => 'Cash category: expense', 'Жалақы' => 'Cash category: salary', 'Басқа' => 'Cash category: other']; return isset($k[$c]) ? t::w($k[$c], $c) : $c; }
 		const DENOMS = [20000, 10000, 5000, 2000, 1000, 500, 200, 100, 50, 20, 10, 5, 2, 1];
 
 		private static $ok = null;

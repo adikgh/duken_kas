@@ -43,7 +43,7 @@ function copytext(e) {
 	$tmp.val(e).select();
 	document.execCommand("copy");
 	$tmp.remove();
-   mess('Көшірілді');
+   mess(typeof w == 'function' ? w('Copied', 'Көшірілді') : 'Көшірілді');
 }
 
 

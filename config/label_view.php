@@ -166,11 +166,11 @@ $lv_chk = function ($k, $lbl) use ($o) { return '<label class="lv_chk"><input ty
 		var go = function () {
 			var fd = new FormData(); fd.append('csrf', g.dataset.csrf); fd.append('ids', g.dataset.ids); g.disabled = true;
 			fetch(g.dataset.url, { method: 'POST', body: fd, credentials: 'same-origin' }).then(function (r) { return r.json() }).then(function (d) {
-				if (!d.ok) { g.disabled = false; (window.mess || alert)(d.msg || 'Қате', 'err'); return }
+				if (!d.ok) { g.disabled = false; (window.mess || alert)(d.msg || <?=json_encode(t::w('Error', 'Қате шықты'), JSON_UNESCAPED_UNICODE)?>, 'err'); return }
 				send();
-			}).catch(function () { g.disabled = false; (window.mess || alert)('Байланыс қатесі, қайта көріңіз', 'err') });
+			}).catch(function () { g.disabled = false; (window.mess || alert)(<?=json_encode(t::w('net_err', 'Байланыс қатесі, қайта көріңіз'), JSON_UNESCAPED_UNICODE)?>, 'err') });
 		};
-		if (window.ask) ask('Штрихкоды жоқ тауарларға ішкі EAN-13 (2…) жасаймыз ба?', go, { ok: 'Жасау' }); else go();
+		if (window.ask) ask(<?=json_encode(t::w('lb:Generate EAN-13 confirm', 'Штрихкоды жоқ тауарларға ішкі EAN-13 (2…) жасаймыз ба?'), JSON_UNESCAPED_UNICODE)?>, go, { ok: <?=json_encode(t::w('lb:Generate', 'Жасау'), JSON_UNESCAPED_UNICODE)?> }); else go();
 	});
 	<?=lbl::print_js('.lv_go', !empty($test))?>
 })();

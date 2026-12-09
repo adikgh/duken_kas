@@ -87,7 +87,7 @@ class lbl {
 			.'<div class="lb_n" style="-webkit-line-clamp:'.$lines.'">'.self::h($r['name']).'</div>'
 			.($has_old ? '<div class="lb_old"><s>'.self::money($r['old']).' ₸</s></div>' : '')
 			.'<div class="lb_p"><b>'.self::money($r['price']).'</b> ₸'.($u !== '' ? '<small>'.$u.'</small>' : '').'</div>'
-			.($has_opt ? '<div class="lb_o">Көтерме: '.self::money($r['opt']).' ₸'.$u.'</div>' : '')
+			.($has_opt ? '<div class="lb_o">'.self::h(t::w('lb:Wholesale', 'Көтерме')).': '.self::money($r['opt']).' ₸'.$u.'</div>' : '')
 			.'</div>'
 			.($b ? '<div class="lb_b" style="width:'.$b[1].'mm">'.$b[0].'</div>' : ($o['bc'] && $r['code'] !== '' ? '<div class="lb_t">'.self::h($r['code']).'</div>' : ''))
 			.'</div>';

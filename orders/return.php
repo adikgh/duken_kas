@@ -123,8 +123,8 @@
 				if (j.ok) { window.open('/orders/return_print.php?id=' + j.id, 'mywin', 'width=570,height=570,left=250,top=50'); location.href = '/orders/returns.php'; return }
 				busy = false; calc(true)
 				if (j.code === 'noshift') { var ov = document.getElementById('sh_ov'); if (ov) ov.classList.remove('dsp_n') }
-				;(window.mess || alert)(j.msg || 'Қате')
-			}).catch(function () { busy = false; calc(true); (window.mess || alert)('Байланыс қатесі') })
+				;(window.mess || alert)(j.msg || <?=json_encode(t::w('Error', 'Қате шықты'), JSON_UNESCAPED_UNICODE)?>)
+			}).catch(function () { busy = false; calc(true); (window.mess || alert)(<?=json_encode(t::w('net_err', 'Байланыс қатесі, қайта көріңіз'), JSON_UNESCAPED_UNICODE)?>) })
 		})
 	})()
 	</script>

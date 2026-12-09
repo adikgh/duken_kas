@@ -45,7 +45,7 @@
 			<? if (!$branch_lock && count($br_names) > 1): ?>
 			<div class="sl_tabs">
 				<? if (!$branch_lock && count($br_names) > 1): $bq = $_GET; unset($bq['branch']); ?>
-					<a class="pre_tab <?=(!$sel_br ? 'pre_tab_act' : '')?>" href="/orders/<?=($bq ? '?'.htmlspecialchars(http_build_query($bq)) : '')?>"><i class="fal fa-store"></i> Барлығы</a>
+					<a class="pre_tab <?=(!$sel_br ? 'pre_tab_act' : '')?>" href="/orders/<?=($bq ? '?'.htmlspecialchars(http_build_query($bq)) : '')?>"><i class="fal fa-store"></i> <?=t::w('All', 'Барлығы')?></a>
 					<? foreach ($br_names as $bid => $bnm): $bq2 = $bq; $bq2['branch'] = $bid; ?>
 					<a class="pre_tab <?=($sel_br == $bid ? 'pre_tab_act' : '')?>" href="/orders/?<?=htmlspecialchars(http_build_query($bq2))?>"><?=htmlspecialchars($bnm)?></a>
 					<? endforeach ?>
@@ -58,7 +58,7 @@
 		<div class="bl_c">
 			<div class="uc_u sl_list">
 				<? if ($d_all['rows']): echo sl::table($d_all, $cashiers); else: ?>
-					<div class="ds_nr"><i class="fal fa-inbox"></i><p><?=($f['d1'] === $f['d2'] ? 'Бұл күні сатылым жоқ' : 'Бұл кезеңде сатылым жоқ')?></p></div>
+					<div class="ds_nr"><i class="fal fa-inbox"></i><p><?=($f['d1'] === $f['d2'] ? t::w('No sales on this day', 'Бұл күні сатылым жоқ') : t::w('No sales in this period', 'Бұл кезеңде сатылым жоқ'))?></p></div>
 				<? endif ?>
 			</div>
 		</div>

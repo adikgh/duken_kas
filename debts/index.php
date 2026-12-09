@@ -132,8 +132,8 @@
 		fetch('/debts/get.php?repay', { method: 'POST', body: f, credentials: 'same-origin' }).then(function (r) { return r.json() }).then(function (j) {
 			if (j.ok) { location.reload(); return }
 			rp.querySelectorAll('button').forEach(function (x) { x.disabled = false })
-			if (j.code === 'noshift') dbNoShift(); else (window.mess || alert)(j.msg || 'Қате')
-		}).catch(function () { rp.querySelectorAll('button').forEach(function (x) { x.disabled = false }); (window.mess || alert)('Байланыс қатесі') })
+			if (j.code === 'noshift') dbNoShift(); else (window.mess || alert)(j.msg || <?=json_encode(t::w('Error', 'Қате шықты'), JSON_UNESCAPED_UNICODE)?>)
+		}).catch(function () { rp.querySelectorAll('button').forEach(function (x) { x.disabled = false }); (window.mess || alert)(<?=json_encode(t::w('net_err', 'Байланыс қатесі, қайта көріңіз'), JSON_UNESCAPED_UNICODE)?>) })
 	})
 	document.addEventListener('click', function (e) {
 		var b = e.target.closest('.db_o .db_pay button'); if (!b) return

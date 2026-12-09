@@ -49,6 +49,11 @@ class t {
 		return $def !== null ? $def : $name;
 	}
 
+	// HTML мәтін/атрибутына қауіпсіз мәтін (adm config/t.php-дегідей)
+	public static function h($name, $def = null) {
+		return htmlspecialchars(self::w($name, $def), ENT_QUOTES);
+	}
+
 	// JS үшін: барлық сөздер таңдалған тілде { name: txt }
 	public static function all() {
 		$w = self::load();

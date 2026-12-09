@@ -15,7 +15,7 @@
       <div class="bl_c">
 		  <div class="oko">
 			  <div class="oko_s">
-				  <div class="oko_s_name1">Құрметті клиент сізде қолдану уақыты аяқталған</div>
+				  <div class="oko_s_name1"><?=t::w('Dear client, your subscription has expired', 'Құрметті клиент сізде қолдану уақыты аяқталған')?></div>
 			  </div>
 			  <div class="oko_sn">
 				  <img class="lazy_img" data-src="/assets/img/bag/photo_2025-07-16_18-57-52.jpg" />

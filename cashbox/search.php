@@ -25,7 +25,7 @@
                <div class="tb_con_other"><?=product::pr_color($pitem_d['color_id'])['name_ru']?></div>
                <div class="tb_con_other"><?=product::pr_size($pitem_d['size_id'])['name']?></div>
                <div class="tb_con_other fr_price"><?=$pitem_d['price']?> ₸</div>
-               <div class="tb_con_other fr_number3"><?=$quantity?> шт</div>
+               <div class="tb_con_other fr_number3"><?=$quantity?> <?=t::w('pcs', 'дана')?></div>
             </div>
 
          <? endwhile ?>
@@ -52,7 +52,7 @@
                   <div class="tb_con_other"><?=product::pr_color($pitem_d['color_id'])['name_ru']?></div>
                   <div class="tb_con_other"><?=product::pr_size($pitem_d['size_id'])['name']?></div>
                   <div class="tb_con_other fr_price"><?=$pitem_d['price']?> ₸</div>
-                  <div class="tb_con_other fr_number3"><?=$quantity?> шт</div>
+                  <div class="tb_con_other fr_number3"><?=$quantity?> <?=t::w('pcs', 'дана')?></div>
                </div>
 
             <? endwhile ?>

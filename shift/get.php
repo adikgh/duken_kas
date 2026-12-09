@@ -9,7 +9,7 @@
 		header('Content-Type: application/json; charset=utf-8');
 		$out = function ($ok, $d = []) { exit(json_encode(array_merge(['ok' => $ok], $d), JSON_UNESCAPED_UNICODE)); };
 		if ($_SERVER['REQUEST_METHOD'] !== 'POST') $out(false, ['msg' => 'POST']);
-		if (!shl::csrf_ok()) $out(false, ['msg' => 'Бетті жаңартып, қайта көріңіз', 'code' => 'csrf']);
+		if (!shl::csrf_ok()) $out(false, ['msg' => t::w('Refresh the page and try again', 'Бетті жаңартып, қайта көріңіз'), 'code' => 'csrf']);
 		require_once __DIR__.'/../config/inp.php';
 		$num = function ($v, $max = 100000000) { return inp::int($v, $max); }; // тек сан (бос орын рұқсат); әріп болса null → қате
 		$lock = function ($k) { stk::q("select get_lock(?, 5)", [$k]); };
@@ -19,7 +19,7 @@
 			// ---- ашу ----
 			if (isset($_GET['open'])) {
 				$amt = $num(@$_POST['amount']);
-				if ($amt === null) $out(false, ['msg' => 'Бастапқы ақшаны жазыңыз (0 болуы мүмкін)']);
+				if ($amt === null) $out(false, ['msg' => t::w('Enter opening cash (can be 0)', 'Бастапқы ақшаны жазыңыз (0 болуы мүмкін)')]);
 				$lk = "shift_open_{$company}_{$branch}_{$user_id}"; $lock($lk);
 				$cur = shl::cur($company, $branch, $user_id);
 				if ($cur) { $unlock($lk); $out(true, ['id' => (int)$cur['id'], 'exists' => true]); }
@@ -27,26 +27,26 @@
 				stk::q("insert into retail_shifts (number, user_id, company_id, branch_id, point_sale_id, status, opening_cash, ins_dt, upd_dt, close_dt) values (?, ?, ?, ?, ?, 'open', ?, ?, ?, null)",
 					[$no, (int)$user_id, (int)$company, (int)$branch, (int)$branch, $amt, $datetime, $datetime]);
 				$id = stk::id(); $unlock($lk);
-				$out($id > 0, ['id' => $id, 'msg' => $id > 0 ? '' : 'Қате шықты']);
+				$out($id > 0, ['id' => $id, 'msg' => $id > 0 ? '' : t::w('Error', 'Қате шықты')]);
 			}
 
 			$cur = shl::cur($company, $branch, $user_id);
-			if (!$cur) $out(false, ['msg' => 'Смена ашылмаған', 'code' => 'noshift']);
+			if (!$cur) $out(false, ['msg' => t::w('Shift is closed', 'Смена ашылмаған'), 'code' => 'noshift']);
 
 			// ---- ақша енгізу / алу ----
 			if (isset($_GET['cash'])) {
 				$type = (string)@$_POST['type'];
-				if (!in_array($type, ['in', 'out'], true)) $out(false, ['msg' => 'Түрі қате']);
+				if (!in_array($type, ['in', 'out'], true)) $out(false, ['msg' => t::w('Wrong type', 'Түрі қате')]);
 				$cat = (string)@$_POST['category'];
-				if (!in_array($cat, shl::CATS, true)) $out(false, ['msg' => 'Санатты таңдаңыз']);
+				if (!in_array($cat, shl::CATS, true)) $out(false, ['msg' => t::w('Choose a category', 'Санатты таңдаңыз')]);
 				$amt = $num(@$_POST['amount']);
-				if (!$amt) $out(false, ['msg' => 'Соманы жазыңыз']);
+				if (!$amt) $out(false, ['msg' => t::w('Enter amount', 'Соманы жазыңыз')]);
 				$com = mb_substr(trim(strip_tags((string)@$_POST['comment'])), 0, 255);
 				// Алынатын сома кассадағы болуы тиіс қолма-қолдан көп: бұғаттамаймыз, ескертеміз — confirm=1 келсе ғана қабылданады
 				if ($type === 'out' && (string)@$_POST['confirm'] !== '1') {
 					$sn = shl::snap($cur, $datetime);
 					if ($amt > (int)$sn['expected']) $out(false, ['warn' => true, 'expected' => (int)$sn['expected'], 'amount' => (int)$amt,
-						'msg' => 'Кассада болуы тиіс: '.shl::money($sn['expected']).', ал '.shl::money($amt).' алғыңыз келеді. Растайсыз ба?']);
+						'msg' => sprintf(t::w('Cash out over expected confirm', 'Кассада болуы тиіс: %s, ал %s алғыңыз келеді. Растайсыз ба?'), shl::money($sn['expected']), shl::money($amt))]);
 				}
 				stk::q("insert into retail_shift_cash (shift_id, company_id, branch_id, user_id, type, category, amount, comment, ins_dt) values (?, ?, ?, ?, ?, ?, ?, ?, ?)",
 					[(int)$cur['id'], (int)$company, (int)$branch, (int)$user_id, $type, $cat, $amt, $com, $datetime]);
@@ -55,7 +55,7 @@
 
 			// ---- жабу ----
 			$counted = $num(@$_POST['counted']);
-			if ($counted === null) $out(false, ['msg' => 'Санап тапсырылған ақшаны жазыңыз']);
+			if ($counted === null) $out(false, ['msg' => t::w('Enter counted cash', 'Санап тапсырылған ақшаны жазыңыз')]);
 			$den = []; // купюра санауышы (міндетті емес): номинал => саны
 			$dj = json_decode((string)@$_POST['denoms'], true);
 			if (is_array($dj)) foreach (shl::DENOMS as $d) if (!empty($dj[$d])) $den[$d] = max(0, min(1000000, (int)$dj[$d]));
@@ -74,7 +74,7 @@
 			mysqli_stmt_execute($st);
 			$done = mysqli_stmt_affected_rows($st) > 0; // екі сұраныс қатар келсе, тек біреуі жабады
 			$unlock($lk);
-			if (!$done) $out(false, ['msg' => 'Смена жабылған']);
+			if (!$done) $out(false, ['msg' => t::w('Shift already closed', 'Смена жабылған')]);
 			echo json_encode(['ok' => true, 'id' => (int)$cur['id'], 'z' => $z, 'diff' => $diff, 'expected' => $s['expected']], JSON_UNESCAPED_UNICODE);
 
 			// Telegram: смена есебі есеп тобына. Жауап алдымен кетеді, Telegram кідіртпейді.
@@ -85,7 +85,7 @@
 				['opening' => $s['opening'], 'in' => $s['in'], 'out' => $s['out'], 'expected' => $s['expected'], 'counted' => $counted, 'diff' => $diff]));
 		} catch (Throwable $e) {
 			error_log('shift: '.$e->getMessage());
-			$out(false, ['msg' => 'Қате шықты']);
+			$out(false, ['msg' => t::w('Error', 'Қате шықты')]);
 		}
 		exit();
 	}

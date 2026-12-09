@@ -39,7 +39,7 @@
 		return '<tr class="tr" valign="top"><td align="left">'.($bold ? '<b>' : '').$h($name).($bold ? '</b>' : '').'</td><td align="right">'.($bold ? '<b>' : '').$val.($bold ? '</b>' : '').'</td></tr>';
 	};
 	$sep = '<tr class="tr_sep2"><td colspan="2"></td></tr><tr class="tr_sep1"><td colspan="2"></td></tr><tr class="tr_sep2"><td colspan="2"></td></tr>';
-	$title = $is_z ? 'Z-ОТЧЁТ' : 'X-ОТЧЁТ';
+	$title = $h($is_z ? t::w('Z REPORT', 'Z-ЕСЕП') : t::w('X REPORT', 'X-ЕСЕП'));
 	$diff = $is_z ? (int)$sh['diff'] : null;
 ?>
 <link rel="icon" href="data:,">
@@ -53,8 +53,8 @@
 </style>
 
 <div class="rp_bar">
-	<button type="button" class="rp_print" onclick="window.print()">Басу</button>
-	<a href="/shift/">Артқа</a>
+	<button type="button" class="rp_print" onclick="window.print()"><?=$h(t::w('Print', 'Басу'))?></button>
+	<a href="/shift/"><?=$h(t::w('Back', 'Артқа'))?></a>
 </div>
 
 <div class="app p<?=$pw?> fs_<?=$h($rc['font'])?> ts_<?=$h($rc['title_size'])?>">
@@ -65,35 +65,35 @@
 	</div>
 
 	<table class="rp_t">
-		<tr class="tr_border"><td colspan="2"><b>Смена №<?=(int)$sh['number']?></b></td></tr>
-		<?=$row('Кассир', $h(trim(@$cashier['name'].' '.@$cashier['surname'])))?>
-		<?=$row('Ашылды', $h(date('d.m.Y H:i', strtotime($sh['ins_dt']))))?>
-		<?=$row($is_z ? 'Жабылды' : 'Қазір', $h(date('d.m.Y H:i', strtotime($end))))?>
+		<tr class="tr_border"><td colspan="2"><b><?=$h(sprintf(t::w('Shift No. %d', 'Смена №%d'), (int)$sh['number']))?></b></td></tr>
+		<?=$row(t::w('Cashier', 'Кассир'), $h(trim(@$cashier['name'].' '.@$cashier['surname'])))?>
+		<?=$row(t::w('Opened', 'Ашылды'), $h(date('d.m.Y H:i', strtotime($sh['ins_dt']))))?>
+		<?=$row($is_z ? t::w('Closed', 'Жабылды') : t::w('Now', 'Қазір'), $h(date('d.m.Y H:i', strtotime($end))))?>
 		<?=$sep?>
-		<?=$row('Чек саны', (int)$s['cnt'])?>
-		<?=$row('Қолма-қол', $m($s['cash']))?>
+		<?=$row(t::w('Receipts count', 'Чек саны'), (int)$s['cnt'])?>
+		<?=$row(t::w('Cash', 'Қолма-қол'), $m($s['cash']))?>
 		<?=$row('Kaspi QR', $m($s['qr']))?>
-		<? if ($s['transfer']): ?><?=$row('Аударым', $m($s['transfer']))?><? endif ?>
-		<?=$row('Барлығы', $m($s['my']), true)?>
+		<? if ($s['transfer']): ?><?=$row(t::w('Transfer', 'Аударым'), $m($s['transfer']))?><? endif ?>
+		<?=$row(t::w('Grand total', 'Барлығы'), $m($s['my']), true)?>
 		<?=$sep?>
-		<tr><td colspan="2" class="rp_sub">Кассадағы қолма-қол</td></tr>
-		<?=$row('Бастапқы ақша', $m($s['opening']))?>
-		<?=$row('+ Қолма-қол сатылым', $m($s['cash']))?>
-		<?=$row('− Қайтарулар', $m($s['cash_ret']))?>
-		<? if (!empty($s['ret_qr'])): ?><?=$row('Қайтару: Kaspi QR', $m($s['ret_qr']))?><? endif ?>
-		<? if (!empty($s['ret_transfer'])): ?><?=$row('Қайтару: аударым', $m($s['ret_transfer']))?><? endif ?>
-		<?=$row('+ Енгізілді', $m($s['in']))?>
-		<?=$row('− Алынды', $m($s['out']))?>
-		<?=$row('Болуы тиіс', $m($s['expected']), true)?>
+		<tr><td colspan="2" class="rp_sub"><?=$h(t::w('Cash drawer', 'Кассадағы қолма-қол'))?></td></tr>
+		<?=$row(t::w('Report opening cash', 'Бастапқы ақша'), $m($s['opening']))?>
+		<?=$row('+ '.t::w('Cash sales', 'Қолма-қол сатылым'), $m($s['cash']))?>
+		<?=$row('− '.t::w('Returns', 'Қайтарулар'), $m($s['cash_ret']))?>
+		<? if (!empty($s['ret_qr'])): ?><?=$row(t::w('Return', 'Қайтару').': Kaspi QR', $m($s['ret_qr']))?><? endif ?>
+		<? if (!empty($s['ret_transfer'])): ?><?=$row(t::w('Return: transfer', 'Қайтару: аударым'), $m($s['ret_transfer']))?><? endif ?>
+		<?=$row('+ '.t::w('Cash in', 'Енгізілді'), $m($s['in']))?>
+		<?=$row('− '.t::w('Cash out', 'Алынды'), $m($s['out']))?>
+		<?=$row(t::w('Expected cash', 'Болуы тиіс'), $m($s['expected']), true)?>
 		<? if ($is_z): ?>
-			<?=$row('Санап тапсырылды', $m($sh['counted_cash']), true)?>
-			<?=$row($diff > 0 ? 'Айырма (артық)' : ($diff < 0 ? 'Айырма (кем)' : 'Айырма'), ($diff > 0 ? '+' : ($diff < 0 ? '−' : '')).$m(abs($diff)), true)?>
+			<?=$row(t::w('Counted', 'Санап тапсырылды'), $m($sh['counted_cash']), true)?>
+			<?=$row($diff > 0 ? t::w('Difference (surplus)', 'Айырма (артық)') : ($diff < 0 ? t::w('Difference (shortage)', 'Айырма (кем)') : t::w('Difference', 'Айырма')), ($diff > 0 ? '+' : ($diff < 0 ? '−' : '')).$m(abs($diff)), true)?>
 		<? endif ?>
 		<? if ($moves): ?>
 			<?=$sep?>
-			<tr><td colspan="2" class="rp_sub">Енгізу / алу</td></tr>
+			<tr><td colspan="2" class="rp_sub"><?=$h(t::w('Cash in/out', 'Ақша енгізу / алу'))?></td></tr>
 			<? foreach ($moves as $mv): ?>
-				<?=$row(date('H:i', strtotime($mv['ins_dt'])).' '.$mv['category'].($mv['comment'] !== '' ? ' · '.$mv['comment'] : ''), ($mv['type'] == 'in' ? '+' : '−').$m($mv['amount']))?>
+				<?=$row(date('H:i', strtotime($mv['ins_dt'])).' '.shl::cat_name($mv['category']).($mv['comment'] !== '' ? ' · '.$mv['comment'] : ''), ($mv['type'] == 'in' ? '+' : '−').$m($mv['amount']))?>
 			<? endforeach ?>
 		<? endif ?>
 		<? if ($is_z && trim((string)$sh['comment']) !== ''): ?>
@@ -103,7 +103,7 @@
 	</table>
 
 	<? if ($is_z): ?>
-		<div class="rc_foot">Кассир: ____________</div>
+		<div class="rc_foot"><?=$h(t::w('Cashier', 'Кассир'))?>: ____________</div>
 	<? endif ?>
 </div>
 <script><? if ($pw == 58): ?>document.body.className += " b58"<? endif ?></script>
