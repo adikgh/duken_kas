@@ -1590,6 +1590,11 @@ body .pmenu_c .pmenu_i:not(.pmenu_i_act) span{ color: #1c1f1d; font-weight: 500;
 .npd_kb .npd_c, .npd_kb .npd_bs { max-width: 110px; flex: 1.4 1 0; }
 .hup_search .hup_kb { position: absolute; right: 8px; top: 50%; transform: translateY(-50%); z-index: 2; display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; margin: 0; border: 0; border-radius: 10px; background: transparent; color: #6b716d; font-size: 20px; cursor: pointer; touch-action: manipulation; }
 .hup_search .hup_kb:active { background: #eef0ed; }
-.hup_search .hup_search_clear { right: 54px; }
-.hup_search .hup_search_inp { padding-right: 100px; }
+.hup_search .hup_search_clear { right: 186px; }
+.hup_search .hup_search_inp { padding-right: 230px; }
+/* «Еркін баға» (тізімде жоқ тауар): іздеу өрісінің ішінде, ⌨ жанында — бір басу (2026-12-09, иесі; бұрын санаттар қатарында болған) */
+.hup_search .hup_uni { position: absolute; right: 58px; top: 50%; transform: translateY(-50%); z-index: 2; display: flex; align-items: center; gap: 7px; height: 40px; padding: 0 14px; margin: 0; border: 0; border-radius: 10px; background: #e3f5ec; color: #08794b; font: inherit; font-size: 14px; font-weight: 600; white-space: nowrap; cursor: pointer; }
+.hup_search .hup_uni:hover { background: #d4efe1; }
+.hup_search .hup_uni:active { transform: translateY(-50%) scale(.96); }
+@media (max-width: 1279px) { .hup_search .hup_uni { width: 40px; padding: 0; justify-content: center; } .hup_search .hup_uni span { display: none; } .hup_search .hup_search_clear { right: 104px; } .hup_search .hup_search_inp { padding-right: 150px; } }
 @media (prefers-reduced-motion: reduce) { .npd_k:active, .npd_qk:active { transform: none; } }

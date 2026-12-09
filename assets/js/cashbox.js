@@ -194,7 +194,7 @@ $(document).ready(function() {
    function scan_nf(code) {
       sc_beep(false)
       var adm = $('.hup_search_inp').attr('data-adm')
-      mess(w('Barcode not found', 'Штрихкод табылмады') + ': <b>' + $('<div>').text(code).html() + '</b>' + (adm ? ' · <a href="' + adm + '" target="_blank" rel="noopener">' + w('Add product', 'Тауар қосу') + '</a>' : '') + ' · <a href="#" class="cb_uni">' + w('Sell as universal product', 'Әмбебап тауар ретінде сату') + '</a>', 'err')
+      mess(w('Barcode not found', 'Штрихкод табылмады') + ': <b>' + $('<div>').text(code).html() + '</b>' + (adm ? ' · <a href="' + adm + '" target="_blank" rel="noopener">' + w('Add product', 'Тауар қосу') + '</a>' : '') + ' · <a href="#" class="cb_uni">' + w('Sell at a free price', 'Еркін бағамен сату') + '</a>', 'err')
    }
    // Сканерленген тауардың жолы жарық болып, көрінетін жерге айналады
    var sc_flash = 0
@@ -433,7 +433,7 @@ $(document).ready(function() {
    // Әмбебап тауар: базада жоқ тауарды атауы (міндетті емес) мен бағасын жазып сату. Рұқсат «price», жоқ болса PIN сұралады
    function uni_ask() {
       var oid = $('.hup_search_inp').data('cashbox-id')
-      np_ask({ t: w('Universal product', 'Әмбебап тауар'), s: w('Item not in the list: enter its price', 'Тізімде жоқ тауар: бағасын жазыңыз'), u: '₸', pos: true, ok_l: w('Add', 'Қосу'),
+      np_ask({ t: w('Free price', 'Еркін баға'), s: w('Item not in the list: enter its price', 'Тізімде жоқ тауар: бағасын жазыңыз'), u: '₸', pos: true, ok_l: w('Add', 'Қосу'),
          txt: { ph: w('Name (optional)', 'Атауы (міндетті емес)') },
          ok: function (v, tab, nm) { perm_post('/cashbox/get.php?cashbox_uni', { oid: oid, price: Math.round(v), name: nm }, cart_refresh) } })
    }
