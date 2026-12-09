@@ -185,7 +185,7 @@
 								<? foreach (bmenu::$list as $bm_id => $bm_n): ?>
 									<? // басқа точканың кассасы бар ма (тағамы бар кассадан сонда өтеміз)
 										$bm_has = false; foreach ($mc_list as $d) if ((int)$d['branch_id'] == $bm_id) $bm_has = true; ?>
-									<? if (bmenu::$lock): if ($bm_id == bmenu::$br): ?><span class="bm_i bm_act" title="<?=htmlspecialchars(t::w('Branch is fixed for this operator', 'Бұл операторға точка бекітілген'))?>"><i class="fal fa-lock"></i><?=htmlspecialchars($bm_n)?></span><? endif ?>
+									<? if (bmenu::$lock): if ($bm_id == bmenu::$br): ?><span class="bm_i bm_act" title="<?=htmlspecialchars(t::w('Branch is fixed for this operator', 'Бұл кассирге точка бекітілген'))?>"><i class="fal fa-lock"></i><?=htmlspecialchars($bm_n)?></span><? endif ?>
 									<? elseif ($bm_id == bmenu::$br || @$_GET['id']): ?><span class="bm_i<?=($bm_id == bmenu::$br ? ' bm_act' : '')?>"><i class="fal fa-store"></i><?=htmlspecialchars($bm_n)?></span>
 									<? elseif ($mc_full && !$bm_has): ?><span class="bm_i bm_off" data-msg="<?=htmlspecialchars(t::w('Finish this order first', 'Алдымен осы тапсырысты аяқтаңыз'))?>"><i class="fal fa-store"></i><?=htmlspecialchars($bm_n)?></span>
 									<? else: ?><a class="bm_i" href="/cashbox/?mb=<?=$bm_id?><?=($mc_cur ? '&cart='.$mc_cur : '')?>"><i class="fal fa-store"></i><?=htmlspecialchars($bm_n)?></a><? endif ?>
