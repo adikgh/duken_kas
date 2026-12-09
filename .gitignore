@@ -15,3 +15,4 @@
 /assets/uploads/users/*
 !/assets/uploads/users/Sample_User_Icon.png
 /config/client_link_secret.php
+/config/appdist.local.php
