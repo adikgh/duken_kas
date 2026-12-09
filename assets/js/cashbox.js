@@ -313,7 +313,7 @@ $(document).ready(function() {
 	})
 
    // cashbox_remove
-	$('html').on('click', '.cashbox_plus', function () {
+	$('html').on('click', '.cashbox_plus:not(.cb_fr)', function () {
 		if (cart_lock) return // сұраныс біткенше қайта басылмайды (бұрын «+» құлыпсыз еді: баяу интернетте саны көбейіп кететін)
 		var b = $(this); btn = b; cart_lock = true; b.addClass('cb_busy')
 		var free = function(){ cart_lock = false; b.removeClass('cb_busy') }; setTimeout(free, 5000)
@@ -333,7 +333,7 @@ $(document).ready(function() {
 	})
 
    // cashbox_remove
-	$('html').on('click', '.cashbox_minus', function () {
+	$('html').on('click', '.cashbox_minus:not(.cb_fr)', function () {
 		if (cart_lock) return // сұраныс біткенше қайта басылмайды
 		var b = $(this); btn = b; cart_lock = true; b.addClass('cb_busy')
 		var free = function(){ cart_lock = false; b.removeClass('cb_busy') }; setTimeout(free, 5000)
@@ -353,6 +353,21 @@ $(document).ready(function() {
 
 
 
+
+   // Бөлшек өлшемді жол (кг, л, м, таразы штрихкоды): − / + қадаммен (1 бірлік), қадамнан төмен түспейді — одан әрі өшіруді сұрайды
+   $('html').on('click', '.cb_fr', function () {
+      if (cart_lock) return
+      var b = $(this), wv = +b.data('w') || 0, st = +b.data('st') || 1, nv
+      if (b.hasClass('cashbox_plus')) nv = wv + st
+      else if (wv - st >= st) nv = wv - st
+      else if (wv > st) nv = st
+      else { var rb = b.siblings('.cashbox_remove'); ask(w('Remove this line?', 'Бұл жолды өшіресіз бе?'), function () { rb.trigger('click') }); return }
+      nv = Math.round(nv * 1000) / 1000
+      cart_lock = true; b.addClass('cb_busy')
+      var free = function(){ cart_lock = false; b.removeClass('cb_busy') }; setTimeout(free, 5000)
+      $.ajax({ url: '/cashbox/get.php?cashbox_kg', type: 'POST', dataType: 'html', data: { id: b.data('id'), kg: nv },
+         complete: function(){ cart_after(free) }, success: function (d) { if ($.trim(d) == 'yes') cart_refresh(); else mess(w('Error, try again', 'Қате, қайта көріңіз')) } })
+   })
 
    // ---------- Нампад терезесі (сан, баға, жеңілдік, PIN) ----------
    // o: { t, s, val, tabs: [{k, l, u}], tab, pin, sum(v, tab) → мәтін, ok(v, tab), del: {l, fn} }

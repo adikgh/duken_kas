@@ -254,8 +254,11 @@
 													<div class="uc_uin_other fr_price cashbox_sum"><?=$sum?></div>
 												</div>
 												<div class="uc_uilf2">
-													<? if ($kg_w > 0): ?>
-														<div class="uc_uin_cn cashbox_remove" data-id="<?=$sel_d['id']?>"><i class="far fa-trash-alt"></i></div>
+													<? if ($kg_w > 0): // кг, л, м: дана жолындағыдай + және − (қадам 1), 1-ге дейін түскенде − орнына өшіру; санын басса — нампад
+													$fr_w = rtrim(rtrim(number_format($kg_w, 3, '.', ''), '0'), '.'); ?>
+														<div class="uc_uin_cn cashbox_plus cb_fr" data-id="<?=$sel_d['id']?>" data-w="<?=$fr_w?>" data-st="1"><i class="far fa-plus"></i></div>
+														<? if ($kg_w <= 1): ?><div class="uc_uin_cn cashbox_remove" data-id="<?=$sel_d['id']?>"><i class="far fa-trash-alt"></i></div>
+														<? else: ?><div class="uc_uin_cn cashbox_minus cb_fr" data-id="<?=$sel_d['id']?>" data-w="<?=$fr_w?>" data-st="1"><i class="far fa-minus"></i></div><? endif ?>
 													<? else: ?>
 													<div class="uc_uin_cn cashbox_plus" data-id="<?=$sel_d['id']?>"><i class="far fa-plus"></i></div>
 													<? if ($sel_d['quantity'] == 1): ?>
