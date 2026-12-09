@@ -20,7 +20,7 @@
 								if ($mc_au && count($mc_list) < 2) $mc_mx = 0;
 							?>
 							<a class="mp_topi <?=($menu_name=='cashbox'?'mp_topi_act':'')?> <?=($mc_mx?'mc_dd_btn':'')?>" href="/cashbox/"><i class="fal fa-plus-circle"></i><span><?=t::w('New order', 'Жаңадан қосу')?></span><? if ($mc_mx): ?><i class="fal fa-angle-down mc_car"></i><? endif ?></a>
-							<a class="mp_topi <?=($menu_name=='orders'?'mp_topi_act':'')?>" href="/orders/?branch=<?=$branch?>"><i class="fal fa-receipt"></i><span><?=t::w('Orders', 'Тапсырыстар')?></span></a>
+							<a class="mp_topi <?=($menu_name=='orders'?'mp_topi_act':'')?>" href="/orders/?branch=<?=$branch?>"><i class="fal fa-receipt"></i><span><?=t::w('Sales list', 'Сатылымдар')?></span></a>
 							<!-- <a class="mp_topi <?=($menu_name=='main'?'mp_topi_act':'')?>" href="/kassa/">Касса</a> -->
 							<!-- <a class="mp_topi <?=($menu_name=='products'?'mp_topi_act':'')?>" href="/products/">Тауар</a> -->
 							<!-- <a class="mp_topi <?=($menu_name=='dashboard'?'mp_topi_act':'')?>" href="/dashboard/">Статистика</a> -->

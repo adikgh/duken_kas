@@ -88,7 +88,7 @@
 		$t = tgr_head('🧾', 'Смена жабылды №' . (int)$number, $company, $branch, $end);
 		$t .= "<b>Кассир:</b> " . tgr_h($cashier) . "\n";
 		$t .= "<b>Ашылды:</b> " . date('d.m H:i', strtotime($start)) . " · <b>Жабылды:</b> " . date('d.m H:i', strtotime($end)) . "\n\n";
-		$t .= "<b>Тапсырыс:</b> " . (int)$s['cnt'] . "\n";
+		$t .= "<b>Чек саны:</b> " . (int)$s['cnt'] . "\n";
 		foreach (['cash' => 'Қолма-қол', 'qr' => 'Kaspi QR', 'transfer' => 'Аударым'] as $k => $nm)
 			if ((int)$s[$k]) $t .= "  • $nm: " . tgr_money($s[$k]) . "\n";
 		$t .= "<b>Барлығы (кассирде):</b> " . tgr_money($s['my']) . "\n";

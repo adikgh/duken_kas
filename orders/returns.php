@@ -23,7 +23,7 @@
 	<div class="bl_c"><div class="head_c or_head"><h1><?=t::w('Returns', 'Қайтарулар')?></h1></div></div>
 	<div class="bl_c rl_w">
 		<div class="uc_uin_other" style="margin-bottom:12px; display:flex; gap:10px; flex-wrap:wrap; align-items:center">
-			<a class="pre_tab" href="/orders/"><i class="fal fa-arrow-left"></i> <?=t::w('Orders', 'Тапсырыстар')?></a>
+			<a class="pre_tab" href="/orders/"><i class="fal fa-arrow-left"></i> <?=t::w('Sales list', 'Сатылымдар')?></a>
 			<form method="get" class="form_im" style="margin:0"><input class="form_dt" type="date" name="time" value="<?=$h(date('Y-m-d', strtotime($from)))?>" onchange="this.form.submit()"></form>
 			<b><?=t::w('Total', 'Жиыны')?>: <?=$m($sum)?></b>
 		</div>

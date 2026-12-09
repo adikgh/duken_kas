@@ -37,7 +37,7 @@
 
 		<div class="bl_c">
 			<div class="head_c or_head">
-				<h1><?=t::w('Orders', 'Тапсырыстар')?></h1>
+				<h1><?=t::w('Sales list', 'Сатылымдар')?></h1>
 			</div>
 		</div>
 

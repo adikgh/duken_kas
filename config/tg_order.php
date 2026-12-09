@@ -44,7 +44,7 @@ if (!function_exists('tg_order_send')) {
 			$mode = ($mcol && mysqli_num_rows($mcol)) ? (int)@tg_order_row("SELECT order_num_mode m FROM company WHERE id = '$cmp'")['m'] : 0;
 			if ($mode != 1) $pfx = trim((string)$br_c['code']);
 		}
-		$txt = "<b>Тапсырыс:</b> #".$tg($pfx.$o['number'])."\n";
+		$txt = "<b>Сатылым:</b> #".$tg($pfx.$o['number'])."\n";
 		$info = [
 			'Точка'     => $branch_name,
 			'Телефон'   => strlen($phone) > 4 ? $phone : '',

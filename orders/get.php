@@ -155,7 +155,7 @@
       echo '</div><div class="oh_foot">';
       if (@$o['upd_dt']) echo '<div class="oh_row"><span class="oh_nm">'.t::w('Last change', 'Соңғы өзгеріс').'</span><span class="oh_dt"><b>'.date('H:i', strtotime($o['upd_dt'])).'</b><small>'.date('d.m.Y', strtotime($o['upd_dt'])).'</small></span></div>';
       $au = $o['user_id'] ? fun::user($o['user_id']) : null;
-      echo '<div class="oh_row"><span class="oh_nm">'.t::w('Order author', 'Тапсырыс авторы').'</span><span class="oh_dt"><b>'.htmlspecialchars((string)@$au['name']).'</b></span></div>';
+      echo '<div class="oh_row"><span class="oh_nm">'.t::w('Sale cashier', 'Кассир').'</span><span class="oh_dt"><b>'.htmlspecialchars((string)@$au['name']).'</b></span></div>';
       echo '</div></div>';
       echo '<div class="oh_pane dsp_n" data-p="ch">'.($ch_rows ? implode('', $ch_rows) : '<div class="oh_empty">'.t::w('No changes yet', 'Әзірге өзгеріс жоқ').'</div>').'</div>';
       exit();

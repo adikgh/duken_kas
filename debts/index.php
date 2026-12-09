@@ -67,7 +67,7 @@
 			<div class="db_red"><b><?=$m($all)?></b><span><?=t::w('Total owed', 'Жалпы қарыз')?></span></div>
 			<div><b><?=count($cl)?></b><span><?=t::w('Clients', 'Клиент')?></span></div>
 		</div>
-		<? if (!$cl): ?><div class="db_empty"><?=t::w('debts_none', 'Қарыз жоқ. Тапсырыстар бетінде «Төледі» ▸ «Қарызға» деп берсеңіз, осында шығады.')?></div><? endif ?>
+		<? if (!$cl): ?><div class="db_empty"><?=t::w('debts_none', 'Қарыз жоқ. Сатылымдар бетінде «Төледі» ▸ «Қарызға» деп берсеңіз, осында шығады.')?></div><? endif ?>
 		<? foreach ($cl as $k => $c): ?>
 			<details class="db_c">
 				<summary>

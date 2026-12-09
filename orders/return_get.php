@@ -13,7 +13,7 @@
 	$oid = (int)@$_POST['order_id'];
 	$own_br = (int)@$user_right['branch_id'];
 	$o = stk::row("select branch_id from retail_orders where id = ? and company_id = ?", [$oid, (int)$company]);
-	if (!$o || ($own_br && (int)$o['branch_id'] !== $own_br)) $out(false, ['msg' => 'Тапсырыс табылмады']);
+	if (!$o || ($own_br && (int)$o['branch_id'] !== $own_br)) $out(false, ['msg' => 'Чек табылмады']);
 	// Дана жолы — бүтін сан; салмақты жол — кг келеді (үтір не нүкте), жолдың үлесіне айналады: кг / сатылған кг
 	$ln = []; foreach (rtn::lines($oid) as $l) $ln[(int)$l['id']] = $l;
 	$qty = [];

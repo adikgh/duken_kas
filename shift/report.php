@@ -70,7 +70,7 @@
 		<?=$row('Ашылды', $h(date('d.m.Y H:i', strtotime($sh['ins_dt']))))?>
 		<?=$row($is_z ? 'Жабылды' : 'Қазір', $h(date('d.m.Y H:i', strtotime($end))))?>
 		<?=$sep?>
-		<?=$row('Тапсырыс', (int)$s['cnt'])?>
+		<?=$row('Чек саны', (int)$s['cnt'])?>
 		<?=$row('Қолма-қол', $m($s['cash']))?>
 		<?=$row('Kaspi QR', $m($s['qr']))?>
 		<? if ($s['transfer']): ?><?=$row('Аударым', $m($s['transfer']))?><? endif ?>

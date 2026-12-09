@@ -47,7 +47,7 @@ jQuery(function ($) {
 			var $hb = $('<div class="posm_fabs"><a class="posm_fab posm_fab_add" href="/cashbox/" title="' + T('New order', 'Жаңа тапсырыс') + '"><i class="far fa-plus"></i></a><a class="posm_fab posm_fab_menu" href="javascript:;" title="' + T('Menu', 'Мәзір') + '"><i class="far fa-bars"></i></a></div>').appendTo('body')
 			$hb.find('.posm_fab_menu').on('click', function (e) { e.preventDefault(); open($more) })
 		} else {
-			$('body').append('<a class="posm_fab" href="/orders/' + (br ? '?' + br : '') + '" title="' + T('Orders', 'Тапсырыстар') + '"><i class="far fa-receipt"></i></a>')
+			$('body').append('<a class="posm_fab" href="/orders/' + (br ? '?' + br : '') + '" title="' + T('Sales list', 'Сатылымдар') + '"><i class="far fa-receipt"></i></a>')
 		}
 	}
 

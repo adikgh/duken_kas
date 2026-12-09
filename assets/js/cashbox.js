@@ -12,7 +12,7 @@ $(document).ready(function() {
       if (cb_stale || !o.url || o.url.indexOf('/cashbox/get.php') !== 0) return
       // Бір тапсырыс = бір точка (сервер басқа точканың тағамын қоспайды, аралас тапсырысты сақтамайды)
       if (data === 'branch') mess(w('Item of another branch', 'Бұл тағам басқа точканікі: оны бөлек кассада ашыңыз'))
-      if (data === 'branch_mix') mess(w('Order has items of several branches', 'Тапсырыста екі точканың тағамы бар: бір тапсырыс — бір точка'))
+      if (data === 'branch_mix') mess(w('Cart has items of several branches', 'Себетте екі точканың тауары бар: бір чек — бір точка'))
       if (data === 'paid' || data === 'locked') {
          cb_stale = true
          mess(data === 'paid' ? w('Order already saved', 'Бұл тапсырыс сақталып қойған, бет жаңартылады') : w('Closed order cannot be edited', 'Жабық тапсырысты өзгертуге болмайды'))

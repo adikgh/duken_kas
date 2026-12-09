@@ -535,7 +535,7 @@
             $items .= "• ".$tg($pr_d['name_kz'] ?: $pr_d['name_ru']).": ".(int)$op_d['quantity']." × ".$tg_sum($op_d['price'])." = ".$tg_sum($line_sum)."\n";
          }
 
-         $txt = "<b>Тапсырыс:</b> #".$tg(fun::onum_pfx($order_branch).$cashbox_number)."\n";
+         $txt = "<b>Сатылым:</b> #".$tg(fun::onum_pfx($order_branch).$cashbox_number)."\n";
          $info = [
             'Точка'      => ($branch_d && $branch_cnt > 1) ? $branch_d['name'] : '',
             'Телефон'    => (strlen(preg_replace('/\D+/', '', (string)$phone)) > 4 ? $phone : ''),
