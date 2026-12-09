@@ -38,7 +38,7 @@ class lbl {
 	// Тест жапсырмасының тауары (принтерді тексеру үшін)
 	public static function sample() {
 		$c = '200000000001'; $c .= bc::check13($c);
-		return ['id' => 0, 'n' => 1, 'name' => 'Тест тауар · Berik Duken', 'price' => 1250, 'opt' => null, 'kg' => false, 'ul' => '', 'code' => $c, 'art' => 'TEST-001', 'old' => 0];
+		return ['id' => 0, 'n' => 1, 'name' => 'Алма шырыны 1 л', 'price' => 1250, 'opt' => null, 'kg' => false, 'ul' => '', 'code' => $c, 'art' => 'TEST-001', 'old' => 0];
 	}
 
 	// Штрихкод: [svg, ені мм] не null. Модуль ені жапсырмаға сыйғанша, бірақ 0.40 мм-ден аспайды; 0.19 мм-ден жіңішке болса сызылмайды (сканер оқымайды)
@@ -57,37 +57,65 @@ class lbl {
 		$today = date('d.m.Y');
 		$has_top = $o['date'] || ($o['art'] && $r['art'] !== ''); $has_shop = $o['shop'] && $cname !== '';
 		$has_old = $o['old'] && $r['old'] > $r['price']; $has_opt = $o['opt'] && (int)$r['opt']; $has_bc = $o['bc'] && $r['code'] !== '';
-		$used = 2 * $pad + ($has_top ? $fs * 1.15 : 0) + ($has_shop ? $fs * 1.2 : 0) + ($has_old ? $fs * 1.4 : 0) + $fp * 1.05 + .6 + ($has_opt ? $fs * 1.2 : 0) + .4;
-		$ln = $fn * 1.15; $bh = $has_bc ? $hb : 0;
-		if ($H - $used - $bh < $ln) $bh = max(min($hb, 4), $H - $used - $ln);
-		$lines = max(1, min(3, (int)floor(($H - $used - $bh) / $ln)));
-		$b = $has_bc ? self::bars($r['code'], $W - 2 * $pad - 1, $bh, $W <= 43 ? 7 : 9) : null;
+		// штрихкод жоқ болса орын көп: атау мен баға ірілейді (бос жапсырма болып қалмасын)
+		$k = $has_bc ? 1 : 1.35; $fn = round($fn * $k, 2); $fp = round($fp * $k, 2);
+		// штрихкодтың ең аз биіктігі: 8 модуль сызық + 10 модуль цифр (одан аласа болса сканер оқымайды)
+		$q = $W <= 43 ? 7 : 9; $bw = $W - 2 * $pad - 1; $bmin = 0;
+		if ($has_bc) {
+			$m = bc::ean13($r['code']) !== '' ? 95 : strlen(bc::code128($r['code']));
+			$mod = $m ? min($bw / ($m + 2 * $q), .40) : 0;
+			$bmin = $mod >= .19 ? 18 * $mod : $fs * 1.2; // сызық сыймаса тек цифры жазылады
+		}
+		// атаусыз және штрихкодсыз алатын орын (соңғы 1.4 мм — дөңгелектеу қоры). Сыймаса қосымша жолдар кезекпен түседі: дүкен атауы, көтерме, ескі баға
+		$ln = $fn * 1.15;
+		foreach ([0, 'shop', 'opt', 'old'] as $drop) {
+			if ($drop === 'shop') $has_shop = false; elseif ($drop === 'opt') $has_opt = false; elseif ($drop === 'old') $has_old = false;
+			$used = 2 * $pad + ($has_top ? $fs * 1.15 : 0) + ($has_shop ? $fs * 1.2 : 0) + ($has_old ? $fs * 1.4 : 0) + $fp * 1.05 + .6 + ($has_opt ? $fs * 1.2 : 0) + 1.4;
+			$free = $H - $used;
+			if ($free - $bmin >= $ln) break;
+		}
+		// штрихкод бос орынды алады (атауға 2 жол қалдырып), бірақ биіктіктің 38%-ынан аспайды
+		$bh = $has_bc ? max($bmin, min($H * .38, $free - 2 * $ln)) : 0;
+		$lines = max(1, min(3, (int)floor(($free - $bh) / $ln)));
+		$b = $has_bc ? self::bars($r['code'], $bw, $bh, $q) : null;
 		$u = $r['kg'] ? '/'.$r['ul'] : '';
 		$top = ($o['date'] ? '<span>'.$today.'</span>' : '<span></span>').($o['art'] && $r['art'] !== '' ? '<span>'.self::h($r['art']).'</span>' : '');
-		return '<div class="lb_l">'
+		return '<div class="lb_l"'.($k != 1 ? ' style="--fn:'.$fn.'mm;--fp:'.$fp.'mm"' : '').'>'
 			.($has_top ? '<div class="lb_top">'.$top.'</div>' : '')
+			.'<div class="lb_mid">'
 			.($has_shop ? '<div class="lb_c">'.self::h($cname).'</div>' : '')
 			.'<div class="lb_n" style="-webkit-line-clamp:'.$lines.'">'.self::h($r['name']).'</div>'
 			.($has_old ? '<div class="lb_old"><s>'.self::money($r['old']).' ₸</s></div>' : '')
 			.'<div class="lb_p"><b>'.self::money($r['price']).'</b> ₸'.($u !== '' ? '<small>'.$u.'</small>' : '').'</div>'
 			.($has_opt ? '<div class="lb_o">Көтерме: '.self::money($r['opt']).' ₸'.$u.'</div>' : '')
+			.'</div>'
 			.($b ? '<div class="lb_b" style="width:'.$b[1].'mm">'.$b[0].'</div>' : ($o['bc'] && $r['code'] !== '' ? '<div class="lb_t">'.self::h($r['code']).'</div>' : ''))
 			.'</div>';
 	}
 
+	// Үлкен көрініс: бір жапсырма нақты пропорциясында, ені $px пиксельге (биіктігі $max_h-тан аспай) үлкейтілген. Басылмайды
+	public static function one($r, $o, $cname, $px = 360, $max_h = 260, $attr = '') {
+		list($W, $H) = self::dims($o['t']); $k = 96 / 25.4;
+		$z = round(min($px / ($W * $k), $max_h / ($H * $k)), 3);
+		return '<div class="lb_one '.($o['t'] === 'a4' ? 'ta4' : 'lbt').'" style="zoom:'.$z.'"'.$attr.'>'.self::html($r, $o, $cname).'</div>';
+	}
+
 	// Барлық жапсырма: <div class="lb_print ..">..</div>. $rows: [html() жолдары, 'n' = саны]
-	public static function sheet($rows, $o, $cname) {
+	public static function sheet($rows, $o, $cname, $cls = '') {
 		$a4 = $o['t'] === 'a4'; $all = [];
 		foreach ($rows as $r) { $l = self::html($r, $o, $cname); for ($i = 0; $i < $r['n']; $i++) $all[] = $l; }
 		if ($a4) { $s = ''; foreach (array_chunk($all, 24) as $pg) $s .= '<div class="lb_sheet">'.implode('', $pg).'</div>'; }
 		else $s = implode('', $all);
-		return '<div class="lb_print '.($a4 ? 'ta4' : 'lbt').'">'.$s.'</div>';
+		return '<div class="lb_print '.($a4 ? 'ta4' : 'lbt').($cls !== '' ? ' '.$cls : '').'">'.$s.'</div>';
 	}
 
 	// Жапсырма CSS-і (экрандағы көрініс + басу). Басқанда .lb_print body-ге көшеді (print_js), қалғаны жасырылады
 	public static function css($t) {
 		list($W, $H, $fn, $fp, $hb, $fs, $pad) = self::dims($t);
-		return '.lb_print{display:flex;flex-wrap:wrap;gap:4mm;color:#000;font-family:Arial,Helvetica,sans-serif;--fn:'.$fn.'mm;--fp:'.$fp.'mm;--hb:'.$hb.'mm;--fs:'.$fs.'mm;--pad:'.$pad.'mm}
+		return '.lb_one{color:#000;font-family:Arial,Helvetica,sans-serif;--fn:'.$fn.'mm;--fp:'.$fp.'mm;--hb:'.$hb.'mm;--fs:'.$fs.'mm;--pad:'.$pad.'mm}
+.lb_one.ta4 .lb_l{width:'.$W.'mm}
+@media screen{.lb_print.lb_off{display:none}}
+.lb_print{display:flex;flex-wrap:wrap;gap:4mm;color:#000;font-family:Arial,Helvetica,sans-serif;--fn:'.$fn.'mm;--fp:'.$fp.'mm;--hb:'.$hb.'mm;--fs:'.$fs.'mm;--pad:'.$pad.'mm}
 .lb_l{box-sizing:border-box;background:#fff;overflow:hidden;display:flex;flex-direction:column;align-items:center;text-align:center;padding:var(--pad) calc(var(--pad) + .5mm)}
 .lb_top{display:flex;justify-content:space-between;gap:2mm;width:100%;font-size:var(--fs);line-height:1.15;white-space:nowrap;flex:none}
 .lb_top span{overflow:hidden;text-overflow:ellipsis}
@@ -96,9 +124,10 @@ class lbl {
 .lb_p b{font-weight:800}.lb_p small{font-size:.55em;font-weight:600;margin-left:1px}
 .lb_old{font-size:calc(var(--fs) * 1.25);line-height:1.1;flex:none}
 .lb_c,.lb_o,.lb_t{font-size:var(--fs);line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;flex:none}
-.lb_b{flex:none;margin-top:auto;max-width:100%}
+.lb_mid{flex:1 1 auto;min-height:0;width:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden}
+.lb_b{flex:none;max-width:100%}
 .lb_b svg{display:block;width:100%;height:auto}
-.lb_t{margin-top:auto}
+.lb_t{flex:none}
 .lbt .lb_l{width:'.$W.'mm;height:'.$H.'mm;border:1px dashed #c9cec9}
 .ta4 .lb_sheet{width:210mm;min-height:297mm;box-sizing:border-box;padding:8mm;background:#fff;display:grid;grid-template-columns:repeat(3,1fr);grid-auto-rows:35mm;align-content:start}
 .ta4 .lb_l{height:35mm;border:1px dashed #9aa19b;margin:-.5px 0 0 -.5px}
