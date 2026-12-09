@@ -31,7 +31,8 @@
 	$lo = lbl::opts([], true); $lt = $lo['t'];
 
 	$menu_name = 'printers';
-	$page_name = 'Принтерлер'; $page_key = 'Printers';
+	$page_name = $is_adm ? 'Жапсырма принтері' : 'Принтерлер'; $page_key = $is_adm ? 'Label printer' : 'Printers';
+	if ($is_adm) { $menu_name = 'products'; $pod_menu_name = 'printers'; } // админде Тауарлар мәзірінде, тек жапсырма принтері (чек принтері «Чек» бетінде)
 	$css = []; $js = [];
 ?>
 <? include "../block/header.php"; ?>
@@ -59,16 +60,10 @@
 	<div class="bl_c pr_w">
 		<? if (isset($_GET['ok'])): ?><p class="pr_ok" role="status"><i class="far fa-check"></i> <?=t::w('Saved', 'Сақталды')?></p><? endif ?>
 
+		<? if (!$is_adm): ?>
 		<section class="pr_box">
 			<h2><i class="fal fa-receipt"></i> <?=t::w('pr:Receipt printer', 'Чек принтері')?></h2>
 			<p class="pr_d"><?=t::w('pr:receipt_d', 'Термопринтер: сатылым чегі, қайтару чегі, X және Z есеп.')?></p>
-			<? if ($is_adm): ?>
-				<p class="pr_d"><?=t::w('pr:Paper width', 'Қағаз ені')?>: <b><?=$auto?> <?=t::w('mm', 'мм')?></b>. <?=t::w('pr:adm_w', 'Барлық кассаға ортақ баптау «Чек» бетінде. Бір кассаның принтері басқа болса, сол кассаның «Принтерлер» бетінде өзгертіледі.')?></p>
-				<div class="pr_row">
-					<a class="pr_btn pr_g" href="/printers/test.php?w=<?=$auto?>" target="_blank" rel="noopener"><i class="fal fa-print"></i> <?=t::w('pr:Test receipt', 'Тест чек')?></a>
-					<a class="pr_btn" href="/receipt/"><i class="fal fa-sliders-h"></i> <?=t::w('pr:Receipt settings', 'Чек баптауы')?></a>
-				</div>
-			<? else: ?>
 				<form method="post" action="/printers/">
 					<p class="pr_l"><?=t::w('pr:dev_w', 'Осы кассадағы қағаз ені')?></p>
 					<div class="pr_seg" role="group" aria-label="<?=$h(t::w('pr:Paper width', 'Қағаз ені'))?>">
@@ -80,8 +75,8 @@
 				<div class="pr_row">
 					<a class="pr_btn pr_g" href="/printers/test.php?w=<?=$pw?>" target="_blank" rel="noopener"><i class="fal fa-print"></i> <?=t::w('pr:Test receipt', 'Тест чек')?></a>
 				</div>
-			<? endif ?>
 		</section>
+		<? endif ?>
 
 		<section class="pr_box">
 			<h2><i class="fal fa-barcode-alt"></i> <?=t::w('pr:Label printer', 'Жапсырма принтері')?></h2>
@@ -101,7 +96,7 @@
 		<section class="pr_box">
 			<h2><i class="fal fa-question-circle"></i> <?=t::w('pr:How', 'Принтер қалай таңдалады')?></h2>
 			<ol class="pr_how">
-				<li><?=t::w('pr:how1', 'Браузер принтерді өзі таңдай алмайды: «Тест чек» не «Тест жапсырма» басқанда ашылатын басу терезесінде «Принтер» өрісінен керегін таңдаңыз. Браузер соңғы таңдауды есте сақтайды.')?></li>
+				<li><?=$is_adm ? t::w('pr:how1a', 'Браузер принтерді өзі таңдай алмайды: «Тест жапсырма» басқанда ашылатын басу терезесінде «Принтер» өрісінен жапсырма принтерін таңдаңыз. Браузер соңғы таңдауды есте сақтайды.') : t::w('pr:how1', 'Браузер принтерді өзі таңдай алмайды: «Тест чек» не «Тест жапсырма» басқанда ашылатын басу терезесінде «Принтер» өрісінен керегін таңдаңыз. Браузер соңғы таңдауды есте сақтайды.')?></li>
 				<li><?=t::w('pr:how2', 'Сол терезеде «Қағаз өлшемі» принтердегі қағазға сай болсын (чек: 58 не 80 мм, жапсырма: мысалы 58×40), «Жиектер: жоқ», «Масштаб: 100%».')?></li>
 				<li><?=t::w('pr:how3', 'Чек пен жапсырма екі бөлек принтерде болса, браузерде әр жолы принтерді ауыстыру керек. Windows касса программасында екі принтер бөлек сақталады да, сұрамай басады.')?></li>
 			</ol>
