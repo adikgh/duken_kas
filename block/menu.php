@@ -82,6 +82,14 @@
 									<div class="menu_cin"><i class="fal fa-cash-register"></i></div>
 									<div class="menu_cih"><?=t::w('Shift', 'Смена')?></div>
 								</a>
+								<a class="menu_ci" href="/labels/"><? // Жапсырма басу мен Принтерлер (2026-12-09, иесі): чек және штрихкод принтері ?>
+									<div class="menu_cin"><i class="fal fa-tags"></i></div>
+									<div class="menu_cih"><?=t::w('Print labels', 'Жапсырма басу')?></div>
+								</a>
+								<a class="menu_ci" href="/printers/">
+									<div class="menu_cin"><i class="fal fa-print"></i></div>
+									<div class="menu_cih"><?=t::w('Printers', 'Принтерлер')?></div>
+								</a>
 								<a class="menu_ci" href="/pay/">
 									<div class="menu_cin"><i class="fal fa-wallet"></i></div>
 									<div class="menu_cih"><?=t::w('Plan payment', 'Тариф төлемі')?></div>

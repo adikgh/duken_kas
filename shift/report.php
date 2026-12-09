@@ -30,7 +30,7 @@
 	// Чек баптауы (ені, тақырып) — order_print.php-дағыдай
 	require_once "../config/receipt.php";
 	$rc = receipt::get($company, (int)$sh['branch_id']);
-	$pw = (int)(@$_GET['w'] ?: ($rc['width'] ?: @$branch_d['print_width']));
+	$pw = (int)(@$_GET['w'] ?: (@$_COOKIE['pw'] ?: ($rc['width'] ?: @$branch_d['print_width']))); // cookie pw: осы кассаның принтері (Принтерлер беті)
 	if ($pw != 58) $pw = 80;
 	$ptitle = trim((string)$rc['rtitle']) ?: (trim((string)@$branch_d['print_title']) ?: 'Berik Duken');
 
