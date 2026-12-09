@@ -25,14 +25,14 @@
 				<div class="oacc_lbl"><?=t::w('How did they pay?', 'Немен төледі?')?></div>
 				<div class="oacc_ml">
 					<div class="oacc_mo" data-m="qr"><i class="far fa-qrcode"></i><span>Kaspi QR</span></div>
-					<div class="oacc_mo" data-m="transfer"><i class="far fa-exchange-alt"></i><span><?=t::w('Transfer', 'Аударым')?></span></div>
+					<div class="oacc_mo" data-m="transfer"><i class="far fa-credit-card"></i><span><?=t::w('Card', 'Карта')?></span></div>
 					<div class="oacc_mo" data-m="cash"><i class="far fa-money-bill-wave"></i><span><?=t::w('Cash', 'Қолма-қол')?></span></div>
 					<div class="oacc_mo" data-m="mix"><i class="far fa-random"></i><span><?=t::w('Mixed', 'Аралас')?></span></div>
 					<div class="oacc_mo oacc_red" data-m="red"><i class="far fa-percent"></i><span>RED <span class="oacc_red_p"></span>%</span><b class="oacc_red_s"></b></div>
 				</div>
 				<div class="oacc_mx">
 					<div class="oacc_mx_r"><span><i class="far fa-qrcode"></i>Kaspi QR</span><input type="tel" class="oacc_mx_in" data-k="qr" placeholder="0" inputmode="numeric"></div>
-					<div class="oacc_mx_r"><span><i class="far fa-exchange-alt"></i><?=t::w('Transfer', 'Аударым')?></span><input type="tel" class="oacc_mx_in" data-k="transfer" placeholder="0" inputmode="numeric"></div>
+					<div class="oacc_mx_r"><span><i class="far fa-credit-card"></i><?=t::w('Card', 'Карта')?></span><input type="tel" class="oacc_mx_in" data-k="transfer" placeholder="0" inputmode="numeric"></div>
 					<div class="oacc_mx_r"><span><i class="far fa-money-bill-wave"></i><?=t::w('Cash', 'Қолма-қол')?></span><input type="tel" class="oacc_mx_in" data-k="cash" placeholder="0" inputmode="numeric"></div>
 					<div class="oacc_mx_rest"><span><?=t::w('Left', 'Қалды')?>:</span> <b>0 ₸</b></div>
 				</div>

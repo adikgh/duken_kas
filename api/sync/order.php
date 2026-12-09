@@ -85,6 +85,7 @@
 	}
 
 	unset($o['offline_uuid'], $o['device_id']);
+	$o['pay_bank'] = (int)@$o['pay_bank']; // Перевод (036); ескі заказда 0
 	$o['server_id'] = $oid; unset($o['id']);
 	out(['ok' => true, 'uuid' => $u, 'order' => $o, 'products' => $lines, 'returns' => $returns,
 		'can_return' => rtn::ok() && rtn::can(['id' => $oid] + $o), 'debt_rest' => dbt::order_rest($oid)]);

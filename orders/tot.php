@@ -4,7 +4,7 @@
 		function or_money($v) { return number_format((int)$v, 0, '', ' ').' ₸'; }
 		function or_tot(array $o, $items_sum, $ret) {
 			$total = (int)$o['total']; $sum = max((int)$items_sum, $total); $pay = []; $paid = 0;
-			foreach (['pay_cash' => 'Қолма-қол', 'pay_qr' => 'Kaspi QR', 'pay_transfer' => 'Карта / аударым', 'debt_sum' => 'Қарызға'] as $k => $n) {
+			foreach (['pay_bank' => 'Аударым', 'pay_qr' => 'Kaspi QR', 'pay_transfer' => 'Карта', 'pay_cash' => 'Қолма-қол', 'debt_sum' => 'Қарызға'] as $k => $n) {
 				if ((int)@$o[$k] <= 0) continue;
 				$pay[$n] = (int)$o[$k]; if ($k != 'debt_sum') $paid += (int)$o[$k];
 			}

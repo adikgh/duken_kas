@@ -20,6 +20,8 @@
 	$company_out = ['id' => $company, 'name' => $c['name'], 'bin' => $c['bin'] ?? null, 'phone' => $c['phone'] ?? null, 'address' => $c['address'] ?? null];
 	// Таразы жапсырмасы (012): касса сол ережемен оқиды (bc::parse_weight). Баған жоқ болса null
 	require_once __DIR__.'/../../config/barcode.php';
+	$company_out['debt'] = paytp::debt_on($company) ? 1 : 0; // «Қарызға сату» (company.debt_on, 036)
+	$company_out['pay_types'] = paytp::list($company); // кассадағы батырмалар реті: bank, qr, transfer(карта), cash, mixed (+ debt)
 	$wc = bc::wcfg($company);
 	$company_out['weight_barcode'] = $wc ? ['enabled' => (bool)$wc['on'], 'prefix' => $wc['prefix'], 'prefixes' => bc::prefixes($wc['prefix']) ?: [],
 		'plu_len' => $wc['plu'], 'value' => $wc['type'], 'value_len' => $wc['val']] : null;

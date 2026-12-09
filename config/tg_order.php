@@ -19,7 +19,7 @@ if (!function_exists('tg_order_send')) {
 		$tg = function ($v) { return htmlspecialchars(trim(strip_tags((string)$v)), ENT_QUOTES, 'UTF-8'); };
 		$sum = function ($v) { return number_format((int)$v, 0, '', ' ').' ₸'; };
 		$g = function ($k) use ($o) { return array_key_exists($k, $o) ? $o[$k] : null; };
-		$pm_names = ['transfer' => 'Аударым', 'qr' => 'Kaspi QR', 'cash' => 'Қолма-қол', 'red' => 'RED', 'mix' => 'Аралас', 'mixed' => 'Аралас', 'unpaid' => 'Төленбеген'];
+		$pm_names = ['bank' => 'Аударым', 'transfer' => 'Карта', 'debt' => 'Қарыз', 'qr' => 'Kaspi QR', 'cash' => 'Қолма-қол', 'red' => 'RED', 'mix' => 'Аралас', 'mixed' => 'Аралас', 'unpaid' => 'Төленбеген'];
 
 		$cmp = (int)$o['company_id'];
 		$branch_name = '';
@@ -69,7 +69,8 @@ if (!function_exists('tg_order_send')) {
 		$pay = '';
 		$pp = (string)$g('prepay_method');
 		if ((int)$g('pay_prepay')) $pay .= "<b>Предоплата:</b> ".$sum($g('pay_prepay')).(isset($pm_names[$pp]) ? ' ('.$pm_names[$pp].')' : '')."\n";
-		if ((int)$g('pay_transfer')) $pay .= "<b>Аударым:</b> ".$sum($g('pay_transfer'))."\n";
+		if ((int)$g('pay_bank')) $pay .= "<b>Аударым:</b> ".$sum($g('pay_bank'))."\n";
+		if ((int)$g('pay_transfer')) $pay .= "<b>Карта:</b> ".$sum($g('pay_transfer'))."\n";
 		if ((int)$g('pay_qr')) $pay .= "<b>Kaspi QR:</b> ".$sum($g('pay_qr'))."\n";
 		if ((int)$g('pay_cash')) $pay .= "<b>Қолма-қол:</b> ".$sum($g('pay_cash'))."\n";
 		$pm = (string)$g('payment_method');

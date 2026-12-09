@@ -14,9 +14,10 @@
 	$can = rtn::can($o);
 	$def = rtn::def_method($o);
 	$rest = dbt::order_rest($oid);
-	$paid_now = (int)$o['pay_cash'] + (int)$o['pay_qr'] + (int)$o['pay_transfer'];
-	$ms = ['cash' => t::w('Cash', 'Қолма-қол'), 'qr' => 'Kaspi QR', 'transfer' => t::w('Card / transfer', 'Карта / аударым')];
-	$mi = ['cash' => 'fa-money-bill-wave', 'qr' => 'fa-qrcode', 'transfer' => 'fa-credit-card'];
+	$paid_now = (int)$o['pay_cash'] + (int)$o['pay_qr'] + (int)$o['pay_transfer'] + (int)@$o['pay_bank'];
+	$ms = []; foreach (rtn::METHODS as $mk) if (paytp::on($company, $mk)) $ms[$mk] = paytp::name($mk); // тек қосулы түрлер
+	if (!isset($ms[$def]) && $ms) $def = array_key_first($ms);
+	$mi = []; foreach ($ms as $mk => $mv) $mi[$mk] = paytp::icon($mk);
 	$prev = rtn::ok() ? stk::all("select r.id, r.number, r.total, r.refund_sum, r.method, r.ins_dt from retail_return r where r.order_id = ? order by r.id", [$oid]) : [];
 ?>
 <? include "../block/header.php"; ?>

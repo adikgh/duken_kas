@@ -13,7 +13,7 @@
 		if (!$sh) { http_response_code(404); echo 'none'; exit(); }
 		$end = $sh['close_dt'];
 		$s = shl::ret_other($sh, $end) + [
-			'cash' => (int)$sh['pay_cash'], 'qr' => (int)$sh['pay_qr'], 'transfer' => (int)$sh['pay_transfer'], 'my' => (int)$sh['totol'], 'cnt' => (int)$sh['orders_cnt'],
+			'cash' => (int)$sh['pay_cash'], 'qr' => (int)$sh['pay_qr'], 'transfer' => (int)$sh['pay_transfer'], 'bank' => (int)@$sh['pay_bank'], 'my' => (int)$sh['totol'], 'cnt' => (int)$sh['orders_cnt'],
 			'cash_ret' => (int)$sh['cash_ret'], 'opening' => (int)$sh['opening_cash'], 'in' => (int)$sh['cash_in'], 'out' => (int)$sh['cash_out'],
 			'expected' => $sh['expected_cash'] === null ? (int)$sh['opening_cash'] + (int)$sh['pay_cash'] - (int)$sh['cash_ret'] + (int)$sh['cash_in'] - (int)$sh['cash_out'] : (int)$sh['expected_cash'],
 		];
@@ -73,7 +73,8 @@
 		<?=$row('Чек саны', (int)$s['cnt'])?>
 		<?=$row('Қолма-қол', $m($s['cash']))?>
 		<?=$row('Kaspi QR', $m($s['qr']))?>
-		<? if ($s['transfer']): ?><?=$row('Аударым', $m($s['transfer']))?><? endif ?>
+		<? if (!empty($s['bank'])): ?><?=$row('Аударым', $m($s['bank']))?><? endif ?>
+		<? if ($s['transfer']): ?><?=$row('Карта', $m($s['transfer']))?><? endif ?>
 		<?=$row('Барлығы', $m($s['my']), true)?>
 		<?=$sep?>
 		<tr><td colspan="2" class="rp_sub">Кассадағы қолма-қол</td></tr>
@@ -81,7 +82,8 @@
 		<?=$row('+ Қолма-қол сатылым', $m($s['cash']))?>
 		<?=$row('− Қайтарулар', $m($s['cash_ret']))?>
 		<? if (!empty($s['ret_qr'])): ?><?=$row('Қайтару: Kaspi QR', $m($s['ret_qr']))?><? endif ?>
-		<? if (!empty($s['ret_transfer'])): ?><?=$row('Қайтару: аударым', $m($s['ret_transfer']))?><? endif ?>
+		<? if (!empty($s['ret_bank'])): ?><?=$row('Қайтару: аударым', $m($s['ret_bank']))?><? endif ?>
+		<? if (!empty($s['ret_transfer'])): ?><?=$row('Қайтару: карта', $m($s['ret_transfer']))?><? endif ?>
 		<?=$row('+ Енгізілді', $m($s['in']))?>
 		<?=$row('− Алынды', $m($s['out']))?>
 		<?=$row('Болуы тиіс', $m($s['expected']), true)?>

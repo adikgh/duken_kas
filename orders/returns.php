@@ -11,7 +11,7 @@
 	$to = $day ? date('Y-m-d 06:00:00', strtotime("$from +1 day")) : $end_cdate;
 	$rows = rtn::ok() ? stk::all("select r.*, o.number onum, o.branch_id obr, u.name uname from retail_return r left join retail_orders o on o.id = r.order_id left join user u on u.id = r.user_id
 		where r.company_id = ? and r.ins_dt >= ? and r.ins_dt < ?".($own_br ? " and r.branch_id = ".$own_br : '')." order by r.id desc limit 500", [(int)$company, $from, $to]) : [];
-	$ms = ['cash' => t::w('Cash', 'Қолма-қол'), 'qr' => 'Kaspi QR', 'transfer' => t::w('Transfer', 'Аударым')];
+	$ms = ['bank' => paytp::name('bank'), 'qr' => 'Kaspi QR', 'transfer' => paytp::name('transfer'), 'cash' => paytp::name('cash')];
 	$sum = 0; foreach ($rows as $r) $sum += (int)$r['total'];
 ?>
 <? include "../block/header.php"; ?>

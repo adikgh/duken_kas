@@ -422,12 +422,13 @@
 					
 					<div class="pay_box">
 					<div class="pay_box_h"><?=t::w('Payment', 'Төлем')?></div>
-					<? require_once "../config/debt.php"; $debt_ok = !@$_GET['id'] && shl::ok() && dbt::ok();
-					$pm0v = (string)@$cashbox_d['payment_method']; if (!in_array($pm0v, ['cash', 'qr', 'transfer', 'mixed'], true)) $pm0v = 'cash'; ?>
-					<? // Төлем түрі: бірдей батырмалар торы (Қолма-қол, Kaspi QR, Карта, Аралас, Қарызға) ?>
-					<div class="form_im form_imss sel_pm pm_grid" style="--pm-n:<?=($debt_ok ? 5 : 4)?>">
-						<? foreach (['cash' => [t::w('Cash', 'Қолма-қол'), 'fa-money-bill-wave'], 'qr' => ['Kaspi QR', 'fa-qrcode'], 'transfer' => [t::w('Card', 'Карта'), 'fa-credit-card'], 'mixed' => [t::w('Mixed', 'Аралас'), 'fa-random']] as $pk => $pv): ?>
-							<div class="form_im_slo_i pm_i <?=($pm0v == $pk ? 'form_im_slo_act' : '')?>" data-type="<?=$pk?>"><i class="far <?=$pv[1]?> pay_ic"></i><span><?=$pv[0]?></span></div>
+					<? require_once "../config/debt.php"; $debt_ok = !@$_GET['id'] && shl::ok() && dbt::ok() && paytp::debt_on($company);
+					$pm_btn = array_values(array_diff(paytp::list($company, $branch), ['debt'])); // Перевод, Kaspi QR, Карта, Қолма-қол, Аралас (иесі, 2026-12-09)
+					$pm0v = (string)@$cashbox_d['payment_method']; if (!in_array($pm0v, $pm_btn, true)) $pm0v = paytp::def($company, $branch); // әдепкі: Қолма-қол, өшірулі болса бірінші қосулы ?>
+					<? // Төлем түрі: бірдей батырмалар торы (Перевод, Kaspi QR, Карта, Қолма-қол, Аралас; Қарызға — компанияда қосулы болса) ?>
+					<div class="form_im form_imss sel_pm pm_grid" style="--pm-n:<?=(count($pm_btn) + ($debt_ok ? 1 : 0))?>">
+						<? foreach ($pm_btn as $pk): ?>
+							<div class="form_im_slo_i pm_i <?=($pm0v == $pk ? 'form_im_slo_act' : '')?>" data-type="<?=$pk?>"><i class="far <?=paytp::icon($pk)?> pay_ic"></i><span><?=htmlspecialchars(paytp::name($pk))?></span></div>
 						<? endforeach ?>
 						<? if ($debt_ok): ?><div class="form_im_slo_i pm_i sel_debt" data-type="debt"><i class="far fa-hand-holding-usd pay_ic"></i><span><?=t::w('On credit', 'Қарызға')?></span></div><? endif ?>
 					</div>
@@ -448,17 +449,15 @@
 						$qr_custom = !in_array($qr_cur, $qr_list);
 						// Төлем түрі (2026-12-09): қолма-қол (алынды / сдача), Kaspi QR, карта/аударым, аралас. Қарызға сатуда — төмендегі «предоплата» блогы
 						$pm0 = (string)@$cashbox_d['payment_method'];
-						if (!in_array($pm0, ['cash', 'qr', 'transfer', 'mixed'], true)) $pm0 = 'cash';
-						$pm_parts = ['cash' => (int)@$cashbox_d['pay_cash'], 'qr' => (int)@$cashbox_d['pay_qr'], 'transfer' => (int)@$cashbox_d['pay_transfer']];
+						if (!in_array($pm0, $pm_btn, true)) $pm0 = paytp::def($company, $branch);
+						$pm_parts = ['bank' => (int)@$cashbox_d['pay_bank'], 'qr' => (int)@$cashbox_d['pay_qr'], 'transfer' => (int)@$cashbox_d['pay_transfer'], 'cash' => (int)@$cashbox_d['pay_cash']];
 						$pm_recv = $pm0 == 'cash' && (int)@$cashbox_d['pay_received'] > 0 ? (int)$cashbox_d['pay_received'] : '';
 					?>
 						<? // Аралас төлем (предоплата): үстінде «Бөлінді / Қалды» жолағы, әр түр бір жолда,
 						   // «← Қалғаны» батырмасы қалған соманы сол жолға жазады, астында «Клиент төлейді» қорытындысы
-						$mix_rows = [
-							'cash' => [t::w('Cash', 'Қолма-қол'), 'fa-money-bill-wave'],
-							'qr' => ['Kaspi QR', 'fa-qrcode'],
-							'transfer' => [t::w('Transfer', 'Аударым'), 'fa-exchange-alt'],
-						];
+						// transfer = Карта (pay_transfer), bank = Перевод (pay_bank, 036)
+						$mix_rows = [];
+						foreach (array_diff($pm_btn, ['mixed']) as $mk0) $mix_rows[$mk0] = [paytp::name($mk0), paytp::icon($mk0)];
 						$mix_box = function ($cls) use ($mix_rows) { ?>
 							<div class="mixp">
 								<div class="mixp_t"><span><?=t::w('Split', 'Бөлінді')?> <b class="mixp_s">0</b> / <span class="mixp_n">0</span> ₸</span><span class="mixp_r"></span></div>
@@ -511,13 +510,12 @@
 							<input type="tel" class="form_txt fr_price btype_qr" placeholder="<?=t::w('Other amount', 'Басқа сома')?>" data-val="<?=$qr_cur?>" value="<?=$qr_cur?>">
 							<i class="fal fa-tenge form_icon"></i>
 						</div>
-						<? $qrm_cur = (!empty($cashbox_d['paid']) && in_array((string)@$cashbox_d['prepay_method'], ['transfer','qr','cash','mix'])) ? $cashbox_d['prepay_method'] : 'qr'; ?>
+						<? $qrm_cur = (!empty($cashbox_d['paid']) && in_array((string)@$cashbox_d['prepay_method'], ['bank','transfer','qr','cash','mix'])) ? $cashbox_d['prepay_method'] : 'qr'; ?>
 						<div class="form_im form_imss sel_qrm <?=($qr_cur > 0 ? '' : 'dsp_n')?>" data-val="<?=$qrm_cur?>">
 							<div class="form_span"><?=t::w('Paid now with:', 'Немен төленді:')?></div>
-							<div class="form_im_slo "><div class="form_im_slo_i <?=($qrm_cur == 'transfer' ? 'form_im_slo_act' : '')?>" data-type="transfer"><i class="far fa-exchange-alt pay_ic"></i><?=t::w('Transfer', 'Аударым')?></div></div>
-							<div class="form_im_slo "><div class="form_im_slo_i <?=($qrm_cur == 'qr' ? 'form_im_slo_act' : '')?>" data-type="qr"><i class="far fa-qrcode pay_ic"></i>Kaspi QR</div></div>
-							<div class="form_im_slo "><div class="form_im_slo_i <?=($qrm_cur == 'cash' ? 'form_im_slo_act' : '')?>" data-type="cash"><i class="far fa-money-bill-wave pay_ic"></i><?=t::w('Cash', 'Қолма-қол')?></div></div>
-							
+							<? foreach (array_diff($pm_btn, ['mixed']) as $qk): // Перевод, Kaspi QR, Карта, Қолма-қол ?>
+							<div class="form_im_slo "><div class="form_im_slo_i <?=($qrm_cur == $qk ? 'form_im_slo_act' : '')?>" data-type="<?=$qk?>"><i class="far <?=paytp::icon($qk)?> pay_ic"></i><?=htmlspecialchars(paytp::name($qk))?></div></div>
+							<? endforeach ?>
 							<div class="form_im_slo "><div class="form_im_slo_i sel_pay_mix2" data-type="mix"><i class="far fa-random pay_ic"></i><?=t::w('Mixed', 'Аралас')?></div></div>
 						</div>
 						<div class="qrm_mix mix_box dsp_n">

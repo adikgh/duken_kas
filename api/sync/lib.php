@@ -3,6 +3,7 @@
 	// Сессия/cookie қолданылмайды, кіру тек құрылғы токенімен (company_device.token).
 
 	require __DIR__.'/../../config/db.php';
+	require_once __DIR__.'/../../config/paytypes.php'; // төлем түрлері, company.debt (036)
 	new db;
 	mysqli_set_charset(db::$connect, 'utf8mb4');
 	date_default_timezone_set('Asia/Aqtau');

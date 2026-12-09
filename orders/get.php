@@ -104,7 +104,7 @@
       $ch_rows = [];
       if (order_log_on()) {
          $lbl = ['created' => t::w('Created', 'Жасалды'), 'order_type' => t::w('Type', 'Түрі'), 'branch_id' => t::w('Branch', 'Точка'), 'phone' => t::w('Phone', 'Номер'), 'additional' => t::w('Notes', 'Қосымша'), 'total' => t::w('Total', 'Жалпы'), 'pay_qr' => t::w('Prepayment', 'Предоплата'), 'pay_cash' => t::w('Cash', 'Нал'), 'pay_prepay' => t::w('Prepayment', 'Предоплата'), 'prepay_method' => t::w('Prepay type', 'Предоплата түрі'), 'payment_method' => t::w('Payment', 'Төлем'), 'pay_transfer' => t::w('Transfer', 'Аударым'), 'pay_red' => 'RED', 'items' => t::w('Items', 'Тағамдар'), 'refuse_reason' => t::w('Refusal reason', 'Отказ себебі'), 'kept_sum' => t::w('Kept money', 'Бізде қалды'), 'promo_name' => t::w('Promotion', 'Акция'), 'promo_discount' => t::w('Promotion discount', 'Акция жеңілдігі')];
-         $pm = ['transfer' => t::w('Transfer', 'Аударым'), 'qr' => 'Kaspi QR', 'cash' => t::w('Cash', 'Қолма-қол'), 'mixed' => t::w('Mixed', 'Аралас'), 'unpaid' => t::w('Unpaid', 'Төленбеген'), 'red' => 'RED', 'mix' => t::w('Mixed', 'Аралас')];
+         $pm = ['bank' => paytp::name('bank'), 'transfer' => paytp::name('transfer'), 'debt' => paytp::name('debt'), 'qr' => 'Kaspi QR', 'cash' => t::w('Cash', 'Қолма-қол'), 'mixed' => t::w('Mixed', 'Аралас'), 'unpaid' => t::w('Unpaid', 'Төленбеген'), 'red' => 'RED', 'mix' => t::w('Mixed', 'Аралас')];
          $types = []; $tq = db::query("select id, name from retail_orders_type"); while ($t = mysqli_fetch_assoc($tq)) $types[$t['id']] = $t['name'];
          $hv = function ($f, $v) use ($pm, $types) {
             if ($v === null || $v === '') return '—';
@@ -112,7 +112,7 @@
             if ($f == 'order_type') return @$types[$v] ?: $v;
             if ($f == 'branch_id') { $b = fun::branch($v); return @$b['name'] ?: $v; }
             if ($f == 'payment_method' || $f == 'prepay_method') return @$pm[$v] ?: $v;
-            if (in_array($f, ['total','pay_qr','pay_cash','pay_prepay','pay_transfer','pay_red','kept_sum','promo_discount'])) return number_format((float)$v, 0, '', ' ').' ₸';
+            if (in_array($f, ['total','pay_qr','pay_cash','pay_prepay','pay_transfer','pay_bank','pay_red','kept_sum','promo_discount'])) return number_format((float)$v, 0, '', ' ').' ₸';
             if ($f == 'phone' && strlen(preg_replace('/\D/', '', $v)) == 10) { $p = preg_replace('/\D/', '', $v); return '8 ('.substr($p,0,3).') '.substr($p,3,3).'-'.substr($p,6,2).'-'.substr($p,8,2); }
             return $v;
          };
@@ -190,6 +190,7 @@
 
    // Опт (бизнес түрі «debt»): клиентке қарызға беру — төленбеген күйі Аяқталды (4) болады, қарыз «Қарыздар» бетінде (/debts/).
    if (isset($_GET['to_debt'])) {
+      if (!paytp::debt_on($company)) { echo 'debt_off'; exit(); } // «Қарызға сату» өшірулі (036)
       $order_id = (int)@$_POST['order_id'];
       $old = order_row($order_id);
       if (!$old || (int)$old['company_id'] != (int)$company) { echo 'none'; exit(); }
@@ -209,7 +210,10 @@
    if(isset($_GET['mark_paid'])) {
       $order_id = (int)@$_POST['order_id'];
       $m = @trim($_POST['method']);
-      if (!in_array($m, ['cash', 'qr', 'transfer', 'mixed', 'red'], true)) { echo 'none'; exit(); }
+      if (!in_array($m, ['bank', 'cash', 'qr', 'transfer', 'mixed', 'red'], true)) { echo 'none'; exit(); }
+      $has_bk = paytp::bank_ok(); // Перевод (036)
+      if ($m == 'bank' && !$has_bk) { echo 'none'; exit(); }
+      if ($m != 'red' && !paytp::on($company, $m)) { echo 'pay_off'; exit(); } // админде өшірулі түр
       $old = order_row($order_id);
       if (!$old) { echo 'none'; exit(); }
       if (@$old['payment_method'] != 'unpaid') { echo 'already'; exit(); }
@@ -225,15 +229,16 @@
          $total += $red; $m = 'qr';
       }
       if ($m == 'mixed') { // Аралас: сомалар бөлек, қосындысы жалпы сомаға тең болуы керек
-         $mx = ['cash' => max(0, (int)@$_POST['cash']), 'qr' => max(0, (int)@$_POST['qr']), 'transfer' => max(0, (int)@$_POST['transfer'])];
+         $mx = ['cash' => max(0, (int)@$_POST['cash']), 'qr' => max(0, (int)@$_POST['qr']), 'transfer' => max(0, (int)@$_POST['transfer']), 'bank' => $has_bk ? max(0, (int)@$_POST['bank']) : 0];
          if (array_sum($mx) != $total || count(array_filter($mx)) < 2) { echo 'sum'; exit(); }
          if ($mx['transfer'] && !$has_tr) { echo 'none'; exit(); }
       } else {
          if ($m == 'transfer' && !$has_tr) { echo 'none'; exit(); }
-         $mx = ['cash' => ($m == 'cash' ? $total : 0), 'qr' => ($m == 'qr' ? $total : 0), 'transfer' => ($m == 'transfer' ? $total : 0)];
+         $mx = ['cash' => ($m == 'cash' ? $total : 0), 'qr' => ($m == 'qr' ? $total : 0), 'transfer' => ($m == 'transfer' ? $total : 0), 'bank' => ($m == 'bank' ? $total : 0)];
       }
       $cols = ['pay_cash' => $mx['cash'], 'pay_qr' => $mx['qr']];
       if ($has_tr) $cols['pay_transfer'] = $mx['transfer'];
+      if ($has_bk) $cols['pay_bank'] = $mx['bank'];
       if ($red) { $cols['total'] = $total; if (mysqli_num_rows(db::query("SHOW COLUMNS FROM `retail_orders` LIKE 'pay_red'"))) $cols['pay_red'] = $red; }
       $set = '';
       foreach ($cols as $c => $v) $set .= "`$c` = '$v', ";

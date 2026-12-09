@@ -3,7 +3,7 @@
 	// Сатылым төленген (paid = 1) болып, қоймадан шығады; төленген бөлігі pay_cash/pay_qr/pay_transfer-де.
 	// Ескі «Қарызға» (to_debt: төленбеген, status 4) бөлек қалады: /debts/ екеуін бірге көрсетеді.
 	class dbt {
-		const METHODS = ['cash', 'qr', 'transfer'];
+		const METHODS = ['bank', 'qr', 'transfer', 'cash']; // bank = Перевод (036), transfer = Карта
 		private static $ok = null;
 
 		public static function ok() {

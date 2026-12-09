@@ -28,4 +28,5 @@
 			'archive' => (int)$r['archive'], 'pin_hash' => $code === null ? null : hash('sha256', $salt.':'.$code), 'perm' => $pp];
 	}
 
-	out(['ok' => true, 'api' => SYNC_API_VER, 'time' => date('Y-m-d H:i:s'), 'salt' => $salt, 'staff' => $staff]);
+	out(['ok' => true, 'api' => SYNC_API_VER, 'time' => date('Y-m-d H:i:s'), 'salt' => $salt, 'staff' => $staff,
+		'company' => ['id' => $company, 'debt' => paytp::debt_on($company) ? 1 : 0, 'pay_types' => paytp::list($company)]]);

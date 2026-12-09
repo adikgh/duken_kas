@@ -3,7 +3,7 @@
 	// Түпнұсқа тапсырыс сатылым болып қалады, әр жолдың қайтарылған саны осы құжаттардан есептеледі.
 	// Склад: stk::move 'return' (тапсырыс қайдан шығарса сол склад), қозғалыс ret_id-мен белгіленеді — stk::order_sync қайта санамайды.
 	class rtn {
-		const METHODS = ['cash', 'qr', 'transfer'];
+		const METHODS = ['bank', 'qr', 'transfer', 'cash']; // bank = Перевод (036), transfer = Карта
 		private static $ok = null;
 
 		public static function ok() {
@@ -46,7 +46,8 @@
 			if (in_array($m, self::METHODS, true)) return $m;
 			$best = 'cash'; $mx = (int)$o['pay_cash'];
 			if ((int)$o['pay_qr'] > $mx) { $best = 'qr'; $mx = (int)$o['pay_qr']; }
-			if ((int)@$o['pay_transfer'] > $mx) $best = 'transfer';
+			if ((int)@$o['pay_transfer'] > $mx) { $best = 'transfer'; $mx = (int)$o['pay_transfer']; }
+			if ((int)@$o['pay_bank'] > $mx) $best = 'bank';
 			return $best;
 		}
 
@@ -88,7 +89,7 @@
 				$tot = min($tot, max(0, (int)$o['total'] - (int)$prev['t']));
 				// қарыз бар болса, алдымен қарыз жабылады, ақша тек қалғанына қайтады
 				$debt_off = min($tot, dbt::order_rest($oid));
-				$paid_now = (int)$o['pay_cash'] + (int)$o['pay_qr'] + (int)@$o['pay_transfer'];
+				$paid_now = (int)$o['pay_cash'] + (int)$o['pay_qr'] + (int)@$o['pay_transfer'] + (int)@$o['pay_bank'];
 				$refund = min($tot - $debt_off, max(0, $paid_now - (int)$prev['rf']));
 				$no = (int)stk::row("select ifnull(max(number), 0) m from retail_return where company_id = ? and branch_id = ?", [(int)$company, (int)$o['branch_id']])['m'] + 1;
 				mysqli_begin_transaction(db::$connect);

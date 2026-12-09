@@ -19,6 +19,6 @@
 	$c = table_exists('company_client') ? stk::row("SELECT id, name, phone, cashback_balance, archive FROM company_client WHERE company_id = ? AND phone = ? ORDER BY archive, id LIMIT 1", [$company, $phone]) : null;
 	if (!$c) out(['ok' => true, 'client' => null]);
 
-	// Қарыз: компания бойынша (барлық точка), қарызға сатылған заказдардың қалдығы (dbt::rows: debt_sum − өтеу − қайтарумен жабылғаны)
+	// Қарыз алынды (иесі, 2026-12-09): debt әрқашан 0 (ескі касса үшін өріс қалады)
 	out(['ok' => true, 'client' => ['id' => (int)$c['id'], 'name' => $c['name'], 'phone' => $c['phone'],
-		'cashback' => (int)$c['cashback_balance'], 'debt' => dbt::client_rest($company, (int)$c['id']), 'archive' => (int)$c['archive']]]);
+		'cashback' => (int)$c['cashback_balance'], 'debt' => 0, 'archive' => (int)$c['archive']]]);

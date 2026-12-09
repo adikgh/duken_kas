@@ -10,7 +10,7 @@
 		public static function m($v) { return or_money($v); }
 		// Сан: 1,2 / 3
 		public static function n($v, $d = 3) { return str_replace('.', ',', rtrim(rtrim(number_format((float)$v, $d, '.', ''), '0'), '.')) ?: '0'; }
-		public static function pm_names() { return ['cash' => 'Қолма-қол', 'qr' => 'Kaspi QR', 'transfer' => 'Карта / аударым', 'mixed' => 'Аралас', 'mix' => 'Аралас', 'red' => 'RED', 'unpaid' => 'Төленбеген', 'debt' => 'Қарыз']; }
+		public static function pm_names() { return ['bank' => 'Аударым', 'cash' => 'Қолма-қол', 'qr' => 'Kaspi QR', 'transfer' => 'Карта', 'mixed' => 'Аралас', 'mix' => 'Аралас', 'red' => 'RED', 'unpaid' => 'Төленбеген', 'debt' => 'Қарыз']; }
 
 		// Жұмыс күні (06:00-ден): бүгінгі күн
 		public static function today() { return date('Y-m-d', time() - 6 * 3600); }
@@ -24,7 +24,7 @@
 			if (!$d1 && !$d2) $d1 = $d2 = self::today();
 			if (!$d1) $d1 = $d2; if (!$d2 || $d2 < $d1) $d2 = $d1;
 			$f = ['d1' => $d1, 'd2' => $d2, 'cashier' => (int)@$get['cashier'], 'q' => trim(mb_substr(strip_tags((string)@$get['q']), 0, 30)),
-				'pm' => in_array(@$get['pm'], ['cash', 'qr', 'transfer', 'mixed', 'debt', 'unpaid'], true) ? $get['pm'] : '',
+				'pm' => in_array(@$get['pm'], ['bank', 'cash', 'qr', 'transfer', 'mixed', 'debt', 'unpaid'], true) ? $get['pm'] : '',
 				'ss' => in_array(@$get['ss'], ['paid', 'ret', 'returned', 'partial', 'debt', 'refused'], true) ? $get['ss'] : '',
 				'status' => in_array((int)@$get['status'], [4, 5], true) ? (int)$get['status'] : 0,
 				'branch' => (int)(@$opt['branch'] ?: @$get['branch'])];
@@ -120,8 +120,9 @@
 				.($nx ? '<a class="sl_dn" href="'.$u($sh('+'.$days)).'" title="Келесі" aria-label="Келесі кезең"><i class="far fa-angle-right"></i></a>' : '<span class="sl_dn sl_dn_off"><i class="far fa-angle-right"></i></span>').'</div>';
 			$ret = in_array($f['ss'], ['ret', 'returned', 'partial'], true);
 			$h .= '<a class="sl_tg'.($ret ? ' sl_tg_act' : '').'" href="'.$u(['ss' => $ret ? '' : 'ret']).'"><i class="fal fa-undo"></i> Қайтарулар</a>';
-			$h .= '<a class="sl_tg sl_tg_r'.($f['ss'] == 'debt' ? ' sl_tg_act' : '').'" href="'.$u(['ss' => $f['ss'] == 'debt' ? '' : 'debt']).'"><i class="fal fa-wallet"></i> Қарыз</a>';
-			$pms = ['' => ['fa-th-large', 'Барлығы'], 'cash' => ['fa-money-bill-wave', 'Қолма-қол'], 'qr' => ['fa-qrcode', 'Kaspi QR'], 'transfer' => ['fa-credit-card', 'Карта'], 'mixed' => ['fa-layer-group', 'Аралас']];
+			if (paytp::debt_on($GLOBALS['company'] ?? 0) || $f['ss'] == 'debt') $h .= '<a class="sl_tg sl_tg_r'.($f['ss'] == 'debt' ? ' sl_tg_act' : '').'" href="'.$u(['ss' => $f['ss'] == 'debt' ? '' : 'debt']).'"><i class="fal fa-wallet"></i> Қарыз</a>';
+			$pms = ['' => ['fa-th-large', 'Барлығы']];
+			foreach (paytp::ORDER as $pk) if ($pk != 'bank' || paytp::bank_ok()) $pms[$pk] = [$pk == 'mixed' ? 'fa-layer-group' : paytp::icon($pk), self::pm_names()[$pk]];
 			$pi = array_search($f['pm'], array_keys($pms), true);
 			$h .= '<div class="sl_seg" style="--i:'.(int)($pi === false ? 0 : $pi).'" role="group" aria-label="Төлем түрі"><span class="sl_seg_sl"'.($pi === false ? ' hidden' : '').'></span>';
 			foreach ($pms as $k => $p) $h .= '<a class="sl_seg_i'.((string)$f['pm'] === (string)$k ? ' sl_seg_act' : '').'" href="'.$u(['pm' => $k]).'" data-tip="'.self::h($p[1]).'" aria-label="'.self::h($p[1]).'"><i class="fal '.$p[0].'" aria-hidden="true"></i></a>';
@@ -147,7 +148,7 @@
 
 		// Кесте. $d — load() нәтижесі, $cashiers — [id => ат]
 		public static function table(array $d, array $cashiers) {
-			$pm_n = self::pm_names(); $pm_short = ['cash' => 'Қолма-қол', 'qr' => 'Kaspi QR', 'transfer' => 'Карта'];
+			$pm_n = self::pm_names(); $pm_short = ['bank' => 'Аударым', 'qr' => 'Kaspi QR', 'transfer' => 'Карта', 'cash' => 'Қолма-қол'];
 			$h = '<div class="sl_tw"><table class="sl_t"><thead><tr><th>№</th><th>Күні</th><th>Кассир</th><th>Клиент</th><th>Төлем</th><th class="sl_r">Саны</th><th class="sl_r">Сома</th><th>Күйі</th><th class="sl_act"></th></tr></thead><tbody>';
 			foreach ($d['rows'] as $o) {
 				$id = (int)$o['id']; $draft = $o['number'] === null || $o['number'] === ''; $rt = (int)@$d['ret'][$id]['t']; $ho = isset($d['open'][$id]);

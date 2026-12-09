@@ -169,9 +169,9 @@
 
 
         <? // Төлем бөліктері, алынды, сдача (дүкен: предоплата жолы жоқ, ескі тапсырыстарда да)
-           $newpay = in_array((string)@$cashbox_d['payment_method'], ['cash', 'qr', 'transfer', 'mixed', 'debt'], true);
+           $newpay = in_array((string)@$cashbox_d['payment_method'], ['bank', 'cash', 'qr', 'transfer', 'mixed', 'debt'], true);
            $pparts = []; {
-              foreach (['pay_cash' => 'Наличные', 'pay_qr' => 'Kaspi QR', 'pay_transfer' => 'Карта / перевод'] as $pk => $pl) if ((int)@$cashbox_d[$pk] > 0) $pparts[] = [$pl, (int)$cashbox_d[$pk]];
+              foreach (['pay_bank' => 'Перевод', 'pay_qr' => 'Kaspi QR', 'pay_transfer' => 'Карта', 'pay_cash' => 'Наличные'] as $pk => $pl) if ((int)@$cashbox_d[$pk] > 0) $pparts[] = [$pl, (int)$cashbox_d[$pk]];
               if ((int)@$cashbox_d['pay_received'] > (int)$cashbox_d['pay_cash'] && (int)$cashbox_d['pay_cash'] > 0) { $pparts[] = ['Получено', (int)$cashbox_d['pay_received']]; $pparts[] = ['Сдача', (int)$cashbox_d['pay_change']]; }
            } ?>
         <? if ($pparts): ?><tr class="tr_sep2"><td colspan="3"></td></tr><? endif ?>

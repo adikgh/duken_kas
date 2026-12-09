@@ -73,6 +73,7 @@
 				$s['in'], $s['out'], $s['cash_ret'], $s['expected'], $counted, $diff, $z, $dj, $comment, $cur['id']);
 			mysqli_stmt_execute($st);
 			$done = mysqli_stmt_affected_rows($st) > 0; // екі сұраныс қатар келсе, тек біреуі жабады
+			if ($done && paytp::bank_ok()) stk::q("update retail_shifts set pay_bank = ? where id = ?", [(int)$s['bank'], (int)$cur['id']]); // Перевод (036)
 			$unlock($lk);
 			if (!$done) $out(false, ['msg' => 'Смена жабылған']);
 			echo json_encode(['ok' => true, 'id' => (int)$cur['id'], 'z' => $z, 'diff' => $diff, 'expected' => $s['expected']], JSON_UNESCAPED_UNICODE);
@@ -103,6 +104,7 @@
 		$number = (int)mysqli_fetch_assoc(db::query("select count(*) c from retail_shifts where company_id = '$company' and branch_id = '$branch'"))['c'] + 1;
 		$ins = db::query("INSERT INTO `retail_shifts` (`number`, `user_id`, `company_id`, `branch_id`, `point_sale_id`, `totol`, `orders_cnt`, `pay_cash`, `pay_qr`, `pay_transfer`, `pay_red`, `pay_delivery`, `comment`, `ins_dt`, `close_dt`, `upd_dt`)
 			VALUES ('$number', '$user_id', '$company', '$branch', '$branch', '".(int)$s['my']."', '".(int)$s['cnt']."', '".(int)$s['cash']."', '".(int)$s['qr']."', '".(int)$s['transfer']."', 0, 0, '$comment', '$start', '$end', '$datetime')");
+		if ($ins && paytp::bank_ok()) stk::q("update retail_shifts set pay_bank = ? where id = ?", [(int)$s['bank'], (int)mysqli_insert_id(db::$connect)]);
 		echo $ins ? 'yes' : 'none';
 
 		// Telegram: смена есебі есеп тобына. Жауап алдымен кетеді, Telegram кідіртпейді.

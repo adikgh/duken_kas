@@ -9,6 +9,7 @@
 
 	$dev = device();
 	$company = (int)$dev['company_id'];
+	out(['ok' => false, 'error' => 'debt_removed'], 410); // қарыз барлық жерден алынды (иесі, 2026-12-09). Ескі касса нақты қате алады
 	body();
 	rate_limit('debts_'.(int)$dev['id'], 120, 600);
 

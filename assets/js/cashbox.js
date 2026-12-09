@@ -689,7 +689,7 @@ $(document).ready(function() {
    // астында «Клиент төлейді» қорытындысы. «Жалпы ақшасы» үстемемен бірге көрсетіледі (data-val өзгермейді)
    function mix_red_info() {
       var nb = function(x){ return fmt_tg(x).replace(/ /g, '\u00a0') }
-      var names = { cash: w('cash', 'нал'), qr: 'QR', transfer: w('transfer', 'аударым') }
+      var names = { cash: w('cash', 'нал'), qr: 'QR', transfer: w('card', 'карта'), bank: w('bank transfer', 'аударым') }
       $('.mix_box').each(function(){
          var box = $(this), pre = box.hasClass('qrm_mix')
          var need = pre ? (Number($('.btype_qr').attr('data-val')) || 0) : pay_rest()
@@ -735,7 +735,7 @@ $(document).ready(function() {
    // Сақтауға жіберілетін төлем мәндері: предоплата (Аударым → pay_transfer, Kaspi QR → pay_qr), қалғаны қолма-қол
    // Қарызға сатуда: «предоплата» блогы (қазір төленгені), қалғаны қарыз
    function pay_vals_pre() {
-      var v = { qr: 0, cash: 0, transfer: 0, prepay: 0, prepay_method: '', red: 0, debt: 0 }
+      var v = { qr: 0, cash: 0, transfer: 0, bank: 0, prepay: 0, prepay_method: '', red: 0, debt: 0 }
       var pre = Number($('.btype_qr').attr('data-val')) || 0
       var m = $('.sel_qrm').attr('data-val') || 'qr'
       if (pre > 0) {
@@ -746,7 +746,7 @@ $(document).ready(function() {
       // Қалған сома қолма-қол
       var rest = pay_rest()
       if (rest > 0) { if (debt_on()) v.debt = rest; else v.cash += rest } // қарызға: қалғаны қолма-қол емес, қарыз
-      var kinds = ['transfer', 'qr', 'cash'].filter(function(k){ return v[k] > 0 })
+      var kinds = ['bank', 'transfer', 'qr', 'cash'].filter(function(k){ return v[k] > 0 })
       v.method = kinds.length > 1 ? 'mixed' : (kinds[0] || 'cash')
       v.received = v.cash
       return v
@@ -757,13 +757,13 @@ $(document).ready(function() {
    function grand() { return Number($('.cashbox_pay_btotol_c').attr('data-val')) || 0 }
    function num(s) { return Number(String(s == null ? '' : s).replace(/\D+/g, '')) || 0 }
    function recv() { return num($('.pm_recv').val()) }
-   function mix_parts() { var v = { cash: 0, qr: 0, transfer: 0 }; $('.btype_pmmix').each(function(){ v[$(this).attr('data-name')] += Number($(this).attr('data-val')) || 0 }); return v }
-   function mix_sum() { var v = mix_parts(); return v.cash + v.qr + v.transfer }
+   function mix_parts() { var v = { cash: 0, qr: 0, transfer: 0, bank: 0 }; $('.btype_pmmix').each(function(){ v[$(this).attr('data-name')] += Number($(this).attr('data-val')) || 0 }); return v }
+   function mix_sum() { var v = mix_parts(); return v.cash + v.qr + v.transfer + v.bank }
    function mix_put(k, n) { pm.auto = true; $('.btype_pmmix[data-name="' + k + '"]').val(n ? n : '').trigger('input').attr('data-val', n); pm.auto = false }
    // Аралас: қалғаны бірінші қозғалмаған жолға (қолма-қол → QR → карта) өзі жазылады
    function mix_auto() {
       var T = grand(), p = mix_parts(), got = 0, free = []
-      $.each(['cash', 'qr', 'transfer'], function(i, k){ if (pm.touched[k]) got += p[k]; else free.push(k) })
+      $.each($('.btype_pmmix').map(function(){ return $(this).attr('data-name') }).get(), function(i, k){ if (pm.touched[k]) got += p[k]; else free.push(k) })
       $.each(free, function(i, k){ mix_put(k, i == 0 ? Math.max(0, T - got) : 0) })
       setTimeout(mix_red_info, 0)
    }
@@ -802,15 +802,15 @@ $(document).ready(function() {
    setTimeout(function(){
       var pi = window.pm_init || {}
       pm_set(pm.m)
-      if (pi.p) { pm.touched = { cash: 1, qr: 1, transfer: 1 }; $.each(pi.p, function(k, n){ mix_put(k, n) }); setTimeout(mix_red_info, 0); pm_upd() } // өзгертуде бұрынғы бөліктер
+      if (pi.p) { pm.touched = { cash: 1, qr: 1, transfer: 1, bank: 1 }; $.each(pi.p, function(k, n){ mix_put(k, n) }); setTimeout(mix_red_info, 0); pm_upd() } // өзгертуде бұрынғы бөліктер
    }, 80)
    function pay_vals() {
       if (debt_on()) return pay_vals_pre()
-      var T = grand(), v = { qr: 0, cash: 0, transfer: 0, prepay: 0, prepay_method: '', red: 0, debt: 0, received: 0 }
-      if (pm.m == 'mixed') { var p = mix_parts(); v.cash = p.cash; v.qr = p.qr; v.transfer = p.transfer }
+      var T = grand(), v = { qr: 0, cash: 0, transfer: 0, bank: 0, prepay: 0, prepay_method: '', red: 0, debt: 0, received: 0 }
+      if (pm.m == 'mixed') { var p = mix_parts(); v.cash = p.cash; v.qr = p.qr; v.transfer = p.transfer; v.bank = p.bank }
       else v[pm.m] = T
       v.received = pm.m == 'cash' ? (recv() || v.cash) : v.cash
-      var kinds = ['transfer', 'qr', 'cash'].filter(function(k){ return v[k] > 0 })
+      var kinds = ['bank', 'transfer', 'qr', 'cash'].filter(function(k){ return v[k] > 0 })
       v.method = kinds.length > 1 ? 'mixed' : (kinds[0] || 'cash')
       return v
    }
@@ -894,6 +894,7 @@ $(document).ready(function() {
                total: Number($('.cashbox_pay_btotol_c').attr('data-val')) || 0,
                qr: pv.qr,
                transfer: pv.transfer,
+               bank: pv.bank || 0,
                payment_method: pv.method,
                prepay: pv.prepay || 0,
                red: 0,

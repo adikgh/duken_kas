@@ -3,6 +3,7 @@
 	// Қарыздар (2026-12-08, Опт): клиентке қарызға берілген тапсырыстар — төленбеген (unpaid) және Аяқталды (4).
 	// «Қарызға» батырмасы (orders/get.php?to_debt) не курьер аяқтаған төленбеген жеткізу. Төлегенде orders/get.php?mark_paid.
 	if (!$user_id) { header('location: /'); exit(); }
+	if (!paytp::debt_on($company)) { header('location: /'); exit(); } // «Қарызға сату» өшірулі (036)
 	$menu_name = 'debts';
 	$h = function ($v) { return htmlspecialchars((string)$v, ENT_QUOTES); };
 	$m = function ($v) { return number_format((float)$v, 0, '', ' ').' ₸'; };
@@ -83,9 +84,7 @@
 						<input type="text" inputmode="numeric" class="db_amt" data-num="money" data-max="<?=(int)$c['new_sum']?>" placeholder="<?=t::w('Amount', 'Сома')?>" autocomplete="off" aria-label="<?=t::w('Repayment amount', 'Өтеу сомасы')?>">
 						<button type="button" class="db_full" style="border:1px solid #0c8f59;background:#fff;color:#0c8f59;border-radius:10px;padding:8px 12px;min-height:40px;cursor:pointer;font:inherit;font-size:14px"><?=t::w('Full', 'Толық')?> <?=$m($c['new_sum'])?></button>
 						<span class="db_pay db_rpm">
-							<button type="button" data-rm="cash"><?=t::w('Cash', 'Қолма-қол')?></button>
-							<button type="button" data-rm="qr">Kaspi QR</button>
-							<button type="button" data-rm="transfer"><?=t::w('Transfer', 'Аударым')?></button>
+							<? foreach (dbt::METHODS as $dm) if (paytp::on($company, $dm)): ?><button type="button" data-rm="<?=$dm?>"><?=$h(paytp::name($dm))?></button><? endif ?>
 						</span>
 						<span class="db_left"></span>
 					</div>
@@ -95,9 +94,7 @@
 					<div class="db_o" data-id="<?=(int)$o['id']?>">
 						<span class="db_oi">#<?=$h(fun::onum($o))?> · <?=$h(date('d.m.Y', strtotime($o['ins_dt'])))?> · <b><?=$m($o['total'])?></b></span>
 						<span class="db_pay">
-							<button type="button" data-m="cash"><?=t::w('Cash', 'Қолма-қол')?></button>
-							<button type="button" data-m="qr">Kaspi QR</button>
-							<button type="button" data-m="transfer"><?=t::w('Transfer', 'Аударым')?></button>
+							<? foreach (dbt::METHODS as $dm) if (paytp::on($company, $dm)): ?><button type="button" data-m="<?=$dm?>"><?=$h(paytp::name($dm))?></button><? endif ?>
 							<a class="db_pr" href="/orders/order_print.php?orderID=<?=(int)$o['id']?>" target="_blank" rel="noopener"><i class="far fa-print"></i></a>
 						</span>
 					</div>

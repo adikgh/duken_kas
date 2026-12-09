@@ -90,6 +90,16 @@
 	foreach ((array)@$b['orders'] as $o) {
 		$u = @$o['uuid'];
 		if (!uuid_ok($u) || !is_array(@$o['order'])) { $err('order', $u, 'bad_order'); continue; }
+		// Төлем түрі (2026-12-09, API_payments.md): белгісіз түр — bad_pay_type; қарыз өшірулі компанияда қарызға сату — debt_off
+		$pm_in = (string)@$o['order']['payment_method'];
+		if ($pm_in !== '' && !in_array($pm_in, paytp::ALL, true)) { $err('order', $u, 'bad_pay_type'); continue; }
+		if (($pm_in === 'bank' || (int)@$o['order']['pay_bank'] > 0) && !paytp::bank_ok()) { $err('order', $u, 'bad_pay_type'); continue; }
+		// Админде өшірілген түр — pay_off (тек жаңа заказ: бұрын қабылданғаны қайта келсе өтеді)
+		$is_new = !row("SELECT id FROM retail_orders WHERE offline_uuid = '".esc($u)."' AND company_id = '$company' LIMIT 1");
+		$o_pp = ['bank' => (int)@$o['order']['pay_bank'], 'qr' => (int)@$o['order']['pay_qr'], 'transfer' => (int)@$o['order']['pay_transfer'], 'cash' => (int)@$o['order']['pay_cash']];
+		if ($is_new && (in_array($pm_in, paytp::ORDER, true) && !paytp::on($company, $pm_in) || paytp::check($company, $o_pp, $pm_in === 'debt' || (int)@$o['order']['debt_sum'] > 0))) { $err('order', $u, 'pay_off'); continue; }
+		if (($pm_in === 'debt' || (int)@$o['order']['debt_sum'] > 0) && !paytp::debt_on($company)
+			&& !row("SELECT id FROM retail_orders WHERE offline_uuid = '".esc($u)."' AND company_id = '$company' AND debt_sum > 0 LIMIT 1")) { $err('order', $u, 'debt_off'); continue; } // бұрын қабылданған қарыз заказы қайта келсе — өтеді
 		// Нөмір құлпы транзакциядан БҰРЫН алынады (START TRANSACTION-нан кейінгі snapshot басқа push-тың COMMIT-ін көрмей қалмасын)
 		if (!onum::lock($company)) { $err('order', $u, 'num_lock'); continue; }
 		db::query("START TRANSACTION");
@@ -242,8 +252,10 @@
 		if (!$o) { $err('return', $u, uuid_ok(@$r['order_uuid']) ? 'wait_order' : 'bad_return'); continue; }
 		// debt: ақша қайтарылмайды, rtn қарызды өзі жабады (debt_off); әдіс — заказдың төлем түрі
 		$method = (string)@$r['method'];
+		$m_debt = $method === 'debt';
 		if ($method === 'debt') $method = rtn::def_method($o);
 		if (!in_array($method, rtn::METHODS, true)) { $err('return', $u, 'bad_method'); continue; }
+		if (!$m_debt && !paytp::on($company, $method)) { $err('return', $u, 'pay_off'); continue; } // өшірулі түрмен қайтару жоқ
 		// Жолдар: order_product_uuid бойынша, жоқ болса product_id бойынша (қайтаруға қалғаны бар бірінші жол)
 		$lines = rtn::lines((int)$o['id']);
 		$byu = [];
@@ -271,6 +283,8 @@
 		$u = @$d['uuid']; $amt = (int)@$d['amount']; $method = (string)@$d['method'];
 		if (!uuid_ok($u) || $amt <= 0 || !in_array($method, dbt::METHODS, true)) { $err('debt_pay', $u, 'bad_debt_pay'); continue; }
 		if (!$dp_ok) { $err('debt_pay', $u, 'not_supported'); continue; }
+		if (!paytp::debt_on($company)) { $err('debt_pay', $u, 'debt_off'); continue; }
+		if (!paytp::on($company, $method)) { $err('debt_pay', $u, 'pay_off'); continue; }
 		if ($ex = stk::row("SELECT id FROM client_debt_pay WHERE offline_uuid = ? AND company_id = ?", [$u, $company])) { $res['debt_pays'][$u] = (int)$ex['id']; continue; }
 		$oid = 0; $client = 0;
 		if (isset($d['order_uuid']) && $d['order_uuid'] !== null && $d['order_uuid'] !== '') {

@@ -293,16 +293,20 @@
 		if (count($ob_list) > 1) exit('branch_mix');
 		if ($ob_list && (int)$order_branch && (int)$order_branch != $ob_list[0]) exit('branch_mix');
 		$payment_method = @trim($_POST['payment_method']);
-		if (!in_array($payment_method, ['transfer', 'qr', 'cash', 'mixed', 'unpaid'], true)) $payment_method = '';
+		// Белгісіз төлем түрі — қате (2026-12-09). bank = Перевод (036), transfer = Карта
+		if ($payment_method !== '' && !in_array($payment_method, ['bank', 'transfer', 'qr', 'cash', 'mixed', 'unpaid'], true)) exit('pay_type');
+		if ($payment_method == 'bank' && !paytp::bank_ok()) exit('pay_type');
 		if ($payment_method == 'unpaid') { // баған ENUM болып, ішінде unpaid жоқ болса — жазбаймыз
 			$pm_col = mysqli_fetch_assoc(db::query("SHOW COLUMNS FROM `retail_orders` LIKE 'payment_method'"));
 			if (!$pm_col || (stripos($pm_col['Type'], 'enum') === 0 && stripos($pm_col['Type'], "'unpaid'") === false)) $payment_method = '';
 		}
 		$transfer = (int)@$_POST['transfer'];
+		if (!paytp::bank_ok() && (int)@$_POST['bank'] > 0) exit('pay_type');
+		$bank = paytp::bank_ok() ? (int)@$_POST['bank'] : 0;
 		$prepay = (int)@$_POST['prepay'];
 		$red = (int)@$_POST['red'];
 		$prepay_method = @trim($_POST['prepay_method']);
-		if (!in_array($prepay_method, ['transfer', 'qr', 'cash', 'red', 'mix'], true)) $prepay_method = '';
+		if (!in_array($prepay_method, ['bank', 'transfer', 'qr', 'cash', 'red', 'mix'], true)) $prepay_method = '';
 		// 2026-12-01 (user): RED % енді тек жазылған предоплатаға қосылады (мыс. тағам 4 490 RED-пен, жеткізу басқа түрмен).
 		// Касса предоплатаны (сома + үстеме), pay_red-ті (үстеме) және total-ды өзі есептеп жібереді — сервер толық сомаға мәжбүрлемейді.
 		// Тек қате мәннен қорғаныс: предоплата жалпы сомадан аспайды.
@@ -318,6 +322,7 @@
       if ($debt_on) {
          require_once "../config/debt.php";
          if ($type == 'ubd' || !dbt::ok()) exit('debt_bad');
+         if (!paytp::debt_on($company)) exit('debt_off'); // компанияда «Қарызға сату» өшірулі (036)
          if (!shl::csrf_ok()) exit('csrf');
          if ($prepay_method == 'red' || (int)$red > 0) exit('debt_red');
          $dph = preg_replace('/\D+/', '', (string)$phone);
@@ -326,20 +331,22 @@
          $dname = mb_substr(trim(strip_tags((string)@$_POST['dname'])), 0, 100);
          $dcl = stk::row("select name from company_client where company_id = ? and phone = ?", [(int)$company, $dph]);
          if ($dname === '' && (!$dcl || trim((string)$dcl['name']) === '')) exit('need_name');
-         $d_paid = (int)$qr + (int)$cash + $transfer;
+         $d_paid = (int)$qr + (int)$cash + $transfer + $bank;
          if ($d_paid < 0 || $d_paid > (int)$total) exit('sum');
          if ((int)$total - $d_paid < 1) exit('debt_bad');
       }
 
       // Төлем бөліктері (2026-12-09): браузерге сенбейміз — бөліктер жалпы сомаға тең болуы керек, payment_method-ты сервер өзі анықтайды
       // (cash / qr / transfer / mixed / debt; Windows кассадағыдай pay_cash, pay_qr, pay_transfer, debt_sum бағандары)
-      $total = (int)$total; $qr = max(0, (int)$qr); $cash = max(0, (int)$cash); $transfer = max(0, $transfer);
+      $total = (int)$total; $qr = max(0, (int)$qr); $cash = max(0, (int)$cash); $transfer = max(0, $transfer); $bank = max(0, $bank);
       $pm_unpaid = $payment_method == 'unpaid';
       if ($total < 0) exit('sum');
-      if (!$pm_unpaid && !$debt_on && $qr + $cash + $transfer != $total) exit('sum');
-      $pm_kind = function ($c, $q, $t) { $k = array_keys(array_filter(['cash' => $c, 'qr' => $q, 'transfer' => $t])); return count($k) > 1 ? 'mixed' : ($k ? $k[0] : 'cash'); };
+      if (!$pm_unpaid && !$debt_on && $qr + $cash + $transfer + $bank != $total) exit('sum');
+      // Админде өшірілген төлем түрі қабылданбайды (company.pay_off, 036)
+      if (!$pm_unpaid && ($pe = paytp::check($company, ['bank' => $bank, 'qr' => $qr, 'transfer' => $transfer, 'cash' => $cash], $debt_on))) exit($pe);
+      $pm_kind = function ($c, $q, $t, $b = 0) { return paytp::kind(['cash' => $c, 'qr' => $q, 'transfer' => $t, 'bank' => $b]); };
       if ($debt_on) $payment_method = 'debt';
-      elseif (!$pm_unpaid) $payment_method = $pm_kind($cash, $qr, $transfer);
+      elseif (!$pm_unpaid) $payment_method = $pm_kind($cash, $qr, $transfer, $bank);
       // Қолма-қол: клиент берген сома (бос = дәл), сдача = алынды − қолма-қол бөлігі
       $recv = (int)@$_POST['received'];
       if ($cash <= 0 || $recv <= 0) $recv = $cash;
@@ -488,22 +495,24 @@
 
       // Қарыз: акция/кэшбэктен кейінгі соңғы сомадан төленгенін шегереміз
       if ($debt_on) {
-         $debt = max(0, (int)$total - (int)$qr - (int)$cash - $transfer);
+         $debt = max(0, (int)$total - (int)$qr - (int)$cash - $transfer - $bank);
          stk::q("UPDATE `retail_orders` SET `debt_sum` = ? WHERE `id` = ? AND `client_id` IS NOT NULL", [$debt, (int)$id]);
       }
 
       // Акция/кэшбэктен кейін сома өзгерсе (баланс жетпеді т.б.) — айырма ең үлкен бөлікке; соңғы бөліктер, сдача және төлем түрі жазылады
       if (!$debt_on && !$pm_unpaid) {
-         $pm_d = (int)$total - ($cash + $qr + $transfer);
+         $pm_d = (int)$total - ($cash + $qr + $transfer + $bank);
          if ($pm_d) {
-            $pm_b = $cash >= $qr && $cash >= $transfer ? 'cash' : ($qr >= $transfer ? 'qr' : 'transfer');
+            $pm_all = ['cash' => $cash, 'qr' => $qr, 'transfer' => $transfer, 'bank' => $bank]; arsort($pm_all);
+            $pm_b = key($pm_all);
             $$pm_b = max(0, $$pm_b + $pm_d);
-            $payment_method = $pm_kind($cash, $qr, $transfer);
+            $payment_method = $pm_kind($cash, $qr, $transfer, $bank);
             if ($recv < $cash) $recv = $cash;
          }
          if ($cash <= 0) $recv = 0;
          stk::q("UPDATE `retail_orders` SET `pay_cash` = ?, `pay_qr` = ?, `pay_transfer` = ?, `payment_method` = ? WHERE `id` = ?", [$cash, $qr, $transfer, $payment_method, (int)$id]);
       }
+      if (paytp::bank_ok() && !$pm_unpaid) stk::q("UPDATE `retail_orders` SET `pay_bank` = ? WHERE `id` = ?", [$bank, (int)$id]);
       if ($has_recv) stk::q("UPDATE `retail_orders` SET `pay_received` = ?, `pay_change` = ? WHERE `id` = ?", [$debt_on ? $cash : $recv, $debt_on ? 0 : max(0, $recv - $cash), (int)$id]);
 
       // Тарих: жаңа тапсырыс не өзгертілген өрістер (ескі → жаңа), тағамдар тізімі
@@ -514,7 +523,7 @@
             order_log($id, 'status', '', @$log_after['order_status']);
             if ($debt_on) order_log($id, 'debt', '', $debt);
          } else {
-            foreach (['order_type','branch_id','phone','additional','total','pay_qr','pay_cash','pay_prepay','prepay_method','payment_method','pay_transfer','pay_red','promo_name','promo_discount','order_status'] as $lf) {
+            foreach (['order_type','branch_id','phone','additional','total','pay_qr','pay_cash','pay_prepay','prepay_method','payment_method','pay_transfer','pay_bank','pay_red','promo_name','promo_discount','order_status'] as $lf) {
                if (array_key_exists($lf, (array)$log_after)) order_log($id, $lf == 'order_status' ? 'status' : $lf, @$log_before[$lf], @$log_after[$lf]);
             }
          }
@@ -545,7 +554,7 @@
          $chat_id = $cmp['chat_id'];
          $tg = function ($v) { return htmlspecialchars(trim(strip_tags((string)$v)), ENT_QUOTES, 'UTF-8'); };
          $tg_sum = function ($v) { return number_format((int)$v, 0, '', ' ').' ₸'; };
-         $pm_names = ['transfer' => 'Аударым', 'qr' => 'Kaspi QR', 'cash' => 'Қолма-қол', 'red' => 'RED', 'mix' => 'Аралас', 'mixed' => 'Аралас', 'debt' => 'Қарыз', 'unpaid' => 'Төленбеген'];
+         $pm_names = ['bank' => 'Аударым', 'transfer' => 'Карта', 'qr' => 'Kaspi QR', 'cash' => 'Қолма-қол', 'red' => 'RED', 'mix' => 'Аралас', 'mixed' => 'Аралас', 'debt' => 'Қарыз', 'unpaid' => 'Төленбеген'];
          $branch_d = $order_branch ? fun::branch($order_branch) : null;
          $branch_cnt = mysqli_num_rows(db::query("select id from company_branch where company_id = '".(int)$cmp['id']."'"));
 
@@ -580,7 +589,8 @@
 
          $pay = '';
          if ($prepay) $pay .= "<b>Предоплата:</b> ".$tg_sum($prepay).($prepay_method ? ' ('.$pm_names[$prepay_method].')' : '')."\n";
-         if ((int)$transfer) $pay .= "<b>Аударым:</b> ".$tg_sum($transfer)."\n";
+         if ((int)$bank) $pay .= "<b>Аударым:</b> ".$tg_sum($bank)."\n";
+         if ((int)$transfer) $pay .= "<b>Карта:</b> ".$tg_sum($transfer)."\n";
          if ((int)$qr) $pay .= "<b>Kaspi QR:</b> ".$tg_sum($qr)."\n";
          if ((int)$cash) $pay .= "<b>Қолма-қол:</b> ".$tg_sum($cash)."\n";
          if (!$debt_on && $recv > (int)$cash) $pay .= "<b>Алынды:</b> ".$tg_sum($recv)." · <b>Сдача:</b> ".$tg_sum($recv - (int)$cash)."\n";

@@ -25,6 +25,7 @@
 		else $qty[$k] = (int)$v == $v ? (int)$v : $v + 1e9; // бөлшек дана — 'over' қатесі
 	}
 	$method = (string)@$_POST['method'];
+	if (in_array($method, rtn::METHODS, true) && !paytp::on($company, $method)) $out(false, ['msg' => t::w('This payment type is turned off', 'Бұл төлем түрі өшірулі'), 'code' => 'pay_off']);
 	$reason = trim(strip_tags((string)@$_POST['reason']));
 	$r = rtn::create($company, $branch, $user_id, $sh ? (int)$sh['id'] : 0, $oid, $qty, $method, $reason, $datetime);
 	if ($r['ok']) $out(true, ['id' => $r['id'], 'number' => $r['number'], 'total' => $r['total'], 'refund' => $r['refund'], 'debt_off' => $r['debt_off'], 'cb_back' => $r['cb_back'], 'cb_earn' => $r['cb_earn']]);

@@ -55,9 +55,9 @@
 
 		// QR / аударыммен қайтарылғаны (кассадан шықпайды, тек көрсетіледі): Z-есепте сақталмаған, құжаттардан қайта есептеледі (shift_calc-тағы сұраныс)
 		public static function ret_other($sh, $end) {
-			$r = ['ret_qr' => 0, 'ret_transfer' => 0];
+			$r = ['ret_qr' => 0, 'ret_transfer' => 0, 'ret_bank' => 0];
 			if (mysqli_num_rows(db::query("SHOW TABLES LIKE 'retail_return'")) < 1) return $r;
-			foreach (stk::all("select method, sum(refund_sum) a from retail_return where company_id = ? and branch_id = ? and user_id = ? and ins_dt >= ? and ins_dt <= ? and method in ('qr', 'transfer') group by method",
+			foreach (stk::all("select method, sum(refund_sum) a from retail_return where company_id = ? and branch_id = ? and user_id = ? and ins_dt >= ? and ins_dt <= ? and method in ('qr', 'transfer', 'bank') group by method",
 				[(int)$sh['company_id'], (int)$sh['branch_id'], (int)$sh['user_id'], $sh['ins_dt'], $end]) as $x) $r['ret_'.$x['method']] = (int)$x['a'];
 			return $r;
 		}
