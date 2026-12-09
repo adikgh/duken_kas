@@ -1,13 +1,14 @@
 <?php
 	// Жаңа касса (kassa-win) үшін ескі заказды табу (тек онлайн), қайтару жасау үшін: заказ, жолдары (uuid-імен),
 	// әр жолдың қайтарылған/қалған саны, бұрынғы қайтару құжаттары. Тек құрылғының компаниясы мен точкасы.
-	// {"uuid": "..."} не {"number": 12, "date": "2026-12-09"}. Күн — жұмыс күні (06:00-ден келесі 06:00-ге дейін, нөмір сол күні басталады),
+	// {"uuid": "..."}, {"rcode": "926..."} не {"number": 12, "date": "2026-12-09"}. Күн — жұмыс күні (06:00-ден келесі 06:00-ге дейін, нөмір сол күні басталады),
 	// табылмаса — күнтізбелік күн. Бірнеше заказ шықса — order: null, many: [қысқа тізім] (касса таңдатып, uuid-пен қайта сұрайды).
 	// Заказда не жолда uuid жоқ болса (веб-касса), осында беріледі: касса push returns-те order_uuid / order_product_uuid ретінде жібереді.
 	require __DIR__.'/lib.php';
 	require_once __DIR__.'/../../config/stock.php';
 	require_once __DIR__.'/../../config/debt.php';
 	require_once __DIR__.'/../../config/retail_return.php';
+	require_once __DIR__.'/../../config/rcode.php';
 
 	$dev = device();
 	$company = (int)$dev['company_id'];
@@ -16,7 +17,19 @@
 	rate_limit('order_'.(int)$dev['id'], 120, 600);
 
 	$base = "SELECT * FROM retail_orders WHERE company_id = ? AND branch_id = ?";
-	if (isset($b['uuid'])) {
+	// Чек коды бойынша (2026-12-09): {"rcode":"92612080100069"} не қысқа {"rcode":"01-0069","date":"2026-12-08"} (жұмыс күні).
+	// Компания бойынша (кез келген точка — push returns те компания бойынша іздейді). Luhn қате → 400 bad_rcode, жоқ → 404 not_found.
+	if (isset($b['rcode'])) {
+		$rc = is_string($b['rcode']) || is_int($b['rcode']) ? trim((string)$b['rcode']) : '';
+		if (preg_match('/^(\d{1,2})-(\d{1,4})$/', $rc, $m)) {
+			$day = is_string(@$b['date']) && preg_match('/^\d{4}-\d\d-\d\d$/', $b['date']) && strtotime($b['date']) ? $b['date'] : '';
+			if ($day === '' || (int)$m[1] < 1 || (int)$m[2] < 1) fail('bad_rcode');
+			$rc = rcode::make(date('ymd', strtotime($day)), (int)$m[1], (int)$m[2]);
+		}
+		if (!rcode::ok($rc)) fail('bad_rcode');
+		$list = stk::all("SELECT * FROM retail_orders WHERE company_id = ? AND rcode = ? LIMIT 1", [$company, $rc]);
+		if (!$list) fail('not_found', 404);
+	} elseif (isset($b['uuid'])) {
 		if (!uuid_ok($b['uuid'])) fail('bad_input');
 		$list = stk::all("$base AND offline_uuid = ? LIMIT 1", [$company, $branch, $b['uuid']]);
 	} else {
