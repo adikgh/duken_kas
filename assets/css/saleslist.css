@@ -5,7 +5,7 @@
 .sl_dn { width: 40px; height: 40px; border-radius: 9px; display: flex; align-items: center; justify-content: center; font-size: 18px; color: #1c1f1d; text-decoration: none; }
 a.sl_dn:hover { background: #f1f3f0; color: #1c1f1d; }
 .sl_dn_off { color: #c9cdc9; }
-.sl_dt_box .sl_per { width: 200px; }
+.sl_dt_box .sl_per { width: 224px; }
 .sl_dt_box .bdr_btn { height: 40px !important; min-height: 0 !important; border: 0 !important; box-shadow: none !important; background: transparent !important; padding: 0 10px !important; }
 .sl_dt_box .bdr_btn:hover { background: #f1f3f0 !important; }
 .sl_tg { height: 48px; padding: 0 16px; display: inline-flex; align-items: center; gap: 8px; box-sizing: border-box; border: 1px solid #e3e6e2; border-radius: 12px; background: #fff; color: #1c1f1d; font-size: 15px; font-weight: 600; white-space: nowrap; text-decoration: none; flex: 0 0 auto; }
@@ -18,6 +18,13 @@ a.sl_dn:hover { background: #f1f3f0; color: #1c1f1d; }
 .sl_seg_i { position: relative; z-index: 1; width: 40px; height: 40px; padding: 0; margin: 0; border: 0; border-radius: 9px; background: transparent; display: flex; align-items: center; justify-content: center; font-size: 17px; color: #545a56; cursor: pointer; text-decoration: none; }
 .sl_seg_i:not(.sl_seg_act):hover { color: #0c8f59; }
 .sl_seg_act, .sl_seg_act:hover { color: #0EA768; }
+/* белгі атауы: браузердің title-і емес, Berik түріндегі қара жазу (тінтуір келгенде не басып тұрғанда) */
+.sl_seg_i i, .sl_seg_i svg { pointer-events: none; }
+.sl_seg_i[data-tip]::after { content: attr(data-tip); position: absolute; left: 50%; top: calc(100% + 8px); transform: translate(-50%, -4px); padding: 6px 10px; border-radius: 8px; background: #1c1f1d; color: #fff; font-size: 13px; font-weight: 600; white-space: nowrap; pointer-events: none; opacity: 0; visibility: hidden; transition: opacity .15s, transform .15s, visibility .15s; z-index: 30; }
+.sl_seg_i[data-tip]:hover::after, .sl_seg_i[data-tip]:focus-visible::after, .sl_seg_i[data-tip]:active::after { opacity: 1; visibility: visible; transform: translate(-50%, 0); }
+/* кассадағы тапсырыстар: жолақ жоғарғы мәзірге жабыспасын */
+.bl_c:has(> .or_head) ~ .bl_c > .sl_f, .bl_c:has(> .or_head) ~ .bl_c > .sl_tabs { margin-top: 24px; }
+.bl_c:has(> .or_head) ~ .bl_c > .sl_tabs + .sl_f { margin-top: 0; }
 .sl_f .sl_sel, .sl_f .bsel { flex: 0 1 190px; min-width: 150px; max-width: 230px; }
 .sl_sel { height: 48px; min-height: 0; width: 100%; padding: 0 40px 0 14px; margin: 0; border: 1px solid #e3e6e2; border-radius: 12px; background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%23767c78' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 16px center; font: inherit; font-size: 15px; font-weight: 500; color: #1c1f1d; -webkit-appearance: none; appearance: none; cursor: pointer; }
 .sl_sel:focus { outline: none; border-color: #0EA768; box-shadow: 0 0 0 3px rgba(14,167,104,.16); }

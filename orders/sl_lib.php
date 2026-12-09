@@ -114,10 +114,10 @@
 			$ret = in_array($f['ss'], ['ret', 'returned', 'partial'], true);
 			$h .= '<a class="sl_tg'.($ret ? ' sl_tg_act' : '').'" href="'.$u(['ss' => $ret ? '' : 'ret']).'"><i class="fal fa-undo"></i> Қайтарулар</a>';
 			$h .= '<a class="sl_tg sl_tg_r'.($f['ss'] == 'debt' ? ' sl_tg_act' : '').'" href="'.$u(['ss' => $f['ss'] == 'debt' ? '' : 'debt']).'"><i class="fal fa-wallet"></i> Қарыз</a>';
-			$pms = ['' => ['fa-th-large', 'Барлық төлем'], 'cash' => ['fa-money-bill-wave', 'Қолма-қол'], 'qr' => ['fa-qrcode', 'Kaspi QR'], 'transfer' => ['fa-credit-card', 'Карта / аударым'], 'mixed' => ['fa-layer-group', 'Аралас']];
+			$pms = ['' => ['fa-th-large', 'Барлығы'], 'cash' => ['fa-money-bill-wave', 'Қолма-қол'], 'qr' => ['fa-qrcode', 'Kaspi QR'], 'transfer' => ['fa-credit-card', 'Карта'], 'mixed' => ['fa-layer-group', 'Аралас']];
 			$pi = array_search($f['pm'], array_keys($pms), true);
 			$h .= '<div class="sl_seg" style="--i:'.(int)($pi === false ? 0 : $pi).'" role="group" aria-label="Төлем түрі"><span class="sl_seg_sl"'.($pi === false ? ' hidden' : '').'></span>';
-			foreach ($pms as $k => $p) $h .= '<a class="sl_seg_i'.((string)$f['pm'] === (string)$k ? ' sl_seg_act' : '').'" href="'.$u(['pm' => $k]).'" title="'.self::h($p[1]).'" aria-label="'.self::h($p[1]).'"><i class="fal '.$p[0].'"></i></a>';
+			foreach ($pms as $k => $p) $h .= '<a class="sl_seg_i'.((string)$f['pm'] === (string)$k ? ' sl_seg_act' : '').'" href="'.$u(['pm' => $k]).'" data-tip="'.self::h($p[1]).'" aria-label="'.self::h($p[1]).'"><i class="fal '.$p[0].'" aria-hidden="true"></i></a>';
 			$h .= '</div>';
 			$h .= '<select name="cashier" class="sl_sel" aria-label="Кассир"><option value="">Кассир: барлығы</option>';
 			foreach ($cashiers as $k => $n) $h .= '<option value="'.(int)$k.'"'.((int)$f['cashier'] === (int)$k ? ' selected' : '').'>'.self::h($n).'</option>';
@@ -125,8 +125,8 @@
 			$on = $f['cashier'] || $f['pm'] || $f['ss'] || (string)$f['q'] !== '' || $f['d1'] !== self::today() || $f['d2'] !== self::today();
 			if ($on) $h .= '<a class="sl_rs" href="?'.self::h(http_build_query(array_filter($hidden, function ($v) { return (string)$v !== '' && (string)$v !== '0'; }))).'" title="Сүзгіні тазалау"><i class="far fa-times"></i><span>Тазалау</span></a>';
 			if ($view) $h .= '<div class="sl_seg sl_vw" style="--i:'.($view == 'card' ? 1 : 0).'" role="group" aria-label="Көрініс"><span class="sl_seg_sl"></span>'
-				.'<button type="button" class="sl_seg_i sl_vw_i'.($view == 'list' ? ' sl_seg_act' : '').'" data-v="list" title="Тізім" aria-label="Тізім"><i class="far fa-list"></i></button>'
-				.'<button type="button" class="sl_seg_i sl_vw_i'.($view == 'card' ? ' sl_seg_act' : '').'" data-v="card" title="Карточка" aria-label="Карточка"><i class="far fa-th-large"></i></button></div>';
+				.'<button type="button" class="sl_seg_i sl_vw_i'.($view == 'list' ? ' sl_seg_act' : '').'" data-v="list" data-tip="Тізім" aria-label="Тізім"><i class="far fa-list" aria-hidden="true"></i></button>'
+				.'<button type="button" class="sl_seg_i sl_vw_i'.($view == 'card' ? ' sl_seg_act' : '').'" data-v="card" data-tip="Карточка" aria-label="Карточка"><i class="far fa-th-large" aria-hidden="true"></i></button></div>';
 			$h .= '<label class="sl_q"><button type="submit" class="sl_qb" aria-label="Іздеу"><i class="far fa-search"></i></button><input type="search" name="q" value="'.self::h($f['q']).'" placeholder="Чек, телефон" aria-label="Чек № не телефон"></label>';
 			$h .= '</form>';
 			return $h;
