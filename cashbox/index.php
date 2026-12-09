@@ -78,6 +78,15 @@
 	}
 	// тапсырысты өзгертуде мәзір сол тапсырыстың точкасынан
 	if (bmenu::$on && @$_GET['id'] && isset(bmenu::$list[(int)@$cashbox_d['branch_id']])) bmenu::$br = (int)$cashbox_d['branch_id'];
+	// Оптом / Розница (config/ppoint.php): бос себет кассирдің қазіргі точкасына көшеді; тағамы бар себет өз точкасының бағасымен қалады
+	if (ppt::$on && ppt::$br) {
+		if (!@$_GET['id'] && (int)@$cashbox_d['branch_id'] != ppt::$br && empty($cashbox_d['paid'])
+			&& !mysqli_num_rows(db::query("select id from retail_orders_products where order_id = '".(int)$cashbox_id."' limit 1"))) {
+			db::query("UPDATE `retail_orders` SET `branch_id` = '".(int)ppt::$br."' WHERE `id` = '".(int)$cashbox_id."' and paid = 0");
+			$cashbox_d['branch_id'] = ppt::$br;
+		}
+		ppt::use_order($cashbox_d);
+	}
 	$cashboxp = db::query("select * from retail_orders_products where order_id = '$cashbox_id' order by ins_dt asc");
 	$number = 0; $total = 0;
 
@@ -143,7 +152,7 @@
 					<div class="hup_rcb"<?=(!empty($cc_act) ? ' style="--cc:'.htmlspecialchars($cc_act).'"' : '')?>>
 						<? // $product = db::query("select * from product where catalog_id = '$catalog_id' order by number asc"); ?>
 						<? $product = db::query("select * from product where catalog_id = '$catalog_id' and arh = 0".bmenu::sql()." order by name_kz asc"); ?>
-						<? while ($product_d = mysqli_fetch_assoc($product)): ?>
+						<? while ($product_d = mysqli_fetch_assoc($product)): ppt::fix($product_d); ?>
 							<? $kgp = un::frac(@$product_d['unit']); $kgu = un::lbl(@$product_d['unit']); ?><div class="hup_rcbi cashbox_add" data-oid="<?=$cashbox_id?>" data-id="<?=$product_d['id']?>"<?=($kgp ? ' data-kg="'.(int)$product_d['price'].'" data-u="'.$kgu.'" data-nm="'.htmlspecialchars(strip_tags((string)$product_d['name_kz'])).'"' : '')?><?=(!empty($product_d['description']) ? ' data-desc="'.htmlspecialchars($product_d['description']).'"' : '')?>>
 								<div class=""><?=(!empty($product_d['img']) ? '<img class="kph_img" loading="lazy" alt="" src="'.(preg_match('~^https?://~', $product_d['img']) ? htmlspecialchars($product_d['img']) : $pr_img_url.rawurlencode($product_d['img'])).'" onerror="this.remove()">' : '')?><?=$product_d['name_kz']?></div>
 								<div class=""><?=number_format((int)$product_d['price'], 0, '', ' ')?> ₸<?=($kgp ? '/'.$kgu : '')?></div>
@@ -176,6 +185,18 @@
 						.bm_sep{ flex-shrink: 0; width: 1px; height: 28px; margin: 0 4px; background: var(--bp-line, #e6e8e4); }
 						.bm_only{ display: flex; align-items: center; gap: 6px; padding: 8px 10px; border-bottom: 1px solid var(--bp-line, #e6e8e4); overflow-x: auto; overflow-y: hidden; scrollbar-width: thin; -webkit-overflow-scrolling: touch; }
 					</style>
+				<? endif ?>
+				<? // Оптом / Розница: себеттің точкасы мен баға түрі. 2+ точкасы бар кассир басып ауыстырады (/point/), бір точкалыда құлып ?>
+				<? if (ppt::$on && ppt::$name): $pt_many = count(ppt::$allowed) > 1; ?>
+					<style>
+						.pt_bar{ display: flex; align-items: center; padding: 8px 10px; border-bottom: 1px solid var(--bp-line, #e6e8e4); }
+						.pt_chip{ display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 14px; border-radius: 10px; border: 2px solid var(--bp-green, #0EA768); background: var(--bp-green-bg, #e3f5ec); color: var(--bp-green-ink, #08794b); font-size: 15px; font-weight: 700; white-space: nowrap; text-decoration: none; touch-action: manipulation; }
+						.pt_chip em{ font-style: normal; font-weight: 600; color: var(--bp-muted, #767c78); }
+						a.pt_chip:hover{ background: #d3efe1; }
+					</style>
+					<div class="pt_bar">
+						<<?=($pt_many ? 'a href="/point/"' : 'span')?> class="pt_chip" title="<?=htmlspecialchars($pt_many ? t::w('Change point', 'Точканы ауыстыру') : t::w('Branch is fixed for this operator', 'Бұл кассирге точка бекітілген'))?>"><i class="fal <?=($pt_many ? 'fa-exchange' : 'fa-lock')?>"></i><?=htmlspecialchars(ppt::$name)?> <em>· <?=ppt::type_name(ppt::$type)?></em></<?=($pt_many ? 'a' : 'span')?>>
+					</div>
 				<? endif ?>
 				<? // multi_cart өшік, кассалар тек точка үшін (carts::auto): табтар екінші касса ашылғанда ғана, «+» жоқ
 					$mc_auto = $mc_max && carts::auto($company);
@@ -237,7 +258,7 @@
 								<? if (mysqli_num_rows($cashboxp) != 0): ?>
 									<? while ($sel_d = mysqli_fetch_assoc($cashboxp)): ?>
 										<? $number++; $sum = $sel_d['quantity'] * $sel_d['price']; $total = $total + $sum; ?>
-										<? $product_d = product::product($sel_d['product_id']); ?>
+										<? $product_d = product::product($sel_d['product_id']); ppt::fix($product_d); ?>
 	
 										<? $kg_w = (float)@$sel_d['weight']; // Опт: кг тағам (quantity = 1, price = жол сомасы) ?>
 										<? $p0 = isset($sel_d['price0']) && $sel_d['price0'] !== null && $kg_w <= 0 ? (int)$sel_d['price0'] : 0; // баға өзгерген не жеңілдік ?>

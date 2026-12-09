@@ -47,16 +47,18 @@
       // Дәл штрихкод жоқ болса — таразы жапсырмасы (префикс + PLU + салмақ/баға): кг тауар салмақ сұралмай бірден жол болып қосылады
       if (!$sp && ($wb = bc::parse_weight($company, @$_POST['code'])) && ($sp = bc::plu_find($company, $wb['plu'], bmenu::sql('p.'))) && @$sp['unit'] === 'kg') {
          if ($g = bmenu::guard_add($oid, $sp['id'])) exit($g);
-         $per = (int)$sp['price'];
+         ppt::use_order($oid); // Оптом / Розница: себеттің точкасының бағасы
+         $per = ppt::price($sp);
          if ($wb['type'] == 'weight') { $kg = $wb['kg']; $sum = (int)round($kg * $per); }
-         else { $sum = (int)$wb['sum']; $kg = $per > 0 ? round($sum / $per, 3) : 0; }
+         else { $kg = (int)$sp['price'] > 0 ? round((int)$wb['sum'] / (int)$sp['price'], 3) : 0; $sum = (int)round($kg * $per); } // жапсырма сомасы бөлшек бағамен басылған
          // бағасы 0 (салмақ белгісіз) не шектен тыс: бұрынғы салмақ терезесі
          if ($kg <= 0 || $kg > 100000) exit('kg:'.json_encode(['id' => (int)$sp['id'], 'price' => $per, 'nm' => strip_tags((string)$sp['name_kz'])], JSON_UNESCAPED_UNICODE));
          stk::q("INSERT INTO `retail_orders_products` (`order_id`, `product_id`, `quantity`, `price`, `weight`) VALUES (?, ?, 1, ?, ?)", [(int)$oid, (int)$sp['id'], $sum, (string)$kg]);
          exit('yes:'.(int)$sp['id']); // жол жарықтандырылады
       }
       if (!$sp) exit('nf');
-      if (un::frac(@$sp['unit'])) exit('kg:'.json_encode(['id' => (int)$sp['id'], 'price' => (int)$sp['price'], 'u' => un::lbl($sp['unit']), 'nm' => strip_tags((string)$sp['name_kz'])], JSON_UNESCAPED_UNICODE));
+      ppt::use_order($oid);
+      if (un::frac(@$sp['unit'])) exit('kg:'.json_encode(['id' => (int)$sp['id'], 'price' => ppt::price($sp), 'u' => un::lbl($sp['unit']), 'nm' => strip_tags((string)$sp['name_kz'])], JSON_UNESCAPED_UNICODE));
       $_POST['id'] = (string)(int)$sp['id']; $_POST['oid'] = $oid; $_GET['cashbox_add'] = 1; $scan_pid = (int)$sp['id'];
    }
 
@@ -67,7 +69,8 @@
       if ($g = cart_guard($oid)) exit($g);
       if ($g = bmenu::guard_add($oid, $pid)) exit($g); // бір тапсырыс = бір точка
       $pitem_d = product::product($pid);
-      if ($pitem_d['price']) $price = $pitem_d['price']; else $price = 0;
+      ppt::use_order($oid); // Оптом / Розница: себеттің точкасының бағасы (бос болса — бөлшек)
+      $price = $pitem_d ? ppt::price($pitem_d) : 0;
       // Опт: кг тағам — әр салмақ жеке жол (quantity 1, price = салмақ × 1 кг бағасы)
       $kg = round((float)str_replace(',', '.', (string)@$_POST['kg']), 3);
       if (un::frac(@$pitem_d['unit'])) {
@@ -247,7 +250,8 @@
       $r = fun::retailop($id);
       $p = $r ? product::product($r['product_id']) : null;
       if (!$p || !un::frac(@$p['unit']) || !(float)@$r['weight']) exit('none');
-      $upd = db::query("UPDATE `retail_orders_products` SET `weight` = '$kg', `quantity` = 1, `price` = '".(int)round($kg * (int)$p['price'])."' WHERE id = '$id'");
+      ppt::use_order((int)$r['order_id']);
+      $upd = db::query("UPDATE `retail_orders_products` SET `weight` = '$kg', `quantity` = 1, `price` = '".(int)round($kg * ppt::price($p))."' WHERE id = '$id'");
       exit($upd ? 'yes' : 'none');
 	}
 

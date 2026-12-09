@@ -41,6 +41,35 @@
 	function has_col($table, $col) { return isset(cols($table)[$col]); }
 	function table_exists($table) { return (bool)row("SHOW TABLES LIKE '".esc($table)."'"); }
 
+	// Оптом / Розница (035): компанияның точкалары баға түрімен [{id, name, price_type}] (0 бөлшек, 1 көтерме = product.opt_price).
+	// 035 жоқ, точка біреу не бөлек мәзір (branch_menu) қосулы болса — бос тізім: касса бұрынғыдай құрылғының точкасында.
+	function points($company) {
+		static $c = [];
+		$company = (int)$company;
+		if (isset($c[$company])) return $c[$company];
+		$r = [];
+		if (has_col('company_branch', 'price_type') && table_exists('company_staff_branch')
+			&& !(has_col('company', 'branch_menu') && (int)@row("SELECT branch_menu FROM company WHERE id = '$company'")['branch_menu']))
+			foreach (rows("SELECT id, name, price_type FROM company_branch WHERE company_id = '$company' ORDER BY number, id") as $b)
+				$r[] = ['id' => (int)$b['id'], 'name' => (string)$b['name'], 'price_type' => (int)$b['price_type'] == 1 ? 1 : 0];
+		return $c[$company] = count($r) > 1 ? $r : [];
+	}
+	// Кассаның жіберген точкасы компанияныкі болса — сол, болмаса құрылғының точкасы
+	function point_ok($company, $v, $def) {
+		$v = (int)$v;
+		foreach (points($company) as $p) if ($p['id'] === $v) return $v;
+		return (int)$def;
+	}
+	// Кассирдің точкалары (id тізімі): company_staff_branch, жоқ болса company_staff.branch_id, ол да жоқ болса — барлық точка
+	function staff_points($company, $sid, $sbranch) {
+		$all = array_column(points($company), 'id');
+		if (!$all) return [];
+		$ids = [];
+		foreach (rows("SELECT branch_id FROM company_staff_branch WHERE staff_id = '".(int)$sid."'") as $r) if (in_array((int)$r['branch_id'], $all, true)) $ids[] = (int)$r['branch_id'];
+		if (!$ids && $sbranch !== null && in_array((int)$sbranch, $all, true)) $ids = [(int)$sbranch];
+		return $ids ?: $all;
+	}
+
 	// JSON денесін оқу
 	function body() {
 		$raw = file_get_contents('php://input');

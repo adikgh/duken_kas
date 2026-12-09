@@ -96,7 +96,9 @@
 		try {
 			$ord = $o['order'];
 			$ord['offline_uuid'] = $u; $ord['device_id'] = $did;
-			$ord['company_id'] = $company; $ord['branch_id'] = $branch;
+			// Оптом / Розница (035): касса кассирдің таңдаған точкасын жібереді (order.branch_id), компанияныкі болмаса — құрылғының точкасы
+			$obr = point_ok($company, @$ord['branch_id'], $branch);
+			$ord['company_id'] = $company; $ord['branch_id'] = $obr;
 			unset($ord['synced_at']);
 			// Дүкен (013): статус тек 4 «Сатылды» не 5 «Бас тарту» (5/6/10 → 5, қалғаны → 4)
 			$st_in = (int)@$ord['order_status'];
@@ -108,7 +110,7 @@
 			// Нөмірді сервер береді: кассаның нөмірі тек local_number-ге (жаңа заказда). Бар заказдың нөмірі өзгермейді (қайта push — сол нөмір)
 			$local = (int)@$ord['number']; unset($ord['number'], $ord['local_number']);
 			if (!$ex && $local > 0 && has_col('retail_orders', 'local_number')) $ord['local_number'] = $local;
-			if ((!$ex || !(int)$ex['number']) && ($local > 0 || !empty($ord['paid']))) $ord['number'] = onum::next($company, $branch, @$ord['ins_dt']);
+			if ((!$ex || !(int)$ex['number']) && ($local > 0 || !empty($ord['paid']))) $ord['number'] = onum::next($company, $obr, @$ord['ins_dt']);
 			// Чек коды (032): касса өзі береді (9 ЖЖААКК КК СССС Б). Сервер тексереді: Luhn, касса нөмірі осы құрылғыныкі, компанияда бос.
 			// Жарамсыз не бос емес болса — сервер осы касса нөмірімен келесі кодты береді (жауапта rcodes). Бар код өзгермейді.
 			$rc_in = (string)@$ord['rcode']; unset($ord['rcode']);
@@ -125,7 +127,7 @@
 			save_lines($sid, $lns, $did);
 			// Бір тапсырыс = бір точка (2026-12-05): құрылғының точкасынан басқа точканың тағамы бар заказ қабылданбайды
 			if (has_col('product', 'branch_id') && row("SELECT p.id FROM retail_orders_products op JOIN product p ON p.id = op.product_id
-				WHERE op.order_id = '$sid' AND p.branch_id IS NOT NULL AND p.branch_id != '$branch' LIMIT 1")) throw new Exception('branch_mix');
+				WHERE op.order_id = '$sid' AND p.branch_id IS NOT NULL AND p.branch_id != '$obr' LIMIT 1")) throw new Exception('branch_mix');
 
 			// Тарих: тек әлі жоқ жазбалар қосылады
 			if (table_exists('retail_orders_log')) foreach ((array)@$o['log'] as $l) {
@@ -173,18 +175,19 @@
 		if (!uuid_ok($u) || !is_array(@$s['shift'])) { $err('shift', $u, 'bad_shift'); continue; }
 		$sh = $s['shift'];
 		$sh['offline_uuid'] = $u; $sh['device_id'] = $did;
-		$sh['company_id'] = $company; $sh['branch_id'] = $branch; $sh['point_sale_id'] = $branch;
+		$sbr = point_ok($company, @$sh['branch_id'], $branch); // Оптом / Розница: сменаның точкасы (035)
+		$sh['company_id'] = $company; $sh['branch_id'] = $sbr; $sh['point_sale_id'] = $sbr;
 		unset($sh['synced_at'], $sh['z_number']); // нөмір мен Z нөмірін сервер береді
-		$lk = "shift_num_{$company}_{$branch}"; stk::q("SELECT GET_LOCK(?, 5)", [$lk]);
+		$lk = "shift_num_{$company}_{$sbr}"; stk::q("SELECT GET_LOCK(?, 5)", [$lk]);
 		try {
 			$ex = row("SELECT id FROM retail_shifts WHERE offline_uuid = '".esc($u)."' LIMIT 1");
-			if (!$ex) $sh['number'] = (int)@row("SELECT count(*) c FROM retail_shifts WHERE company_id = '$company' AND branch_id = '$branch'")['c'] + 1;
+			if (!$ex) $sh['number'] = (int)@row("SELECT count(*) c FROM retail_shifts WHERE company_id = '$company' AND branch_id = '$sbr'")['c'] + 1;
 			else unset($sh['number']);
 			$sid = save_row('retail_shifts', $sh, $ex ? (int)$ex['id'] : null);
 			if (!$sid) { $err('shift', $u, 'shift_insert'); continue; }
 			// Z нөмірі: смена жабылғанда, точка бойынша келесі нөмір (веб shift/get.php-дегідей), бір рет
 			if (has_col('retail_shifts', 'z_number') && has_col('retail_shifts', 'status')) {
-				$z = (int)stk::row("SELECT IFNULL(MAX(z_number), 0) m FROM retail_shifts WHERE company_id = ? AND branch_id = ?", [$company, $branch])['m'] + 1;
+				$z = (int)stk::row("SELECT IFNULL(MAX(z_number), 0) m FROM retail_shifts WHERE company_id = ? AND branch_id = ?", [$company, $sbr])['m'] + 1;
 				stk::q("UPDATE retail_shifts SET z_number = ? WHERE id = ? AND status = 'closed' AND z_number IS NULL", [$z, $sid]);
 			}
 		} finally { stk::q("SELECT RELEASE_LOCK(?)", [$lk]); }
@@ -261,7 +264,7 @@
 			$qty[$lid] = ($qty[$lid] ?? 0) + $q;
 		}
 		if ($bad) { $err('return', $u, 'bad_line'); continue; }
-		$x = rtn::create($company, $branch, $uid, $shift, (int)$o['id'], $qty, $method, mb_substr(trim(strip_tags((string)@$r['reason'])), 0, 255), $dt, ['uuid' => $u, 'device_id' => $did]);
+		$x = rtn::create($company, (int)$o['branch_id'] ?: $branch, $uid, $shift, (int)$o['id'], $qty, $method, mb_substr(trim(strip_tags((string)@$r['reason'])), 0, 255), $dt, ['uuid' => $u, 'device_id' => $did]);
 		if ($x['ok']) $res['returns'][$u] = (int)$x['id']; else $err('return', $u, 'return_'.$x['err']);
 	}
 
@@ -272,11 +275,11 @@
 		if (!uuid_ok($u) || $amt <= 0 || !in_array($method, dbt::METHODS, true)) { $err('debt_pay', $u, 'bad_debt_pay'); continue; }
 		if (!$dp_ok) { $err('debt_pay', $u, 'not_supported'); continue; }
 		if ($ex = stk::row("SELECT id FROM client_debt_pay WHERE offline_uuid = ? AND company_id = ?", [$u, $company])) { $res['debt_pays'][$u] = (int)$ex['id']; continue; }
-		$oid = 0; $client = 0;
+		$oid = 0; $client = 0; $dbr = $branch;
 		if (isset($d['order_uuid']) && $d['order_uuid'] !== null && $d['order_uuid'] !== '') {
-			$o = uuid_ok($d['order_uuid']) ? stk::row("SELECT id, client_id FROM retail_orders WHERE offline_uuid = ? AND company_id = ?", [$d['order_uuid'], $company]) : null;
+			$o = uuid_ok($d['order_uuid']) ? stk::row("SELECT id, client_id, branch_id FROM retail_orders WHERE offline_uuid = ? AND company_id = ?", [$d['order_uuid'], $company]) : null;
 			if (!$o) { $err('debt_pay', $u, uuid_ok($d['order_uuid']) ? 'wait_order' : 'bad_debt_pay'); continue; }
-			$oid = (int)$o['id']; $client = (int)$o['client_id'];
+			$oid = (int)$o['id']; $client = (int)$o['client_id']; $dbr = (int)$o['branch_id'] ?: $branch;
 		}
 		if (!$client) {
 			$ph = substr(preg_replace('/\D/', '', (string)@$d['client_phone']), -10);
@@ -287,7 +290,7 @@
 		$c = $ctx($d);
 		if ($c === false) { $err('debt_pay', $u, 'wait_shift'); continue; }
 		[$shift, $uid, $dt] = $c;
-		$e = dbt::repay($company, $branch, $uid, $shift, $client, $amt, $method, $dt, ['uuid' => $u, 'device_id' => $did, 'order_id' => $oid]);
+		$e = dbt::repay($company, $dbr, $uid, $shift, $client, $amt, $method, $dt, ['uuid' => $u, 'device_id' => $did, 'order_id' => $oid]);
 		$ex = $e === '' ? stk::row("SELECT id FROM client_debt_pay WHERE offline_uuid = ?", [$u]) : null;
 		if ($ex) $res['debt_pays'][$u] = (int)$ex['id']; else $err('debt_pay', $u, 'debt_'.($e ?: 'error'));
 	}

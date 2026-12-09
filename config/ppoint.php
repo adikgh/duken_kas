@@ -54,6 +54,19 @@
 		}
 		public static function need_pick() { return self::$on && !self::$br; }
 
+		// Себеттің (тапсырыстың) точкасы бойынша баға: тағамы бар себет кейін басқа точкаға ауысса да, өз точкасының бағасымен қалады.
+		// $o — retail_orders жолы не id. Точкасы тізімде болмаса, кассирдің точкасы қалады.
+		public static function use_order($o) {
+			if (!self::$on) return;
+			if (!is_array($o)) $o = mysqli_fetch_assoc(db::query("select branch_id from retail_orders where id = '".(int)$o."' limit 1"));
+			$b = (int)@$o['branch_id'];
+			if ($b && isset(self::$list[$b])) { self::$type = (int)self::$list[$b]['type']; self::$name = self::$list[$b]['name']; }
+		}
+		// Тауар жолдарындағы бағаны точканың бағасына ауыстырады (көрсету үшін)
+		public static function fix(&$p) {
+			if (self::$on && self::$type == 1 && $p) $p['price'] = self::price($p);
+		}
+
 		// Тауардың осы точкадағы бағасы. $fb = true болса, көтерме баға бос болып, бөлшек алынды
 		public static function price($p, &$fb = null) {
 			$fb = false;

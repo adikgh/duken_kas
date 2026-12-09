@@ -26,6 +26,7 @@
 			$user_d = mysqli_fetch_array($user);
 			$_SESSION['upi'] = $user_d['id'];
 			$_SESSION['upc'] = $code;
+			unset($_SESSION['pt_br']); // Оптом / Розница: точка әр кірген сайын қайта анықталады (config/ppoint.php)
 			setcookie('upi', $user_d['id'], time() + 3600*24*30*6, '/');
 			setcookie('upc', $code, time() + 3600*24*30*6, '/');
 			echo 'yes';

@@ -24,7 +24,8 @@
 	$company_out['weight_barcode'] = $wc ? ['enabled' => (bool)$wc['on'], 'prefix' => $wc['prefix'], 'prefixes' => bc::prefixes($wc['prefix']) ?: [],
 		'plu_len' => $wc['plu'], 'value' => $wc['type'], 'value_len' => $wc['val']] : null;
 	$branch_out = ['id' => $branch, 'name' => $br['name'], 'address' => $br['address'] ?? null, 'pay_types' => $br['pay_types'] ?? null,
-		'pay_default' => $br['pay_default'] ?? null, 'print_width' => isset($br['print_width']) ? (int)$br['print_width'] : null, 'print_title' => $br['print_title'] ?? null];
+		'pay_default' => $br['pay_default'] ?? null, 'print_width' => isset($br['print_width']) ? (int)$br['print_width'] : null, 'print_title' => $br['print_title'] ?? null,
+		'price_type' => (int)@$br['price_type'] == 1 ? 1 : 0];
 	require_once __DIR__.'/../../config/rcode.php';
 	$branch_out['kassa_no'] = has_col('company_device', 'kassa_no') ? (rcode::dev_no($company, (int)$dev['id']) ?: null) : null; // чек кодындағы осы кассаның нөмірі (032)
 
@@ -50,11 +51,13 @@
 
 	$products = []; $ids = [];
 	$plu = bc::has_plu() ? 'plu' : 'NULL plu';
-	foreach (stk::all("SELECT id, catalog_id, name_kz, name_ru, price, cost_price, unit, article, $plu, change_price, sale, arh, number, img, is_set, upd_dt
+	$opt = has_col('product', 'opt_price') ? 'opt_price' : 'NULL opt_price'; // көтерме баға (008), Оптом точкасы үшін
+	foreach (stk::all("SELECT id, catalog_id, name_kz, name_ru, price, $opt, cost_price, unit, article, $plu, change_price, sale, arh, number, img, is_set, upd_dt
 		FROM product WHERE company_id = ?$bw$sw ORDER BY id", $p) as $r) {
 		$ids[] = (int)$r['id'];
 		$products[] = ['id' => (int)$r['id'], 'catalog_id' => $r['catalog_id'] === null ? null : (int)$r['catalog_id'],
-			'name_kz' => $r['name_kz'], 'name_ru' => $r['name_ru'], 'price' => (int)round((float)$r['price']), 'cost_price' => (int)round((float)$r['cost_price']),
+			'name_kz' => $r['name_kz'], 'name_ru' => $r['name_ru'], 'price' => (int)round((float)$r['price']),
+			'opt_price' => $r['opt_price'] === null || (int)$r['opt_price'] <= 0 ? null : (int)$r['opt_price'], 'cost_price' => (int)round((float)$r['cost_price']),
 			'unit' => $r['unit'], 'unit_name' => un::lbl($r['unit']), 'frac' => un::frac($r['unit']) ? 1 : 0, 'article' => $r['article'], 'plu' => $r['plu'] === null ? null : (int)$r['plu'], 'change_price' => (int)$r['change_price'], 'sale' => (int)$r['sale'], 'arh' => (int)$r['arh'],
 			'number' => $r['number'] === null ? null : (int)$r['number'], 'img' => $r['img'], 'is_set' => $r['is_set'] === null ? null : (int)$r['is_set'], 'upd_dt' => $r['upd_dt']];
 	}
@@ -71,7 +74,8 @@
 	$promos = table_exists('company_promo') ? stk::all("SELECT * FROM company_promo WHERE company_id = ? AND arh = 0 AND (branch_id IS NULL OR branch_id = ?) ORDER BY id", [$company, $branch]) : [];
 
 	$res = ['ok' => true, 'api' => SYNC_API_VER, 'time' => $time, 'since' => $since, 'company' => $company_out, 'branch' => $branch_out, 'receipt' => (object)$receipt,
-		'catalogs' => $catalogs, 'products' => $products, 'barcodes' => $barcodes, 'barcodes_full' => !$since, 'promos' => $promos];
+		'catalogs' => $catalogs, 'products' => $products, 'barcodes' => $barcodes, 'barcodes_full' => !$since, 'promos' => $promos,
+		'points' => points($company)]; // Оптом / Розница (035): [{id, name, price_type}], бос болса — точка таңдалмайды
 	// Чек логотипі (үлкен): толық сұрауда не өзгерсе ғана
 	if ($rc && (!$since || (string)$rc['upd_dt'] >= $since)) $res['receipt_logo'] = $rc['logo'];
 	out($res);
