@@ -1,0 +1,23 @@
+<?
+	// Лайв: осы файлды config/db.php деп көшіріп, мәндерін толтырыңыз. adm.duken.c/config/ және pos.duken.c/config/ — екеуіне БІРДЕЙ.
+	// config/db.php git-ке кірмейді (.gitignore), GitHub-та жоқ.
+	class db {
+
+		public static $host = 'localhost';          // хостинг MySQL сервері
+		public static $user = 'DB_USER';            // база пайдаланушысы
+		public static $pass = 'DB_PASSWORD';        // база құпия сөзі
+		public static $name = 'DB_NAME';            // база аты (duken_demo.sql осыған импортталады)
+		public static $connect = null;
+
+		public function __construct() {
+			self::$connect = mysqli_connect(self::$host, self::$user, self::$pass, self::$name);
+			if(!self::$connect) exit("Настройте конфигурацию базы данных!");
+			mysqli_set_charset(self::$connect, 'utf8mb4');
+			mysqli_query(self::$connect, "SET time_zone = '+05:00'"); // Asia/Aqtau: NOW()/CURDATE() PHP уақытымен бірдей
+		}
+
+		public static function query($sql) {
+			return mysqli_query(self::$connect, $sql);
+		}
+
+	}

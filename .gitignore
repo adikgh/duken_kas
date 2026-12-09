@@ -16,3 +16,16 @@
 !/assets/uploads/users/Sample_User_Icon.png
 /config/client_link_secret.php
 /config/appdist.local.php
+
+# Лайв (Plesk Git) үшін: бос папкалар мен әдепкі аватар репода, жүктелген суреттер — жоқ
+!/assets/uploads/products/
+/assets/uploads/products/*
+!/assets/uploads/products/.gitkeep
+!/assets/uploads/catalog/
+/assets/uploads/catalog/*
+!/assets/uploads/catalog/.gitkeep
+!/assets/uploads/qr/
+/assets/uploads/qr/*
+!/assets/uploads/qr/.gitkeep
+!/assets/uploads/users/.gitkeep
+!/assets/uploads/users/logo_ava.jpg
