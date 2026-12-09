@@ -1622,3 +1622,11 @@ body.posm .hup_act{ padding: 8px 0; }
 @media (max-width: 520px){ .pa_g{ grid-template-columns: 1fr; } }
 .kg_box.pa_box{ width: min(660px, 96vw); max-width: none; }
 .pa_f{ white-space: nowrap; }
+
+/* Үлкен галочка (2026-12-09): 28px, Berik жасыл, ақ белгі; жол/жапсырма бүтіні басылады. Ортақ класс .bchk (input-қа), тізімдегі таңдаулар да осымен */
+input[type=checkbox].bchk, body .pl_ck input[type=checkbox], body input[type=checkbox].info_inp{ -webkit-appearance: none; appearance: none; flex: 0 0 28px; width: 28px; height: 28px; min-height: 0; margin: 0; padding: 0; border: 2px solid #c5cbd2; border-radius: 8px; background: #fff center / 18px 18px no-repeat; cursor: pointer; transition: background-color .12s, border-color .12s; vertical-align: middle; }
+input[type=checkbox].bchk:hover, body .pl_ck input[type=checkbox]:hover, body input[type=checkbox].info_inp:hover{ border-color: var(--bp-green, #10a96a); }
+input[type=checkbox].bchk:checked, body .pl_ck input[type=checkbox]:checked, body input[type=checkbox].info_inp:checked{ border-color: var(--bp-green, #10a96a); background-color: var(--bp-green, #10a96a); background-image: url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27%3E%3Cpath d=%27M5 12.5l4.5 4.5L19 7.5%27 fill=%27none%27 stroke=%27%23fff%27 stroke-width=%273.2%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27/%3E%3C/svg%3E"); }
+input[type=checkbox].bchk:indeterminate, body .pl_ck input[type=checkbox]:indeterminate{ border-color: var(--bp-green, #10a96a); background-color: var(--bp-green, #10a96a); background-image: url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27%3E%3Cpath d=%27M6 12h12%27 stroke=%27%23fff%27 stroke-width=%273.2%27 stroke-linecap=%27round%27/%3E%3C/svg%3E"); }
+input[type=checkbox].bchk:focus-visible, body .pl_ck input[type=checkbox]:focus-visible{ outline: 2px solid var(--bp-green, #10a96a); outline-offset: 2px; }
+label.bchk_row{ display: flex; align-items: center; gap: 12px; min-height: 48px; cursor: pointer; }
