@@ -49,10 +49,12 @@
 		$company = (int)$company;
 		if (isset($c[$company])) return $c[$company];
 		$r = [];
+		// 037: «әр точкаға бөлек баға» режимінде price_type еленбейді (0), баға — catalog.php branch_prices
+		$pm = has_col('company', 'price_mode') && (int)@row("SELECT price_mode FROM company WHERE id = '$company'")['price_mode'] == 1;
 		if (has_col('company_branch', 'price_type') && table_exists('company_staff_branch')
 			&& !(has_col('company', 'branch_menu') && (int)@row("SELECT branch_menu FROM company WHERE id = '$company'")['branch_menu']))
 			foreach (rows("SELECT id, name, price_type FROM company_branch WHERE company_id = '$company' ORDER BY number, id") as $b)
-				$r[] = ['id' => (int)$b['id'], 'name' => (string)$b['name'], 'price_type' => (int)$b['price_type'] == 1 ? 1 : 0];
+				$r[] = ['id' => (int)$b['id'], 'name' => (string)$b['name'], 'price_type' => !$pm && (int)$b['price_type'] == 1 ? 1 : 0];
 		return $c[$company] = count($r) > 1 ? $r : [];
 	}
 	// Кассаның жіберген точкасы компанияныкі болса — сол, болмаса құрылғының точкасы

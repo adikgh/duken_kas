@@ -78,6 +78,13 @@
 	$res = ['ok' => true, 'api' => SYNC_API_VER, 'time' => $time, 'since' => $since, 'company' => $company_out, 'branch' => $branch_out, 'receipt' => (object)$receipt,
 		'catalogs' => $catalogs, 'products' => $products, 'barcodes' => $barcodes, 'barcodes_full' => !$since, 'promos' => $promos,
 		'points' => points($company)]; // Оптом / Розница (035): [{id, name, price_type}], бос болса — точка таңдалмайды
+	// Әр точканың өз бағасы (037): әрдайым толық тізім [{product_id, branch_id, price}] (касса ауыстырады; өшірілген баға тізімде болмайды)
+	$res['branch_prices'] = [];
+	$res['price_mode'] = has_col('company', 'price_mode') && (int)@$c['price_mode'] == 1 ? 1 : 0;
+	if ($res['price_mode'] == 1 && points($company) && table_exists('product_branch_price'))
+		foreach (stk::all("SELECT x.product_id, x.branch_id, x.price FROM product_branch_price x JOIN product p ON p.id = x.product_id
+			JOIN company_branch b ON b.id = x.branch_id WHERE p.company_id = ? AND b.company_id = ? AND x.price > 0 ORDER BY x.product_id, x.branch_id", [$company, $company]) as $r)
+			$res['branch_prices'][] = ['product_id' => (int)$r['product_id'], 'branch_id' => (int)$r['branch_id'], 'price' => (int)$r['price']];
 	// Чек логотипі (үлкен): толық сұрауда не өзгерсе ғана
 	if ($rc && (!$since || (string)$rc['upd_dt'] >= $since)) $res['receipt_logo'] = $rc['logo'];
 	out($res);

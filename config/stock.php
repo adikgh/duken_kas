@@ -76,6 +76,10 @@ class stk {
 	public static function wh_default($cid, $bid = 0) {
 		$cid = (int)$cid; $bid = (int)$bid;
 		if ($bid) {
+			// точкаға таңдалған склад (037, company_branch.warehouse_id): бірнеше точка бір складтан сата алады
+			static $bw = null;
+			if ($bw === null) { try { $bw = (bool)self::row("SHOW COLUMNS FROM company_branch LIKE 'warehouse_id'"); } catch (Throwable $e) { $bw = false; } }
+			if ($bw && ($w = self::row("select w.id from company_branch b join stock_warehouse w on w.id = b.warehouse_id and w.company_id = b.company_id and w.archive = 0 where b.id = ? and b.company_id = ?", [$bid, $cid]))) return (int)$w['id'];
 			$w = self::row("select id from stock_warehouse where company_id = ? and branch_id = ? and archive = 0 order by is_default desc, id limit 1", [$cid, $bid]);
 			if ($w) return (int)$w['id'];
 		}

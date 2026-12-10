@@ -15,8 +15,11 @@
 	if (!stk::ok()) out(['ok' => true, 'time' => $time, 'since' => $since, 'warehouses' => [], 'stock' => []]);
 
 	$wh = [];
-	foreach (stk::all("SELECT id FROM stock_warehouse WHERE company_id = ? AND branch_id = ? AND archive = 0", [$company, $branch]) as $r) $wh[] = (int)$r['id'];
+	// точкаға таңдалған склад (037): сол склад қана
+	if (has_col('company_branch', 'warehouse_id') && ($r = stk::row("SELECT w.id FROM company_branch b JOIN stock_warehouse w ON w.id = b.warehouse_id AND w.company_id = b.company_id AND w.archive = 0 WHERE b.id = ? AND b.company_id = ?", [$branch, $company]))) $wh[] = (int)$r['id'];
+	if (!$wh) foreach (stk::all("SELECT id FROM stock_warehouse WHERE company_id = ? AND branch_id = ? AND archive = 0", [$company, $branch]) as $r) $wh[] = (int)$r['id'];
 	if (!$wh) foreach (stk::all("SELECT id FROM stock_warehouse WHERE company_id = ? AND branch_id IS NULL AND archive = 0", [$company]) as $r) $wh[] = (int)$r['id'];
+	if (!$wh && ($r = stk::row("SELECT id FROM stock_warehouse WHERE company_id = ? AND archive = 0 ORDER BY is_default DESC, id LIMIT 1", [$company]))) $wh[] = (int)$r['id']; // сатылым осы складтан түседі (stk::wh_default)
 	if (!$wh) out(['ok' => true, 'time' => $time, 'since' => $since, 'warehouses' => [], 'stock' => []]);
 	$in = implode(',', $wh); // int тізімі
 
