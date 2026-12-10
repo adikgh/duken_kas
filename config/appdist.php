@@ -26,6 +26,9 @@
 
 		// Ең жаңа нұсқа: ['ver', 'file', 'size'] не null. Нұсқа сан бойынша салыстырылады (0.6.10 > 0.6.9)
 		public static function latest() {
+			// Касса жаңартуды сұрағанда adm GitHub-тағы соңғы релизді өзі тартады (10 минутта бір рет, жауаптан кейін)
+			$pw = rtrim(self::dirs()[0], '/').'/../../../config/poswin.php';
+			if (is_file($pw)) { require_once $pw; if (method_exists('poswin', 'auto')) poswin::auto(); }
 			$best = null;
 			foreach (self::dirs() as $d)
 				foreach ((array)@glob(rtrim($d, '/\\').'/BerikDuken-*.zip') as $f) {
