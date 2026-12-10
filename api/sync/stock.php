@@ -9,6 +9,8 @@
 	$company = (int)$dev['company_id'];
 	$branch = (int)$dev['branch_id'];
 	$b = body();
+	// Оптом / Розница: касса таңдалған точканы жібереді ({"branch_id": ...}). Компанияның точкасы болса, склад соған қарай таңдалады
+	if (isset($b['branch_id'])) $branch = point_ok($company, $b['branch_id'], $branch);
 	$since = dt_ok(@$b['since']);
 	if (isset($b['since']) && $b['since'] !== null && !$since) fail('bad_input');
 	$time = (string)row("SELECT NOW() t")['t'];
