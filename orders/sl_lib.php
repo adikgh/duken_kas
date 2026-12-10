@@ -10,7 +10,8 @@
 		public static function m($v) { return or_money($v); }
 		// Сан: 1,2 / 3
 		public static function n($v, $d = 3) { return str_replace('.', ',', rtrim(rtrim(number_format((float)$v, $d, '.', ''), '0'), '.')) ?: '0'; }
-		public static function pm_names() { return ['bank' => 'Аударым', 'cash' => 'Қолма-қол', 'qr' => 'Kaspi QR', 'transfer' => 'Карта', 'mixed' => 'Аралас', 'mix' => 'Аралас', 'red' => 'RED', 'unpaid' => 'Төленбеген', 'debt' => 'Қарыз']; }
+		// Атаулар бір жерден — paytp::name (config/paytypes.php). 'debt' — тек ескі заказдарда (жаңа сатылымда жоқ) (қарыз алынды, 2026-12-10)
+		public static function pm_names() { $n = []; foreach (paytp::ORDER as $k) $n[$k] = paytp::name($k); return $n + ['mix' => paytp::name('mixed'), 'red' => 'RED', 'unpaid' => paytp::name('unpaid'), 'debt' => paytp::name('debt')]; }
 
 		// Жұмыс күні (06:00-ден): бүгінгі күн
 		public static function today() { return date('Y-m-d', time() - 6 * 3600); }
@@ -24,8 +25,8 @@
 			if (!$d1 && !$d2) $d1 = $d2 = self::today();
 			if (!$d1) $d1 = $d2; if (!$d2 || $d2 < $d1) $d2 = $d1;
 			$f = ['d1' => $d1, 'd2' => $d2, 'cashier' => (int)@$get['cashier'], 'q' => trim(mb_substr(strip_tags((string)@$get['q']), 0, 30)),
-				'pm' => in_array(@$get['pm'], ['bank', 'cash', 'qr', 'transfer', 'mixed', 'debt', 'unpaid'], true) ? $get['pm'] : '',
-				'ss' => in_array(@$get['ss'], ['paid', 'ret', 'returned', 'partial', 'debt', 'refused'], true) ? $get['ss'] : '',
+				'pm' => in_array(@$get['pm'], paytp::ORDER, true) ? $get['pm'] : '',
+				'ss' => in_array(@$get['ss'], ['paid', 'ret', 'returned', 'partial', 'refused'], true) ? $get['ss'] : '',
 				'status' => in_array((int)@$get['status'], [4, 5], true) ? (int)$get['status'] : 0,
 				'branch' => (int)(@$opt['branch'] ?: @$get['branch'])];
 			$s = date('Y-m-d 06:00:00', strtotime($d1)); $e = date('Y-m-d 06:00:00', strtotime($d2.' +1 day'));
@@ -105,7 +106,7 @@
 		public static function code($bid) { return fun::onum_pfx($bid); }
 
 		// Сүзгі жолағы (екі сайтта бірдей), Berik тапсырыстар жолағының үлгісімен:
-		// [‹ кезең ›] [Қайтарулар] [Қарыз] [төлем: белгілер] [Кассир: барлығы] ............ [іздеу]
+		// [‹ кезең ›] [Қайтарулар] [Төлем: барлығы ▾] [Кассир: барлығы] ............ [іздеу]
 		// Батырмалар — сілтеме (қалған сүзгілер URL-да сақталады), кассир — Berik bsel тізімі, кезең — bdate.js
 		public static function form(array $f, array $cashiers, array $hidden = [], $view = '') { // $view: 'list' | 'card' — көрініс ауыстырғыш (тек белгі), бос болса жоқ
 			$base = array_filter(['d1' => $f['d1'], 'd2' => $f['d2'], 'cashier' => $f['cashier'] ?: '', 'pm' => $f['pm'], 'ss' => $f['ss'], 'q' => $f['q']] + $hidden, function ($v) { return (string)$v !== '' && (string)$v !== '0'; });
@@ -114,19 +115,16 @@
 			$sh = function ($n) use ($f) { return ['d1' => date('Y-m-d', strtotime($f['d1'].' '.$n.' day')), 'd2' => date('Y-m-d', strtotime($f['d2'].' '.$n.' day'))]; };
 			$nx = $f['d2'] < self::today();
 			$h = '<form class="sl_f" method="get" action="">';
-			foreach ($base as $k => $v) if (!in_array($k, ['d1', 'd2', 'cashier', 'q'], true)) $h .= '<input type="hidden" name="'.self::h($k).'" value="'.self::h($v).'">';
+			foreach ($base as $k => $v) if (!in_array($k, ['d1', 'd2', 'cashier', 'pm', 'q'], true)) $h .= '<input type="hidden" name="'.self::h($k).'" value="'.self::h($v).'">';
 			$h .= '<div class="sl_dt_box"><a class="sl_dn" href="'.$u($sh(-$days)).'" title="Алдыңғы" aria-label="Алдыңғы кезең"><i class="far fa-angle-left"></i></a>'
 				.'<div class="bdr sl_per" data-submit><input type="date" name="d1" value="'.self::h($f['d1']).'" aria-label="Бастап"><input type="date" name="d2" value="'.self::h($f['d2']).'" aria-label="Дейін"></div>'
 				.($nx ? '<a class="sl_dn" href="'.$u($sh('+'.$days)).'" title="Келесі" aria-label="Келесі кезең"><i class="far fa-angle-right"></i></a>' : '<span class="sl_dn sl_dn_off"><i class="far fa-angle-right"></i></span>').'</div>';
 			$ret = in_array($f['ss'], ['ret', 'returned', 'partial'], true);
 			$h .= '<a class="sl_tg'.($ret ? ' sl_tg_act' : '').'" href="'.$u(['ss' => $ret ? '' : 'ret']).'"><i class="fal fa-undo"></i> Қайтарулар</a>';
-			if (paytp::debt_on($GLOBALS['company'] ?? 0) || $f['ss'] == 'debt') $h .= '<a class="sl_tg sl_tg_r'.($f['ss'] == 'debt' ? ' sl_tg_act' : '').'" href="'.$u(['ss' => $f['ss'] == 'debt' ? '' : 'debt']).'"><i class="fal fa-wallet"></i> Қарыз</a>';
-			$pms = ['' => ['fa-th-large', 'Барлығы']];
-			foreach (paytp::ORDER as $pk) if ($pk != 'bank' || paytp::bank_ok()) $pms[$pk] = [$pk == 'mixed' ? 'fa-layer-group' : paytp::icon($pk), self::pm_names()[$pk]];
-			$pi = array_search($f['pm'], array_keys($pms), true);
-			$h .= '<div class="sl_seg" style="--i:'.(int)($pi === false ? 0 : $pi).'" role="group" aria-label="Төлем түрі"><span class="sl_seg_sl"'.($pi === false ? ' hidden' : '').'></span>';
-			foreach ($pms as $k => $p) $h .= '<a class="sl_seg_i'.((string)$f['pm'] === (string)$k ? ' sl_seg_act' : '').'" href="'.$u(['pm' => $k]).'" data-tip="'.self::h($p[1]).'" aria-label="'.self::h($p[1]).'"><i class="fal '.$p[0].'" aria-hidden="true"></i></a>';
-			$h .= '</div>';
+			// Төлем түрі: мәтінмен (иесі, 2026-12-10). Тізім бір жерден — paytp::ORDER (Аударым, Kaspi QR, Карта, Қолма-қол, Аралас)
+			$h .= '<select name="pm" class="sl_sel" aria-label="Төлем түрі"><option value="">Төлем: барлығы</option>';
+			foreach (paytp::ORDER as $pk) if ($pk != 'bank' || paytp::bank_ok()) $h .= '<option value="'.$pk.'"'.($f['pm'] === $pk ? ' selected' : '').'>'.self::h(paytp::name($pk)).'</option>';
+			$h .= '</select>';
 			$h .= '<select name="cashier" class="sl_sel" aria-label="Кассир"><option value="">Кассир: барлығы</option>';
 			foreach ($cashiers as $k => $n) $h .= '<option value="'.(int)$k.'"'.((int)$f['cashier'] === (int)$k ? ' selected' : '').'>'.self::h($n).'</option>';
 			$h .= '</select>';
@@ -156,7 +154,6 @@
 				$pm = (string)$o['payment_method'];
 				if ($pm == 'mixed' || $pm == 'mix') { $pp = []; foreach ($pm_short as $k => $n) if ((int)@$o['pay_'.$k] > 0) $pp[] = $n.' '.self::m($o['pay_'.$k]); $pm_t = implode(' · ', $pp); }
 				else $pm_t = $pm_n[$pm] ?? $pm;
-				if ((int)$o['debt_sum'] > 0 && $pm != 'debt') $pm_t = trim($pm_t.' · Қарыз '.self::m($o['debt_sum']), ' ·');
 				$ph = trim((string)$o['phone']);
 				$h .= '<tr class="sl_row_o" data-oid="'.$id.'" tabindex="0">'
 					.'<td class="sl_n">'.($draft ? '<i class="fal fa-pen"></i>' : self::h(self::nlbl($o))).'</td>'
@@ -211,14 +208,13 @@
 			}
 			if (!$lines) $h .= '<div class="sp_empty">Тауар жоқ</div>';
 			$h .= '</div><div class="sp_tot">'.or_tot_html(or_tot($o, $items_sum, $rt)).'</div>';
-			if ((int)$o['debt_sum'] > 0) $h .= '<div class="sp_note">Қарызға берілген сома: <b>'.self::m($o['debt_sum']).'</b></div>';
 			if ((int)$o['order_status'] == 5 && trim((string)$o['refuse_reason']) !== '') $h .= '<div class="sp_note">Бас тарту себебі: <b>'.self::h($o['refuse_reason']).'</b></div>';
 			if ($rets) {
 				$h .= '<div class="sp_sec">Қайтарулар</div>';
 				foreach ($rets as $r) {
 					$h .= '<div class="sp_ret"><div class="sp_rh"><b>№'.(int)$r['number'].'</b><span>'.self::h(date('d.m.Y H:i', strtotime($r['ins_dt']))).'</span><b class="sp_rs">−'.self::m($r['total']).'</b></div>';
 					foreach ((array)@$ritems[(int)$r['id']] as $ri) $h .= '<div class="sp_ri"><span>'.self::h($ri['pname']).' × '.($ri['kg'] !== null ? self::n($ri['kg']).' '.un::lbl(un::frac(@$ri['punit']) ? $ri['punit'] : 'kg') : self::n($ri['qty'], 4)).'</span><span>'.self::m($ri['sum']).'</span></div>';
-					$h .= '<div class="sp_rm">'.self::h($pm_n[$r['method']] ?? $r['method']).' · қайтарылды '.self::m($r['refund_sum']).((int)$r['debt_off'] ? ' · қарыздан '.self::m($r['debt_off']) : '').($r['uname'] ? ' · '.self::h($r['uname']) : '').(trim((string)$r['reason']) !== '' ? ' · '.self::h($r['reason']) : '').'</div></div>';
+					$h .= '<div class="sp_rm">'.self::h($pm_n[$r['method']] ?? $r['method']).' · қайтарылды '.self::m($r['refund_sum']).($r['uname'] ? ' · '.self::h($r['uname']) : '').(trim((string)$r['reason']) !== '' ? ' · '.self::h($r['reason']) : '').'</div></div>';
 				}
 			}
 			$h .= '<div class="sp_act">';

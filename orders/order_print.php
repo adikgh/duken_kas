@@ -192,14 +192,6 @@
             <td align="right"><b><?=$cashbox_d['pay_cash']?></b></td>
         </tr>
         <? endif ?>
-        <? if ((int)@$cashbox_d['debt_sum'] > 0): // қарызға сатылған: қарыз сомасы ?>
-        <tr class="tr_sep2"><td colspan="3"></td></tr>
-        <tr class="tr">
-            <td align="left"><b>В ДОЛГ / ҚАРЫЗҒА</b></td>
-            <td></td>
-            <td align="right"><b><?=(int)$cashbox_d['debt_sum']?></b></td>
-        </tr>
-        <? endif ?>
     </table>
 
     <? if ($on('show_client') && (trim((string)$cashbox_d['phone']) !== '' || ($on('show_cashback') && $lc_p && $lc_p['bal'] !== null))): // клиент жоқ болса блок шықпайды ?>

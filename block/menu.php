@@ -74,12 +74,6 @@
 								</div>
 							</div>
 							<div class="acc_list">
-								<? if (paytp::debt_on($company)): // «Қарызға сату» қосулы болса ғана (036) ?>
-								<a class="menu_ci" href="/debts/"><? // Қарыздар: жоғарғы қатардан осы қосымша мәзірге көшті (2026-12-09, иесі) ?>
-									<div class="menu_cin"><i class="fal fa-hand-holding-usd"></i></div>
-									<div class="menu_cih"><?=t::w('Debts', 'Қарыздар')?></div>
-								</a>
-								<? endif ?>
 								<a class="menu_ci" href="/shift/">
 									<div class="menu_cin"><i class="fal fa-cash-register"></i></div>
 									<div class="menu_cih"><?=t::w('Shift', 'Смена')?></div>

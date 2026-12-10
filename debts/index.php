@@ -3,7 +3,7 @@
 	// Қарыздар (2026-12-08, Опт): клиентке қарызға берілген тапсырыстар — төленбеген (unpaid) және Аяқталды (4).
 	// «Қарызға» батырмасы (orders/get.php?to_debt) не курьер аяқтаған төленбеген жеткізу. Төлегенде orders/get.php?mark_paid.
 	if (!$user_id) { header('location: /'); exit(); }
-	if (!paytp::debt_on($company)) { header('location: /'); exit(); } // «Қарызға сату» өшірулі (036)
+	header('location: /orders/'); exit(); // Қарыз алынды (иесі, 2026-12-10): бет жоқ, деректер базада қалады
 	$menu_name = 'debts';
 	$h = function ($v) { return htmlspecialchars((string)$v, ENT_QUOTES); };
 	$m = function ($v) { return number_format((float)$v, 0, '', ' ').' ₸'; };
